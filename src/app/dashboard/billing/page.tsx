@@ -1,7 +1,7 @@
 import { requireMerchant } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { startCheckout } from "@/lib/actions";
-import { PLANS, accessOf, omr, type PlanKey } from "@/lib/billing";
+import { PLANS, accessOf, omr, priceFor, type PlanKey } from "@/lib/billing";
 import { fmtDateIn } from "@/lib/i18n";
 import { getT, titleOf } from "@/lib/lang";
 
@@ -17,10 +17,12 @@ export default async function Billing({ searchParams }: PageProps<"/dashboard/bi
   const sp = await searchParams;
   const access = accessOf(m);
   const payments = await db.payment.findMany({ where: { merchantId: m.id }, orderBy: { createdAt: "desc" }, take: 24 });
+  const hasPaid = payments.length > 0;
 
   const status =
     access.state === "trial" ? <p className="alert ok">{b.trial(access.daysLeft)}</p>
     : access.state === "active" ? <p className="alert ok">{b.active(dateOnly(access.until, t.locale))}</p>
+    : access.state === "unpaid" ? <p className="alert ok" role="status">{b.unpaid}</p>
     : <p className="alert bad" role="alert">{b.expired}</p>;
 
   return (
@@ -42,7 +44,18 @@ export default async function Billing({ searchParams }: PageProps<"/dashboard/bi
             borderColor: sp.plan === k ? "var(--gold)" : undefined }}>
             <input type="hidden" name="plan" value={k} />
             <h2>{b[k]} {k === "yearly" && <span className="pill ok">{b.yearlyNote}</span>}</h2>
-            <p><b style={{ fontSize: 34, fontVariantNumeric: "tabular-nums" }}>{omr(PLANS[k].amountBaisa)}</b> <span className="mute">{k === "monthly" ? b.perMonth : b.perYear}</span></p>
+            {(() => {
+              const now = priceFor(k, hasPaid), regular = PLANS[k].amountBaisa;
+              return now < regular ? (
+                <div style={{ display: "grid", gap: 2 }}>
+                  <span className="pill ok" style={{ justifySelf: "start" }}>{b.firstMonth}</span>
+                  <p><b style={{ fontSize: 34, fontVariantNumeric: "tabular-nums" }}>{omr(now)}</b> <span className="mute">{b.omr}</span> <s className="mute">{omr(regular)}</s></p>
+                  <p className="small mute">{b.thenPrice(omr(regular))}</p>
+                </div>
+              ) : (
+                <p><b style={{ fontSize: 34, fontVariantNumeric: "tabular-nums" }}>{omr(regular)}</b> <span className="mute">{k === "monthly" ? b.perMonth : b.perYear}</span></p>
+              );
+            })()}
             <ul style={{ margin: 0, paddingInlineStart: 18, display: "grid", gap: 4 }}>{b.features.map((f) => <li key={f}>{f}</li>)}</ul>
             <button className="btn dark block" type="submit">{b.pay}</button>
           </form>

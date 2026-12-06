@@ -12,7 +12,7 @@ import { sendMail } from "./mail";
 import { baseUrl } from "./url";
 import { LANG_COOKIE, custLang, isCardLang, isLang } from "./i18n";
 import { getT } from "./lang";
-import { accessOf, isPlan, trialEnd } from "./billing";
+import { accessOf, isOpen, isPlan } from "./billing";
 
 const str = (f: FormData, k: string, max = 120) => String(f.get(k) ?? "").trim().slice(0, max);
 /** Passwords: 8 to 200 characters (a cap stops megabyte-long inputs from tying up scrypt). */
@@ -45,7 +45,6 @@ export async function signup(f: FormData) {
       ownerName, shopName, email, phone, city, businessType,
       passwordHash: await hashPassword(password),
       slug: slugify(shopName),
-      trialEndsAt: trialEnd(),
       program: { create: { reward: (await getT()).t.card.defaultReward } },
     },
   });
@@ -177,7 +176,7 @@ export async function changePassword(f: FormData) {
 
 /* ---------- subscription ---------- */
 
-/** Pay for a plan. Thawani isn't connected yet, so this explains how to pay for now (see lib/billing.ts). */
+/** Pay for a plan. The payment gateway isn't connected yet, so this explains how to pay for now (see lib/billing.ts). */
 export async function startCheckout(f: FormData) {
   await requireMerchant();
   const plan = f.get("plan");
@@ -241,7 +240,7 @@ export async function joinCard(f: FormData) {
   if (!name) redirect(back("name"));
   if (!phone) redirect(back("phone"));
   if (f.get("consent") !== "on") redirect(back("consent"));
-  if (accessOf(shop).state === "expired") redirect(back("paused"));
+  if (!isOpen(accessOf(shop))) redirect(back("paused"));
 
   // One card per phone per shop. We never hand an existing card to an unverified visitor
   // (anyone could type someone else's number); the shop re-sends the link from the dashboard.
@@ -339,7 +338,7 @@ function summarize(card: { token: string; stamps: number; lastStampAt: Date | nu
 
 export async function lookupCard(raw: string): Promise<ScanResult> {
   const { merchant: m } = await requireStamper();
-  if (accessOf(m).state === "expired") return { ok: false, error: "expired" };
+  if (!isOpen(accessOf(m))) return { ok: false, error: "expired" };
   const card = await loadCard(m.id, raw);
   if (!card || !m.program) return { ok: false, error: NOT_YOURS };
   return { ok: true, action: "lookup", ...summarize(card, m.program) };
@@ -347,7 +346,7 @@ export async function lookupCard(raw: string): Promise<ScanResult> {
 
 export async function addStamp(raw: string): Promise<ScanResult> {
   const { merchant: m, staff } = await requireStamper();
-  if (accessOf(m).state === "expired") return { ok: false, error: "expired" };
+  if (!isOpen(accessOf(m))) return { ok: false, error: "expired" };
   const p = m.program;
   const card = await loadCard(m.id, raw);
   if (!card || !p) return { ok: false, error: NOT_YOURS };
@@ -374,7 +373,7 @@ export async function addStamp(raw: string): Promise<ScanResult> {
 
 export async function redeemReward(raw: string): Promise<ScanResult> {
   const { merchant: m, staff } = await requireStamper();
-  if (accessOf(m).state === "expired") return { ok: false, error: "expired" };
+  if (!isOpen(accessOf(m))) return { ok: false, error: "expired" };
   const p = m.program;
   const card = await loadCard(m.id, raw);
   if (!card || !p) return { ok: false, error: NOT_YOURS };

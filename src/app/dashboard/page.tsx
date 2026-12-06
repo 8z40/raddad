@@ -3,6 +3,7 @@ import { requireMerchant } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { voidStamp } from "@/lib/actions";
 import { fmtDateIn } from "@/lib/i18n";
+import CountUp from "@/components/CountUp";
 import { getT, titleOf } from "@/lib/lang";
 
 export const generateMetadata = () => titleOf("home");
@@ -39,11 +40,11 @@ export default async function Dashboard({ searchParams }: PageProps<"/dashboard"
       </div>
 
       <section className="stats" aria-label={d.statsLabel}>
-        <div className="stat"><b>{customers}</b><span>{d.stCustomers}</span></div>
-        <div className="stat"><b>{newCustomers}</b><span>{d.stNew}</span></div>
-        <div className="stat"><b>{stamps30}</b><span>{d.stStamps}</span></div>
-        <div className="stat"><b>{redeems30}</b><span>{d.stRedeems}</span></div>
-        <div className="stat"><b>{ready}</b><span>{d.stReady}</span></div>
+        <div className="stat"><b><CountUp value={customers} /></b><span>{d.stCustomers}</span></div>
+        <div className="stat"><b><CountUp value={newCustomers} /></b><span>{d.stNew}</span></div>
+        <div className="stat"><b><CountUp value={stamps30} /></b><span>{d.stStamps}</span></div>
+        <div className="stat"><b><CountUp value={redeems30} /></b><span>{d.stRedeems}</span></div>
+        <div className="stat"><b><CountUp value={ready} /></b><span>{d.stReady}</span></div>
       </section>
 
       <section className="panel">

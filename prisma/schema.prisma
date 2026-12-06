@@ -23,7 +23,8 @@ model Merchant {
   city         String?
   businessType String?
   createdAt    DateTime   @default(now())
-  // Subscription: free trial first, then paid months (manual for the pilot, Thawani later).
+  // Subscription: paid months, first month discounted (manual for the pilot, payment gateway later).
+  // trialEndsAt only matters for shops that signed up while the old free trial existed; new shops get now().
   trialEndsAt  DateTime   @default(now())
   plan         String?    // "monthly" | "yearly" once paid
   paidUntil    DateTime?

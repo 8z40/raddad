@@ -6,7 +6,7 @@ import { joinCard } from "@/lib/actions";
 import { DICT, custLang, pick } from "@/lib/i18n";
 import LoyaltyCard from "@/components/LoyaltyCard";
 import CustLangSwitch from "@/components/CustLangSwitch";
-import { accessOf } from "@/lib/billing";
+import { accessOf, isOpen } from "@/lib/billing";
 
 const loadShop = cache((slug: string) => db.merchant.findUnique({ where: { slug }, include: { program: true } }));
 
@@ -28,7 +28,7 @@ export default async function Join({ params, searchParams }: PageProps<"/j/[slug
   const err = pick(c.errors, e);
 
   // Shop's subscription ended: no new sign-ups (existing cards keep working as pages).
-  if (accessOf(shop).state === "expired") {
+  if (!isOpen(accessOf(shop))) {
     return (
       <main lang={lang} dir={t.dir} className="auth" style={{ background: p.color }}>
         <div className="box" style={{ textAlign: "center" }}>

@@ -11,7 +11,7 @@ await db.merchant.deleteMany({ where: { email: "demo@raddad.test" } });
 const m = await db.merchant.create({
   data: {
     ownerName: "سالم", shopName: "صالون الوادي", email: "demo@raddad.test", phone: "+96891234567",
-    passwordHash, slug: "salon-alwadi-demo", trialEndsAt: new Date(Date.now() + 30 * 864e5), city: "السيب", businessType: "صالون / حلاق",
+    passwordHash, slug: "salon-alwadi-demo", paidUntil: new Date(Date.now() + 30 * 864e5), plan: "monthly", city: "السيب", businessType: "صالون / حلاق",
     program: { create: { reward: "حلاقة مجانية", stampIcon: "scissors", visitsRequired: 8, cooldownMinutes: 240 } },
   },
 });

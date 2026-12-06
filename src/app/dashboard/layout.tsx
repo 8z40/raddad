@@ -12,9 +12,10 @@ export default async function DashboardLayout({ children }: LayoutProps<"/dashbo
   const { merchant: m, staff } = await requireStamper();
   const { lang, t } = await getT();
   const access = accessOf(m);
-  // Owners see a bar when the trial is nearly over or the subscription has ended.
+  // Owners see a bar until the first month is paid, when a trial is nearly over, or when the subscription has ended.
   const bar = staff ? null
     : access.state === "expired" ? { bad: true, text: t.billing.barExpired }
+    : access.state === "unpaid" ? { bad: false, text: t.billing.barUnpaid }
     : access.state === "trial" && access.daysLeft <= WARN_DAYS ? { bad: false, text: t.billing.barTrial(access.daysLeft) }
     : null;
   return (

@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Raddad loyalty cards</title>
+<link rel="icon" href="assets/raddad-mark.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/apple-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE  occasion: a friendly Omani neighbourhood-shop landing page
+   IDEA   Raddad: the shop's own wallet stamp card, which fills up visit after visit
+   PICTURE a phone showing a live Raddad card; you tap to add a stamp and choose the shop type
+   COLOUR "Bakhoor and luban": deep olive field, frankincense gold for stamps, white ground, dark olive ink
+   TYPE   IBM Plex Sans Arabic 700 for headings, 400 for body
+   LAYOUT laptop: teal band with the text block and the phone side by side; phone: text, then the phone, then buttons */
+:root{color-scheme:light dark;--bg:light-dark(#FFFFFF,#141810);--sf:light-dark(#F7F5EE,#1c2216);--ink:light-dark(#1d2414,#ecebdf);--mute:light-dark(#5f6752,#b3b89f);--pri:#2F3B22;--pri2:light-dark(#2F3B22,#d6bd78);--rose:#D9A441;--on:#1d2414;--gold-ink:light-dark(#8A6417,#e3bc66);--ok:light-dark(#3d6b2a,#9ccc7a);--line:light-dark(#e6e3d6,#2d3524)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans","IBM Plex Sans Arabic",system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+img,svg{max-width:100%}
+.band{padding:clamp(40px,6vw,88px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{line-height:1.15;letter-spacing:-.01em;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,5vw,54px);font-weight:700}
+h2{font-size:clamp(28px,3.4vw,40px);font-weight:700;margin-bottom:12px}
+h3{font-size:20px;font-weight:600}
+p{margin:0}
+.lead{font-size:18px;max-width:34em}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:999px;font:600 16px/1 inherit;font-family:inherit;text-decoration:none;border:2px solid transparent;cursor:pointer;transition:transform .15s}
+.btn:active{transform:scale(.97)}
+.btn:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible,.chip:focus-visible{outline:3px solid #F2CF8A;outline-offset:2px}
+.b-rose{background:var(--rose);color:var(--on)}
+.b-ghost{border-color:currentColor;color:inherit;background:transparent}
+/* nav */
+header{position:sticky;top:0;z-index:9;background:var(--pri);color:#fff}
+.nav{display:flex;align-items:center;gap:20px;flex-wrap:wrap;max-width:1240px;margin:0 auto;padding:10px max(5vw,16px)}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:22px;text-decoration:none}
+.logo small{font-size:13px;opacity:.8;font-weight:500}
+.nav nav{display:flex;gap:18px;flex-wrap:wrap;margin-inline-start:auto}
+.nav nav a{text-decoration:none;opacity:.9;padding:6px 0}
+.nav nav a:hover{opacity:1;text-decoration:underline}
+.nav .btn{min-height:40px;padding:0 16px}
+.lang{color:#fff;text-decoration:none;font-weight:600;padding:8px 12px;border:1.5px solid rgba(255,255,255,.35);border-radius:999px;min-height:40px;display:inline-flex;align-items:center}
+.lang:hover,.login:hover{border-color:#fff}
+.login{color:#fff;text-decoration:none;font-weight:600;padding:8px 14px;border:1.5px solid rgba(255,255,255,.35);border-radius:999px;min-height:40px;display:inline-flex;align-items:center}
+.selfsign{margin-top:18px;font-size:15px}.selfsign a{font-weight:700}
+.flinks{display:flex;gap:18px;flex-wrap:wrap}
+.flinks a{color:#e6ead6}
+@media(max-width:760px){.nav nav{display:none}.lang{margin-inline-start:auto}}
+/* hero */
+.hero{background:var(--pri);color:#fff;position:relative;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:auto 0 0 0;height:60%;background:repeating-linear-gradient(170deg,transparent 0 46px,rgba(255,255,255,.05) 46px 48px);pointer-events:none}
+.hgrid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(24px,5vw,72px);align-items:center;position:relative}
+.hero .lead{margin:18px 0 28px;color:#e6ead6}
+.ctas{display:flex;gap:12px;flex-wrap:wrap}
+.ticks{display:flex;gap:10px 22px;flex-wrap:wrap;margin-top:26px;padding:0;list-style:none;color:#dbe1c8;font-size:15px}
+.ticks li::before{content:"✓";margin-inline-end:6px;color:#F2CF8A;font-weight:700}
+@media(max-width:860px){.hgrid{grid-template-columns:minmax(0,1fr)}}
+/* phone + card */
+.phone{width:min(340px,100%);margin:0 auto;background:#161c10;border-radius:44px;padding:14px;box-shadow:0 30px 60px -20px rgba(0,0,0,.5),inset 0 0 0 2px #3b4a2b}
+.screen{background:#f6f4ec;border-radius:32px;padding:16px 14px 18px;color:#1d2414;min-height:520px;display:flex;flex-direction:column;gap:12px}
+.bar{display:flex;justify-content:space-between;font-size:13px;font-weight:600;direction:ltr;padding:0 8px}
+.wtitle{font-size:14px;color:#5f6752;padding:0 6px}
+.card{background:var(--pri);color:#fff;border-radius:20px;overflow:hidden;box-shadow:0 10px 24px -10px rgba(47,59,34,.7)}
+.ctop{display:flex;align-items:center;gap:10px;padding:14px 16px}
+.cmark{width:36px;height:36px;border-radius:10px;background:#fff;color:var(--pri);display:grid;place-items:center}
+.cname{font-weight:700;line-height:1.2}
+.cname small{display:block;font-weight:400;font-size:13px;opacity:.8}
+.ccount{margin-inline-start:auto;text-align:center;font-size:13px;line-height:1.2}
+.ccount b{display:block;font-size:22px;font-variant-numeric:tabular-nums}
+.fort{height:10px;background:conic-gradient(from 90deg at 50% 50%,#2F3B22 0 25%,transparent 0 75%,#2F3B22 0) 0 0/20px 10px;background-color:#3B4A2B}
+.stamps{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:16px;background:#3B4A2B}
+.st{aspect-ratio:1;border-radius:50%;border:2px dashed rgba(255,255,255,.45);display:grid;place-items:center;color:#fff}
+.st svg{width:56%;height:56%}
+.st.on{background:var(--rose);color:var(--on);border:2px solid #fff;animation:pop .35s ease}
+.st.gift{border-style:solid;border-color:#F2CF8A;color:#F2CF8A}
+.st.gift.on{background:#fff;color:var(--pri)}
+@keyframes pop{0%{transform:scale(.4)}70%{transform:scale(1.12)}100%{transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){.st.on{animation:none}.btn{transition:none}html{scroll-behavior:auto}}
+.cfoot{display:flex;align-items:center;gap:12px;padding:14px 16px}
+.cfoot .rw{font-size:13px;opacity:.85;line-height:1.3}
+.cfoot .rw b{display:block;font-size:16px;opacity:1}
+.qr{margin-inline-start:auto;width:64px;height:64px;background:#fff;border-radius:8px;padding:5px}
+.demo{display:flex;flex-direction:column;gap:10px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.chip{min-height:44px;padding:0 14px;border-radius:999px;border:1.5px solid #d8d3c0;background:#fff;color:#1d2414;font:500 14px inherit;font-family:inherit;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--pri);color:#fff;border-color:var(--pri)}
+.msg{text-align:center;font-size:14px;min-height:22px;color:#3d6b2a;font-weight:600}
+.demo .btn{width:100%}
+.note{font-size:13px;color:#dbe1c8;text-align:center;margin-top:10px}
+/* sections */
+.sec-h{max-width:640px;margin-bottom:36px}
+.sec-h p{color:var(--mute);font-size:17px}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.step{background:var(--sf);border:1px solid var(--line);border-radius:20px;padding:24px;display:flex;flex-direction:column;gap:10px}
+.step .ill{height:120px;border-radius:14px;background:color-mix(in srgb,var(--pri) 10%,var(--sf));display:grid;place-items:center;color:var(--pri2)}
+.step .ill svg{height:84px;width:auto}
+.step .n{font-size:14px;color:var(--gold-ink);font-weight:700}
+.step p{color:var(--mute)}
+@media(max-width:820px){.steps{grid-template-columns:minmax(0,1fr)}}
+.who{background:var(--sf);border-block:1px solid var(--line)}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,64px);align-items:start}
+@media(max-width:820px){.split{grid-template-columns:minmax(0,1fr)}}
+.list{list-style:none;padding:0;margin:20px 0 0;display:grid;gap:14px}
+.list li{display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;align-items:start}
+.list .ic{width:40px;height:40px;border-radius:12px;background:var(--pri);color:#fff;display:grid;place-items:center}
+.list .ic svg{width:22px;height:22px}
+.list b{display:block}
+.list span{color:var(--mute)}
+.types{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.type{border:1px solid var(--line);border-radius:16px;padding:16px;background:var(--bg)}
+.type b{display:block;font-size:17px}
+.type span{color:var(--mute);font-size:14px}
+/* pricing */
+.plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:stretch;max-width:1040px;margin-inline:auto}
+@media(max-width:860px){.plans{grid-template-columns:minmax(0,1fr);max-width:460px}}
+@media(max-width:560px){.plans{grid-template-columns:minmax(0,1fr)}}
+.plan{background:var(--sf);border:1px solid var(--line);border-radius:20px;padding:24px;display:flex;flex-direction:column;gap:14px}
+.plan.hot{border:2px solid var(--rose);position:relative}
+.plan.hot::before{content:"Available now";position:absolute;top:-13px;inset-inline-start:20px;background:var(--rose);color:var(--on);font-size:13px;font-weight:600;padding:2px 12px;border-radius:999px}
+.price{font-size:40px;font-weight:700;line-height:1;white-space:nowrap;font-variant-numeric:tabular-nums}
+.price small{font-size:15px;font-weight:500;color:var(--mute)}
+.first{align-self:flex-start;background:var(--rose);color:var(--on);font-size:13px;font-weight:600;padding:2px 10px;border-radius:999px}
+.price s{font-size:20px;font-weight:500;color:var(--mute);margin-inline-start:6px}
+.then{font-size:14px;color:var(--mute);margin-top:-6px}
+.plan ul{list-style:none;padding:0;margin:0;display:grid;gap:8px;flex:1}
+.plan li::before{content:"✓";color:var(--ok);font-weight:700;margin-inline-end:8px}
+.plan .desc{color:var(--mute);font-size:15px}
+.plan .btn{width:100%}
+.plan.hot .btn{background:var(--rose);color:var(--on);border-color:var(--rose)}
+.plan.soon{position:relative;background:var(--bg);border-style:dashed}
+.plan.soon::before{content:"Coming soon";position:absolute;top:-13px;inset-inline-start:20px;background:var(--mute);color:var(--sf);font-size:13px;font-weight:600;padding:2px 12px;border-radius:999px}
+.plan.soon>*:not(.btn){opacity:.5;filter:grayscale(1)}
+.plan.soon .btn{opacity:.6;cursor:not-allowed;border-style:dashed}
+.fine{margin-top:18px;font-size:14px;color:var(--mute)}
+/* faq */
+details{background:var(--sf);border:1px solid var(--line);border-radius:16px;margin-bottom:10px}
+summary{cursor:pointer;padding:18px 20px;font-weight:600;font-size:17px;list-style:none;display:flex;justify-content:space-between;gap:12px}
+summary::after{content:"+";color:var(--gold-ink);font-size:22px;line-height:1}
+details[open] summary::after{content:"−"}
+details p{padding:0 20px 18px;color:var(--mute)}
+/* contact */
+.contact{background:var(--pri);color:#fff}
+.contact .lead{color:#e6ead6;margin-top:8px}
+form{background:var(--sf);color:var(--ink);border-radius:24px;padding:clamp(20px,3vw,32px);display:grid;gap:14px}
+label{font-weight:600;font-size:15px;display:grid;gap:6px}
+input,select{font:16px inherit;font-family:inherit;min-height:48px;padding:0 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+@media(max-width:520px){.row2{grid-template-columns:minmax(0,1fr)}}
+.ok{display:none;background:color-mix(in srgb,var(--ok) 14%,var(--sf));color:var(--ok);border-radius:12px;padding:12px 14px;font-weight:600}
+.wa{margin-top:24px;display:grid;gap:4px;color:#e6ead6}
+.wa b{color:#fff;font-size:20px}
+footer{background:#1f2817;color:#cfd5bd;font-size:15px}
+.fgrid{display:flex;flex-wrap:wrap;gap:16px 40px;justify-content:space-between;align-items:center}
+footer .logo{color:#fff}
+</style>
+<link rel="stylesheet" href="assets/motion.css">
+<script>document.documentElement.classList.add("js")</script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <defs>
+  <symbol id="i-z" viewBox="0 0 100 100"><mask id="zsm" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100"><polygon points="0,100 0,42.2 28,25.4 40,51 60,39 72,31.6 100,14.8 100,100" fill="#fff"/></mask><g transform="translate(4 8) scale(.92)" mask="url(#zsm)" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M17 14 C17 54 23 68 34.5 68 C45 68 50 59 50 46 L50 30 M50 30 L50 46 C50 59 55 68 65.5 68 C77 68 83 54 83 8" stroke-width="12"/><path d="M25.5 65 C28.5 69 31 70.5 34.5 70.5 C40 70.5 44 68 46.5 63 M53.5 63 C56 68 60 70.5 65.5 70.5 C69 70.5 71.5 69 74.5 65" stroke-width="11"/></g></symbol>
+  <symbol id="i-sc" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="6" cy="18" r="3"/><circle cx="18" cy="18" r="3"/><path d="M8 16 19 3M16 16 5 3"/></g></symbol>
+  <symbol id="i-cup" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h13v5a6 6 0 0 1-6 6h-1a6 6 0 0 1-6-6z"/><path d="M17 11h1.5a2.5 2.5 0 0 1 0 5H17M8 2c-1 1.5 1 2.5 0 4M12 2c-1 1.5 1 2.5 0 4"/></g></symbol>
+  <symbol id="i-bread" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12c0-4 4-6 9-6s9 2 9 6c0 1.5-1 2-2 2v5H5v-5c-1 0-2-.5-2-2z"/><path d="M9 9.5 8 12M13 9.5l-1 2.5M17 9.5 16 12"/></g></symbol>
+  <symbol id="i-perf" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="9" width="14" height="12" rx="3"/><path d="M9 9V6h6v3M10 3h4"/></g></symbol>
+  <symbol id="i-gift" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="5" rx="1"/><path d="M5 13v8h14v-8M12 8v13M12 8c-2-4-6-4-6-1.5S12 8 12 8zM12 8c2-4 6-4 6-1.5S12 8 12 8z"/></g></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></g></symbol>
+  <symbol id="i-pos" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4M7 9h4"/></g></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></g></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/></g></symbol>
+ </defs>
+</svg>
+
+<header>
+ <div class="nav">
+  <a class="logo" href="#top"><img src="assets/raddad-mark-gold.svg" width="38" height="38" alt="">Raddad <small>ردّاد</small></a>
+  <nav aria-label="Main">
+   <a href="#how">How it works</a><a href="#tools">Tools</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a><a href="#contact">Contact</a>
+  </nav>
+  <a class="lang" href="index.html" lang="ar" hreflang="ar">عربي</a>
+  <a class="login" data-app="/login" href="#contact">Merchant login</a>
+  <a class="btn b-rose" data-app="/signup" href="#contact">Subscribe now</a>
+ </div>
+</header>
+
+<main id="top">
+<section class="hero band">
+ <div class="wrap hgrid">
+  <div>
+   <h1>Bring your customers back with a stamp from your phone</h1>
+   <p class="lead">A digital loyalty card with your shop’s name that lives in your customer’s phone wallet. Every visit earns a stamp, and after the number of visits you choose, they get their reward. No paper, and no app to download.</p>
+   <div class="ctas"><a class="btn b-rose" data-app="/signup" href="#contact">First month for 1 OMR</a><a class="btn b-ghost" href="#pricing">See pricing</a></div>
+   <ul class="ticks"><li>Discounted first month</li><li>Apple Wallet and Google Wallet</li><li>Arabic and English</li><li>Priced in Omani rials</li></ul>
+  </div>
+  <div class="demo">
+   <div class="phone" aria-label="Raddad card demo">
+    <div class="screen">
+     <div class="bar"><span>9:41</span><span>●●● 5G</span></div>
+     <div class="wtitle">Wallet</div>
+     <div class="card">
+      <div class="ctop">
+       <div class="cmark"><svg width="22" height="22"><use id="mk" href="#i-sc"/></svg></div>
+       <div class="cname"><span id="shop">Al Wadi Salon</span><small id="city">Al Khoudh, Muscat</small></div>
+       <div class="ccount">Visits<b id="cnt">3/8</b></div>
+      </div>
+      <div class="fort"></div>
+      <div class="stamps" id="stamps"></div>
+      <div class="cfoot">
+       <div class="rw">Reward<b id="rw">Free haircut</b></div>
+       <svg class="qr" viewBox="0 0 21 21" id="qr" aria-label="Sample QR code"></svg>
+      </div>
+     </div>
+     <div class="chips" role="group" aria-label="Business type" id="chips"></div>
+     <div class="msg" id="msg" aria-live="polite"></div>
+     <button class="btn b-rose" id="add" type="button">Stamp a visit</button>
+    </div>
+   </div>
+   <p class="note">Demo: pick a business type and press “Stamp a visit”</p>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="how">
+ <div class="wrap">
+  <div class="sec-h"><h2>Up and running in three steps</h2><p>Set up your card in minutes. Customers add it with a single scan.</p></div>
+  <div class="steps">
+   <div class="step"><div class="ill"><svg viewBox="0 0 120 84"><rect x="30" y="6" width="44" height="74" rx="8" fill="none" stroke="currentColor" stroke-width="3"/><rect x="38" y="18" width="28" height="18" rx="4" fill="currentColor" opacity=".25"/><path d="M38 44h28M38 52h20M38 60h24" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><circle cx="90" cy="30" r="12" fill="#D9A441"/><path d="M85 30l4 4 7-8" stroke="#1d2414" stroke-width="3" fill="none" stroke-linecap="round"/></svg></div><span class="n">Step one</span><h3>Design your card</h3><p>Choose the number of visits, the reward and the stamp: scissors, a cup, bread or a perfume bottle. The card carries your logo and colours.</p></div>
+   <div class="step"><div class="ill"><svg viewBox="0 0 120 84"><rect x="14" y="14" width="40" height="40" rx="4" fill="none" stroke="currentColor" stroke-width="3"/><path d="M22 22h8v8h-8zM38 22h8v8h-8zM22 38h8v8h-8zM38 38h4M42 42v4" stroke="currentColor" stroke-width="3" fill="none"/><rect x="70" y="16" width="34" height="58" rx="7" fill="none" stroke="currentColor" stroke-width="3"/><path d="M60 34h6M60 34l-3-3M60 34l-3 3" stroke="#D9A441" stroke-width="3" stroke-linecap="round"/><rect x="76" y="30" width="22" height="14" rx="3" fill="#D9A441"/></svg></div><span class="n">Step two</span><h3>The customer scans the QR code</h3><p>They enter their name and number, and the card drops into their phone wallet. No app to install.</p></div>
+   <div class="step"><div class="ill"><svg viewBox="0 0 120 84"><rect x="20" y="12" width="36" height="62" rx="7" fill="none" stroke="currentColor" stroke-width="3"/><path d="M64 22v-6h6M98 22v-6h-6M64 62v6h6M98 62v6h-6" stroke="currentColor" stroke-width="3" fill="none"/><circle cx="81" cy="42" r="12" fill="#D9A441"/><path d="M76 42l4 4 7-8" stroke="#1d2414" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="38" cy="30" r="5" fill="currentColor"/><circle cx="38" cy="46" r="5" fill="none" stroke="currentColor" stroke-width="2"/></svg></div><span class="n">Step three</span><h3>Stamp in seconds</h3><p>On each visit, scan the card with your phone or the till. The stamp lands instantly and the customer gets a notification.</p></div>
+  </div>
+ </div>
+</section>
+
+<section class="band who" id="tools">
+ <div class="wrap split">
+  <div>
+   <h2>Everything your shop needs in one place</h2>
+   <p class="lead" style="color:var(--mute)">Start with loyalty, and add tools as your business grows.</p>
+   <ul class="list">
+    <li><span class="ic"><svg><use href="#i-z"/></svg></span><div><b>Raddad loyalty card</b><span>Stamps and rewards, customer notifications, and a clear view of your regulars.</span></div></li>
+    <li><span class="ic"><svg><use href="#i-menu"/></svg></span><div><b>A digital menu in your brand</b><span>QR menu in Arabic and English with photos, prices and offers. Orders go straight to the till.</span></div></li>
+    <li><span class="ic"><svg><use href="#i-pos"/></svg></span><div><b>Till and point of sale</b><span>Invoices, payment methods, shifts and stock, on a phone or tablet.</span></div></li>
+    <li><span class="ic"><svg><use href="#i-bell"/></svg></span><div><b>Campaigns and messages</b><span>Nudge customers who haven’t been back, and send weekend offers to your regulars.</span></div></li>
+    <li><span class="ic"><svg><use href="#i-chart"/></svg></span><div><b>Clear reports</b><span>Sales, best sellers, and how many customers came back.</span></div></li>
+   </ul>
+  </div>
+  <div>
+   <h3 style="margin-bottom:16px">Made for every shop in Oman</h3>
+   <div class="types">
+    <div class="type"><b>Salons and barbers</b><span>Seventh haircut free</span></div>
+    <div class="type"><b>Cafés and karak</b><span>Tenth cup on us</span></div>
+    <div class="type"><b>Restaurants</b><span>A free dish after 8 orders</span></div>
+    <div class="type"><b>Bakeries and sweets</b><span>Discount on the sixth order</span></div>
+    <div class="type"><b>Perfume and bakhoor</b><span>A gift on the fifth visit</span></div>
+    <div class="type"><b>Food trucks</b><span>A card that follows you wherever you park</span></div>
+    <div class="type"><b>Car washes and care centres</b><span>A free wash</span></div>
+    <div class="type"><b>Multi-branch shops</b><span>One card across all branches</span></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="pricing">
+ <div class="wrap">
+  <div class="sec-h"><h2>Simple plans in Omani rials</h2><p>Monthly, no contracts, and the first month is discounted on every plan.</p></div>
+  <div class="plans" id="plans"></div>
+  <p class="fine">Prices shown are provisional. The price includes everything, with no hidden fees. Pay by local payment gateway or bank card.</p>
+ </div>
+</section>
+
+<section class="band who" id="faq">
+ <div class="wrap split">
+  <div><h2>Common questions</h2><p class="lead" style="color:var(--mute)">Didn’t find your answer? Message us on WhatsApp and we’ll reply the same day.</p></div>
+  <div id="faqs"></div>
+ </div>
+</section>
+
+<section class="band contact" id="contact">
+ <div class="wrap split">
+  <div>
+   <h2>Shall we start today?</h2>
+   <p class="lead">Leave your details and the Raddad team will contact you and set up your first card for free.</p>
+   <div class="wa"><span>Or message us on WhatsApp</span><b>+968 9000 0000</b><span style="font-size:13px">Sample number</span></div>
+   <p class="selfsign">Prefer to start on your own? <a data-app="/signup" href="#contact">Sign up your shop in two minutes</a> · Already have an account? <a data-app="/login" href="#contact">Open your dashboard</a></p>
+  </div>
+  <form id="f" novalidate>
+   <div class="row2">
+    <label for="fn">Name<input id="fn" required autocomplete="name"></label>
+    <label for="fp">Mobile number<input id="fp" required inputmode="tel" placeholder="9xxxxxxx" autocomplete="tel"></label>
+   </div>
+   <div class="row2">
+    <label for="fs">Shop name<input id="fs" required></label>
+    <label for="ft">Business type<select id="ft"><option>Café</option><option>Restaurant</option><option>Salon / barber</option><option>Bakery and sweets</option><option>Perfume and bakhoor</option><option>Food truck</option><option>Retail shop</option><option>Other</option></select></label>
+   </div>
+   <label for="fc">City<select id="fc"><option>Muscat</option><option>Salalah</option><option>Sohar</option><option>Nizwa</option><option>Sur</option><option>Al Buraimi</option><option>Ibri</option><option>Another wilayat</option></select></label>
+   <button class="btn b-rose" type="submit">Send request</button>
+   <div class="ok" id="ok" role="status"></div>
+  </form>
+ </div>
+</section>
+</main>
+
+<footer class="band" style="padding-block:28px">
+ <div class="wrap fgrid">
+  <a class="logo" href="#top"><img src="assets/raddad-mark-gold.svg" width="34" height="34" alt="">Raddad <small>ردّاد</small></a>
+  <span>Raddad: come once, come back every time</span>
+  <nav class="flinks" aria-label="Links"><a href="terms.html" hreflang="ar">Terms (Arabic)</a><a href="privacy.html" hreflang="ar">Privacy (Arabic)</a><a href="index.html" lang="ar">عربي</a></nav>
+  <span>© 2026 Raddad · Sultanate of Oman</span>
+ </div>
+</footer>
+
+<script>
+{
+const types=[
+ {k:'sc',n:'Salon',shop:'Al Wadi Salon',city:'Al Khoudh, Muscat',rw:'Free haircut',max:8},
+ {k:'cup',n:'Café',shop:'Sabla Karak',city:'Salalah',rw:'A karak on us',max:10},
+ {k:'bread',n:'Bakery',shop:'Al Hara Bakery',city:'Nizwa',rw:'Free bread',max:6},
+ {k:'perf',n:'Perfume',shop:'Luban Bakhoor',city:'Sohar',rw:'A perfume gift',max:6}
+];
+let t=types[0],c=3;
+const $=id=>document.getElementById(id);
+const stamps=$('stamps'),chips=$('chips'),msg=$('msg');
+function draw(pop){
+ let h='';
+ for(let i=0;i<t.max;i++){
+  const last=i===t.max-1,on=i<c;
+  h+=`<div class="st${on?' on':''}${last?' gift':''}"${pop===i?'':' style="animation:none"'}>${on||last?`<svg><use href="#i-${last?'gift':t.k}"/></svg>`:''}</div>`;
+ }
+ stamps.innerHTML=h;
+ $('cnt').textContent=`${c}/${t.max}`;
+ $('shop').textContent=t.shop;$('city').textContent=t.city;$('rw').textContent=t.rw;
+ $('mk').setAttribute('href','#i-'+t.k);
+ $('add').textContent=c>=t.max?'Start a new card':'Stamp a visit';
+}
+chips.innerHTML=types.map((x,i)=>`<button type="button" class="chip" data-i="${i}" aria-pressed="${i===0}">${x.n}</button>`).join('');
+chips.addEventListener('click',e=>{
+ const b=e.target.closest('.chip');if(!b)return;
+ t=types[+b.dataset.i];c=Math.min(3,t.max-1);msg.textContent='';
+ chips.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x===b));
+ draw();
+});
+$('add').addEventListener('click',()=>{
+ if(c>=t.max){c=0;msg.textContent='New card. Let’s start again';draw();return}
+ c++;
+ const left=t.max-c;
+ msg.textContent=left===0?`Congratulations! The customer has earned: ${t.rw}`:`Stamped. ${left} more ${left===1?'visit':'visits'} to the reward`;
+ draw(c-1);
+});
+// demo QR
+let s=7,q='';const rnd=()=>(s=s*16807%2147483647)/2147483647;
+const fin=(x,y)=>`<rect x="${x}" y="${y}" width="7" height="7" fill="#1d2414"/><rect x="${x+1}" y="${y+1}" width="5" height="5" fill="#fff"/><rect x="${x+2}" y="${y+2}" width="3" height="3" fill="#1d2414"/>`;
+for(let y=0;y<21;y++)for(let x=0;x<21;x++){const inF=(x<8&&y<8)||(x>12&&y<8)||(x<8&&y>12);if(!inF&&rnd()>.52)q+=`<rect x="${x}" y="${y}" width="1" height="1" fill="#1d2414"/>`}
+$('qr').innerHTML=q+fin(0,0)+fin(14,0)+fin(0,14);
+draw();
+// plans
+const plans=[
+ {n:'Raddad Loyalty',first:'1',p:'7',d:'Loyalty card and rewards',f:['Branded loyalty card','Unlimited customers','Customer notifications','Up to 3 branches'],hot:1},
+ {n:'Raddad Menu',first:'4',p:'9',d:'Digital menu and orders',f:['Arabic and English QR menu','Unlimited items','Offers and discounts','Orders go to the till'],soon:1},
+ {n:'Menu + Loyalty',first:'7',p:'14',d:'Best for cafés and restaurants',f:['Everything in Loyalty','Everything in Menu','Customer reports','Priority WhatsApp support'],soon:1}
+];
+$('plans').innerHTML=plans.map(x=>`<div class="plan${x.hot?' hot':''}${x.soon?' soon':''}"><h3>${x.n}</h3><span class="first">First month</span><div class="price">${x.first} <small>OMR</small><s>${x.p}</s></div><p class="then">then ${x.p} OMR / month</p><p class="desc">${x.d}</p><ul>${x.f.map(i=>`<li>${i}</li>`).join('')}</ul>${x.soon?'<span class="btn b-ghost" aria-disabled="true">Coming soon</span>':'<a class="btn b-ghost" data-app="/signup" href="#contact">Choose plan</a>'}</div>`).join('');
+// faq
+const faqs=[
+ ['Does the customer need to download an app?','No. They scan the QR code with their camera and the card is added straight to Apple Wallet or Google Wallet.'],
+ ['Is there a free trial?','Instead of a trial, your first month is discounted: Raddad Loyalty for 1 OMR, and the menu plans coming soon will have a first-month discount too. After that you pay the regular price monthly, and you can stop any time.'],
+ ['How do I stamp a customer’s card?','From the Raddad dashboard on your phone or tablet: open the camera, scan the card, and the stamp lands in seconds.'],
+ ['Does the card show my shop’s name and logo?','Yes. The card and menu use your name, logo and colours, and customers only see your brand.'],
+ ['How do you handle my customers’ data?','The data is yours. We don’t share it with anyone, and we follow Oman’s Personal Data Protection Law.'],
+ ['How do I pay for my plan?','By bank card or a local payment gateway, monthly or yearly at a discount.']
+];
+$('faqs').innerHTML=faqs.map((x,i)=>`<details${i===0?' open':''}><summary>${x[0]}</summary><p>${x[1]}</p></details>`).join('');
+// form
+$('f').addEventListener('submit',e=>{
+ e.preventDefault();
+ const ok=$('ok');
+ const miss=['fn','fp','fs'].filter(id=>!$(id).value.trim());
+ ok.style.display='block';
+ if(miss.length){ok.style.color='#b3261e';ok.textContent='Please fill in your name, mobile number and shop name.';$(miss[0]).focus();return}
+ ok.style.color='';ok.textContent=`Thanks, ${$('fn').value.trim()}! This form is a demo. Once it’s connected to a server, your request will reach the team.`;
+});
+}
+</script>
+
+<script>
+{const h=location.hostname,APP=(h==='localhost'||h==='127.0.0.1'||location.protocol==='file:')?'http://localhost:3000':'https://app.raddad.om';
+document.querySelectorAll('[data-app]').forEach(a=>a.href=APP+a.dataset.app);}
+</script>
+<script src="assets/motion.js"></script>
+</body>
+</html>

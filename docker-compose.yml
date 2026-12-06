@@ -1,0 +1,16 @@
+# Local PostgreSQL for development:  docker compose up -d
+# Port 5433 on this machine (5432 is often taken). Matches DATABASE_URL in .env.example. Data lives in the "raddad-pg" volume.
+services:
+  db:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: raddad
+      POSTGRES_PASSWORD: raddad-local-only
+      POSTGRES_DB: raddad
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - raddad-pg:/var/lib/postgresql/data
+volumes:
+  raddad-pg:

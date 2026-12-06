@@ -1,0 +1,41 @@
+import Link from "next/link";
+import { requireStamper } from "@/lib/auth";
+import { logout } from "@/lib/actions";
+import { getT } from "@/lib/lang";
+import NavLinks from "@/components/NavLinks";
+import LangSwitch from "@/components/LangSwitch";
+import { WARN_DAYS, accessOf } from "@/lib/billing";
+
+// Owner and staff share this shell; owner-only pages call requireMerchant() themselves,
+// which sends staff back to the scan screen.
+export default async function DashboardLayout({ children }: LayoutProps<"/dashboard">) {
+  const { merchant: m, staff } = await requireStamper();
+  const { lang, t } = await getT();
+  const access = accessOf(m);
+  // Owners see a bar when the trial is nearly over or the subscription has ended.
+  const bar = staff ? null
+    : access.state === "expired" ? { bad: true, text: t.billing.barExpired }
+    : access.state === "trial" && access.daysLeft <= WARN_DAYS ? { bad: false, text: t.billing.barTrial(access.daysLeft) }
+    : null;
+  return (
+    <div className="shell">
+      <aside className="side">
+        <Link className="brand" href={staff ? "/dashboard/scan" : "/dashboard"}><i>{t.brandMark}</i>{t.brand}</Link>
+        <NavLinks role={staff ? "staff" : "owner"} lang={lang} />
+        <div className="who">
+          <span>{m.shopName}{staff && ` · ${staff.name}`}</span>
+          <LangSwitch />
+          <form action={logout}><button type="submit">{t.nav.logout}</button></form>
+        </div>
+      </aside>
+      <main className="main">
+        {bar && (
+          <p className={`subbar${bar.bad ? " bad" : ""}`} role={bar.bad ? "alert" : "status"}>
+            <span>{bar.text}</span> <Link href="/dashboard/billing">{t.billing.barCta}</Link>
+          </p>
+        )}
+        {children}
+      </main>
+    </div>
+  );
+}

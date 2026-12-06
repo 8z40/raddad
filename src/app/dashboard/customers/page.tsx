@@ -1,0 +1,91 @@
+import Link from "next/link";
+import { requireMerchant } from "@/lib/auth";
+import { db } from "@/lib/db";
+import { DICT, custLang, fmtDateIn, waLink, type Lang } from "@/lib/i18n";
+import { getT, titleOf } from "@/lib/lang";
+import { baseUrl } from "@/lib/url";
+import CopyLink from "@/components/CopyLink";
+
+export const generateMetadata = () => titleOf("customers");
+
+const SORTS = {
+  recent: { lastStampAt: "desc" as const },
+  visits: { totalVisits: "desc" as const },
+  new: { createdAt: "desc" as const },
+};
+
+export default async function Customers({ searchParams }: PageProps<"/dashboard/customers">) {
+  const m = await requireMerchant();
+  const { lang, t } = await getT();
+  const c = t.customers;
+  const sp = await searchParams;
+  const q = typeof sp.q === "string" ? sp.q.trim().slice(0, 40) : "";
+  const sortKey = (typeof sp.sort === "string" && Object.hasOwn(SORTS, sp.sort) ? sp.sort : "recent") as keyof typeof SORTS;
+  const required = m.program?.visitsRequired ?? 8;
+  const base = await baseUrl();
+  const cardLang = m.program?.cardLang ?? "ar";
+  // The message goes in the customer's language: the shop's, or for "both" the one they signed up in.
+  const waFor = (c: { token: string; customer: { name: string; phone: string; consentVersion: string } }) => {
+    const signedUpIn = c.customer.consentVersion.endsWith("-en") ? "en" : "ar";
+    const l: Lang = custLang(cardLang, signedUpIn);
+    const link = `${base}/c/${c.token}${cardLang === "both" ? `?l=${l}` : ""}`;
+    const first = c.customer.name.split(/\s+/)[0];
+    return waLink(DICT[l].cust.waCard(first, m.shopName, link), c.customer.phone);
+  };
+
+  const cards = await db.card.findMany({
+    where: {
+      merchantId: m.id,
+      ...(q ? { customer: { OR: [{ name: { contains: q, mode: "insensitive" } }, { phone: { contains: q.replace(/\D/g, "") || q } }] } } : {}),
+    },
+    include: { customer: true },
+    orderBy: SORTS[sortKey],
+    take: 200,
+  });
+
+  return (
+    <>
+      <div className="head">
+        <div><h1>{c.title}</h1><p className="small mute">{c.lostHint}</p><p className="mute">{c.count(cards.length, !!q)}{cards.length === 200 ? c.first200 : ""}</p></div>
+      </div>
+      <form className="panel" style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "end", padding: 14 }}>
+        <label style={{ flex: "1 1 220px" }}>{c.search}<input name="q" dir="auto" defaultValue={q} placeholder={c.searchPh} /></label>
+        <label style={{ flex: "0 1 180px" }}>{c.sort}
+          <select name="sort" defaultValue={sortKey}>
+            {(Object.keys(SORTS) as (keyof typeof SORTS)[]).map((k) => <option key={k} value={k}>{c.sorts[k]}</option>)}
+          </select>
+        </label>
+        <button className="btn dark" type="submit">{c.show}</button>
+      </form>
+
+      {cards.length === 0 ? (
+        <div className="panel empty">
+          <p>{q ? c.noMatch : c.none}</p>
+          {!q && <Link className="btn dark" href="/dashboard/poster">{t.common.printPoster}</Link>}
+        </div>
+      ) : (
+        <div className="panel scroll" style={{ padding: 8 }}>
+          <table className="tbl">
+            <thead><tr><th>{c.colName}</th><th>{c.colPhone}</th><th className="num">{c.colStamps}</th><th className="num">{c.colVisits}</th><th className="num">{c.colRedeemed}</th><th>{c.colLast}</th><th></th></tr></thead>
+            <tbody>
+              {cards.map((card) => (
+                <tr key={card.id}>
+                  <td>{card.customer.name} {card.stamps >= required && <span className="pill ok">{c.ready}</span>}</td>
+                  <td className="num" dir="ltr">{card.customer.phone}</td>
+                  <td className="num">{card.stamps}/{required}</td>
+                  <td className="num">{card.totalVisits}</td>
+                  <td className="num">{card.rewardsRedeemed}</td>
+                  <td className="num">{card.lastStampAt ? fmtDateIn(card.lastStampAt, lang) : c.never}</td>
+                  <td style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                    <a className="btn wa" href={waFor(card)} target="_blank" rel="noopener noreferrer" title={c.whatsappTitle(card.customer.name)}>{c.whatsapp}</a>
+                    <CopyLink url={`${base}/c/${card.token}`} label={t.common.copyCardLink} done={t.common.copied} prompt={t.common.copyPrompt} />
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </>
+  );
+}

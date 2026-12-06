@@ -1,0 +1,79 @@
+import { requireMerchant } from "@/lib/auth";
+import { changeEmail, changePassword, saveShopInfo } from "@/lib/actions";
+import { DICT, pick } from "@/lib/i18n";
+import { getT, titleOf } from "@/lib/lang";
+import { baseUrl } from "@/lib/url";
+
+export const generateMetadata = () => titleOf("settings");
+
+export default async function Settings({ searchParams }: PageProps<"/dashboard/settings">) {
+  const m = await requireMerchant();
+  const { t } = await getT();
+  const st = t.settings;
+  const sp = await searchParams;
+  // Each form shows its own result: ?s=<section>&ok=… or &e=…
+  const msg = (section: string) => {
+    if (sp.s !== section) return null;
+    const ok = pick(st.ok, sp.ok);
+    const err = pick(st.errors, sp.e);
+    return ok ? <p className="alert ok" role="status">{ok}</p> : err ? <p className="alert bad" role="alert">{err}</p> : null;
+  };
+  const values = DICT.ar.signup.types; // stored in Arabic, labelled in the dashboard language
+  const known = m.businessType ? values.includes(m.businessType) : true;
+  const local = m.phone?.replace(/^\+968/, "") ?? "";
+  const joinUrl = `${await baseUrl()}/j/${m.slug}`;
+
+  return (
+    <>
+      <div className="head">
+        <div><h1>{st.title}</h1><p className="mute">{st.lead}</p></div>
+      </div>
+
+      <form id="shop" action={saveShopInfo} className="panel form" style={{ scrollMarginTop: 80 }}>
+        <h2>{st.shopH}</h2>
+        {msg("shop")}
+        <div className="row2">
+          <label>{st.ownerName}<input name="ownerName" dir="auto" required maxLength={60} defaultValue={m.ownerName} autoComplete="name" /></label>
+          <label>{t.signup.shopName}<input name="shopName" dir="auto" required maxLength={60} defaultValue={m.shopName} /></label>
+        </div>
+        <div className="row2">
+          <label>{t.signup.type}
+            <select name="businessType" defaultValue={m.businessType ?? values[0]}>
+              {!known && m.businessType && <option value={m.businessType}>{m.businessType}</option>}
+              {values.map((v, i) => <option key={v} value={v}>{t.signup.types[i]}</option>)}
+            </select>
+          </label>
+          <label>{t.signup.city}<input name="city" dir="auto" maxLength={40} defaultValue={m.city ?? ""} placeholder={t.signup.cityPh} /></label>
+        </div>
+        <label>{st.phone}<input name="phone" required inputMode="tel" dir="ltr" defaultValue={local} placeholder="9xxxxxxx" autoComplete="tel" /></label>
+        <div className="small mute" style={{ display: "grid", gap: 2 }}>
+          <span>{st.joinLink}: <bdi dir="ltr">{joinUrl}</bdi></span>
+          <span>{st.joinNote}</span>
+        </div>
+        <div><button className="btn dark" type="submit">{st.saveShop}</button></div>
+      </form>
+
+      <form id="email" action={changeEmail} className="panel form" style={{ scrollMarginTop: 80 }}>
+        <h2>{st.emailH}</h2>
+        {msg("email")}
+        <div className="row2">
+          <label>{st.newEmail}<input name="email" type="email" required dir="ltr" defaultValue={m.email} autoComplete="email" /></label>
+          <label>{st.currentPw}<input name="password" type="password" required dir="ltr" autoComplete="current-password" /></label>
+        </div>
+        <div><button className="btn dark" type="submit">{st.saveEmail}</button></div>
+      </form>
+
+      <form id="password" action={changePassword} className="panel form" style={{ scrollMarginTop: 80 }}>
+        <h2>{st.pwH}</h2>
+        {msg("password")}
+        <label>{st.currentPw}<input name="current" type="password" required dir="ltr" autoComplete="current-password" /></label>
+        <div className="row2">
+          <label>{st.newPw}<input name="newPassword" type="password" required minLength={8} maxLength={200} dir="ltr" autoComplete="new-password" /></label>
+          <label>{st.confirmPw}<input name="confirm" type="password" required minLength={8} maxLength={200} dir="ltr" autoComplete="new-password" /></label>
+        </div>
+        <p className="small mute">{st.pwNote}</p>
+        <div><button className="btn dark" type="submit">{st.savePw}</button></div>
+      </form>
+    </>
+  );
+}

@@ -1,0 +1,27 @@
+import type { Metadata, Viewport } from "next";
+import { IBM_Plex_Sans_Arabic } from "next/font/google";
+import { getT } from "@/lib/lang";
+import "./globals.css";
+
+const ar = IBM_Plex_Sans_Arabic({
+  variable: "--font-ar",
+  subsets: ["arabic", "latin"],
+  weight: ["400", "600", "700"],
+});
+
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getT();
+  return { title: { default: t.brand, template: `%s · ${t.brand}` }, description: t.siteDesc };
+}
+
+export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#2F3B22" };
+
+// Customer pages are Arabic; they set lang/dir on their own <main> when the dashboard is in English.
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  const { lang, t } = await getT();
+  return (
+    <html lang={lang} dir={t.dir} className={ar.variable}>
+      <body>{children}</body>
+    </html>
+  );
+}

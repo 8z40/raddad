@@ -1,0 +1,141 @@
+// Raddad database: PostgreSQL everywhere (local: docker compose; production: Amazon RDS in me-central-1, UAE).
+// DATABASE_URL comes from the environment (.env locally, a secret in production).
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Merchant {
+  id           String     @id @default(cuid())
+  ownerName    String
+  email        String     @unique
+  phone        String?
+  passwordHash String
+  resetTokenHash  String?   @unique
+  resetExpiresAt  DateTime?
+  shopName     String
+  slug         String     @unique
+  city         String?
+  businessType String?
+  createdAt    DateTime   @default(now())
+  // Subscription: free trial first, then paid months (manual for the pilot, Thawani later).
+  trialEndsAt  DateTime   @default(now())
+  plan         String?    // "monthly" | "yearly" once paid
+  paidUntil    DateTime?
+  payments     Payment[]
+  program      Program?
+  sessions     Session[]
+  customers    Customer[]
+  cards        Card[]
+  events       Stamp[]
+  staff        Staff[]
+}
+
+// A shop employee. Logs in with a one-time link the owner generates; can scan, stamp and redeem only.
+model Staff {
+  id              String    @id @default(cuid())
+  merchantId      String
+  merchant        Merchant  @relation(fields: [merchantId], references: [id], onDelete: Cascade)
+  name            String
+  active          Boolean   @default(true)
+  inviteTokenHash String?   @unique
+  inviteExpiresAt DateTime?
+  lastSeenAt      DateTime?
+  createdAt       DateTime  @default(now())
+  sessions        Session[]
+  events          Stamp[]
+}
+
+model Session {
+  id         String   @id @default(cuid())
+  tokenHash  String   @unique
+  merchantId String
+  merchant   Merchant @relation(fields: [merchantId], references: [id], onDelete: Cascade)
+  staffId    String? // null = the shop owner
+  staff      Staff?   @relation(fields: [staffId], references: [id], onDelete: Cascade)
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+}
+
+model Program {
+  id              String   @id @default(cuid())
+  merchantId      String   @unique
+  merchant        Merchant @relation(fields: [merchantId], references: [id], onDelete: Cascade)
+  color           String   @default("#2F3B22")
+  accent          String   @default("#D9A441")
+  visitsRequired  Int      @default(8)
+  reward          String   @default("هدية مجانية")
+  stampIcon       String   @default("star")
+  cooldownMinutes Int      @default(240)
+  terms           String?
+  cardLang        String   @default("ar") // customer pages: "ar" | "en" | "both" (customer picks)
+  updatedAt       DateTime @updatedAt
+}
+
+model Customer {
+  id             String   @id @default(cuid())
+  merchantId     String
+  merchant       Merchant @relation(fields: [merchantId], references: [id], onDelete: Cascade)
+  name           String
+  phone          String
+  consentAt      DateTime
+  consentVersion String   @default("2026-12-v1")
+  marketingOptIn Boolean  @default(false)
+  createdAt      DateTime @default(now())
+  card           Card?
+
+  @@unique([merchantId, phone])
+}
+
+model Card {
+  id              String    @id @default(cuid())
+  token           String    @unique
+  merchantId      String
+  merchant        Merchant  @relation(fields: [merchantId], references: [id], onDelete: Cascade)
+  customerId      String    @unique
+  customer        Customer  @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  stamps          Int       @default(0)
+  totalVisits     Int       @default(0)
+  rewardsRedeemed Int       @default(0)
+  lastStampAt     DateTime?
+  createdAt       DateTime  @default(now())
+  events          Stamp[]
+}
+
+// One row per stamp or reward redemption. kind: "stamp" | "redeem"
+model Stamp {
+  id         String   @id @default(cuid())
+  cardId     String
+  card       Card     @relation(fields: [cardId], references: [id], onDelete: Cascade)
+  merchantId String
+  merchant   Merchant @relation(fields: [merchantId], references: [id], onDelete: Cascade)
+  kind       String
+  staffId    String? // who did it; null = the owner
+  staff      Staff?   @relation(fields: [staffId], references: [id], onDelete: SetNull)
+  voided     Boolean  @default(false)
+  createdAt  DateTime @default(now())
+
+  @@index([merchantId, createdAt])
+}
+
+/// Every payment that extended a shop's subscription (manual transfer or Thawani).
+model Payment {
+  id          String   @id @default(cuid())
+  merchantId  String
+  merchant    Merchant @relation(fields: [merchantId], references: [id], onDelete: Cascade)
+  plan        String   // "monthly" | "yearly"
+  months      Int
+  amountBaisa Int      // 1 OMR = 1000 baisa
+  method      String   // "manual" | "thawani"
+  reference   String?  @unique // bank transfer ref or Thawani session id
+  note        String?
+  paidUntil   DateTime // the subscription end date after this payment
+  createdAt   DateTime @default(now())
+
+  @@index([merchantId, createdAt])
+}

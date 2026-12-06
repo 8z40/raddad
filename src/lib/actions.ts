@@ -1,0 +1,479 @@
+"use server";
+
+import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
+import { cookies } from "next/headers";
+import { db } from "./db";
+import { createSession, destroySession, hashPassword, hashToken, requireMerchant, requireStamper, verifyPassword } from "./auth";
+import { CONSENT_VERSION, isHex, newCardToken, normalizeOmanPhone, slugify } from "./util";
+import { STAMP_ICONS } from "./icons";
+import { allow } from "./rate-limit";
+import { sendMail } from "./mail";
+import { baseUrl } from "./url";
+import { LANG_COOKIE, custLang, isCardLang, isLang } from "./i18n";
+import { getT } from "./lang";
+import { accessOf, isPlan, trialEnd } from "./billing";
+
+const str = (f: FormData, k: string, max = 120) => String(f.get(k) ?? "").trim().slice(0, max);
+/** Passwords: 8 to 200 characters (a cap stops megabyte-long inputs from tying up scrypt). */
+const PW_MAX = 200;
+const pwBad = (pw: string) => pw.length < 8 || pw.length > PW_MAX;
+const pwIn = (f: FormData, k: string) => String(f.get(k) ?? "").slice(0, PW_MAX + 1);
+// Checked against when the email has no account, so a wrong email takes as long as a wrong password.
+let dummyHash: Promise<string> | null = null;
+
+/* ---------- merchant accounts ---------- */
+
+export async function signup(f: FormData) {
+  const ownerName = str(f, "ownerName");
+  const shopName = str(f, "shopName");
+  const email = str(f, "email").toLowerCase();
+  const password = pwIn(f, "password");
+  const phone = normalizeOmanPhone(str(f, "phone", 20));
+  const city = str(f, "city", 40) || null;
+  const businessType = str(f, "businessType", 40) || null;
+
+  if (!ownerName || !shopName) redirect("/signup?e=missing");
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) redirect("/signup?e=email");
+  if (pwBad(password)) redirect("/signup?e=password");
+  if (!(await allow("signup", 5, 60 * 60_000))) redirect("/signup?e=slow");
+  if (!phone) redirect("/signup?e=phone");
+  if (await db.merchant.findUnique({ where: { email } })) redirect("/signup?e=taken");
+
+  const m = await db.merchant.create({
+    data: {
+      ownerName, shopName, email, phone, city, businessType,
+      passwordHash: await hashPassword(password),
+      slug: slugify(shopName),
+      trialEndsAt: trialEnd(),
+      program: { create: { reward: (await getT()).t.card.defaultReward } },
+    },
+  });
+  await createSession(m.id);
+  redirect("/dashboard/card?welcome=1");
+}
+
+export async function login(f: FormData) {
+  const email = str(f, "email").toLowerCase();
+  if (!(await allow("login", 8, 15 * 60_000)) || !(await allow("login-email", 8, 15 * 60_000, email))) redirect("/login?e=slow");
+  const m = await db.merchant.findUnique({ where: { email } });
+  const password = pwIn(f, "password");
+  if (!m) {
+    await verifyPassword(password, await (dummyHash ??= hashPassword("not-a-real-password")));
+    redirect("/login?e=1");
+  }
+  if (!(await verifyPassword(password, m.passwordHash))) redirect("/login?e=1");
+  if (m.resetTokenHash) await db.merchant.update({ where: { id: m.id }, data: { resetTokenHash: null, resetExpiresAt: null } });
+  await createSession(m.id);
+  redirect("/dashboard");
+}
+
+/* ---------- forgotten password ---------- */
+
+const RESET_MINUTES = 60;
+
+/** Always ends on the same "check your email" page, so it never reveals which emails have accounts. */
+export async function requestPasswordReset(f: FormData) {
+  const email = str(f, "email").toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) redirect("/forgot?e=email");
+  if (!(await allow("reset", 5, 60 * 60_000)) || !(await allow("reset-email", 3, 60 * 60_000, email))) redirect("/forgot?e=slow");
+  const m = await db.merchant.findUnique({ where: { email } });
+  if (m) {
+    const token = newCardToken() + newCardToken();
+    await db.merchant.update({
+      where: { id: m.id },
+      data: { resetTokenHash: hashToken(token), resetExpiresAt: new Date(Date.now() + RESET_MINUTES * 60_000) },
+    });
+    const link = `${await baseUrl()}/reset/${token}`;
+    const { t } = await getT();
+    await sendMail(m.email, t.forgot.mailSubject, t.forgot.mailBody(m.ownerName, m.shopName, link));
+  }
+  redirect("/forgot?sent=1");
+}
+
+export async function resetPassword(f: FormData) {
+  const token = str(f, "token", 80);
+  const password = pwIn(f, "password");
+  if (!(await allow("reset-use", 10, 10 * 60_000))) redirect(`/reset/${token}?e=slow`);
+  if (pwBad(password)) redirect(`/reset/${token}?e=password`);
+  if (password !== String(f.get("confirm") ?? "")) redirect(`/reset/${token}?e=match`);
+  const m = await db.merchant.findUnique({ where: { resetTokenHash: hashToken(token) } });
+  if (!m || !m.resetExpiresAt || m.resetExpiresAt < new Date()) redirect(`/reset/${token}?e=invalid`);
+  const passwordHash = await hashPassword(password);
+  // Use the link once (a second tab or double submit finds no match), and sign the owner
+  // out everywhere; staff devices stay signed in.
+  const used = await db.$transaction(async (tx) => {
+    const r = await tx.merchant.updateMany({
+      where: { id: m.id, resetTokenHash: hashToken(token) },
+      data: { passwordHash, resetTokenHash: null, resetExpiresAt: null },
+    });
+    if (r.count === 1) await tx.session.deleteMany({ where: { merchantId: m.id, staffId: null } });
+    return r.count === 1;
+  });
+  if (!used) redirect(`/reset/${token}?e=invalid`);
+  await destroySession();
+  await createSession(m.id);
+  redirect("/dashboard?pw=1");
+}
+
+/** Language switch (dashboard and sign-in pages). Re-renders the current page. */
+export async function setLang(f: FormData) {
+  const lang = f.get("lang");
+  if (!isLang(lang)) return;
+  (await cookies()).set(LANG_COOKIE, lang, { path: "/", maxAge: 365 * 864e2, sameSite: "lax", secure: process.env.NODE_ENV === "production" });
+  revalidatePath("/", "layout");
+}
+
+/* ---------- shop settings (owner) ---------- */
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const SETTINGS = "/dashboard/settings";
+
+export async function saveShopInfo(f: FormData) {
+  const m = await requireMerchant();
+  const ownerName = str(f, "ownerName", 60);
+  const shopName = str(f, "shopName", 60);
+  const phone = normalizeOmanPhone(str(f, "phone", 20));
+  if (!ownerName || !shopName) redirect(`${SETTINGS}?s=shop&e=missing#shop`);
+  if (!phone) redirect(`${SETTINGS}?s=shop&e=phone#shop`);
+  await db.merchant.update({
+    where: { id: m.id },
+    data: { ownerName, shopName, phone, city: str(f, "city", 40) || null, businessType: str(f, "businessType", 40) || null },
+  });
+  revalidatePath("/dashboard", "layout");
+  redirect(`${SETTINGS}?s=shop&ok=shop#shop`);
+}
+
+/** Changing the sign-in email needs the current password. */
+export async function changeEmail(f: FormData) {
+  const m = await requireMerchant();
+  if (!(await allow("settings-pw", 8, 15 * 60_000, m.id))) redirect(`${SETTINGS}?s=email&e=slow#email`);
+  const email = str(f, "email").toLowerCase();
+  if (!EMAIL_RE.test(email)) redirect(`${SETTINGS}?s=email&e=email#email`);
+  if (!(await verifyPassword(pwIn(f, "password"), m.passwordHash))) redirect(`${SETTINGS}?s=email&e=wrongpw#email`);
+  if (email !== m.email) {
+    if (await db.merchant.findUnique({ where: { email } })) redirect(`${SETTINGS}?s=email&e=taken#email`);
+    // A reset link sent to the old address must not keep working.
+    await db.merchant.update({ where: { id: m.id }, data: { email, resetTokenHash: null, resetExpiresAt: null } });
+  }
+  redirect(`${SETTINGS}?s=email&ok=email#email`);
+}
+
+/** New password: needs the current one, then signs the owner out of every other device. */
+export async function changePassword(f: FormData) {
+  const m = await requireMerchant();
+  if (!(await allow("settings-pw", 8, 15 * 60_000, m.id))) redirect(`${SETTINGS}?s=password&e=slow#password`);
+  const next = pwIn(f, "newPassword");
+  if (!(await verifyPassword(pwIn(f, "current"), m.passwordHash))) redirect(`${SETTINGS}?s=password&e=wrongpw#password`);
+  if (pwBad(next)) redirect(`${SETTINGS}?s=password&e=password#password`);
+  if (next !== String(f.get("confirm") ?? "")) redirect(`${SETTINGS}?s=password&e=match#password`);
+  await db.$transaction([
+    db.merchant.update({ where: { id: m.id }, data: { passwordHash: await hashPassword(next), resetTokenHash: null, resetExpiresAt: null } }),
+    db.session.deleteMany({ where: { merchantId: m.id, staffId: null } }),
+  ]);
+  await createSession(m.id); // this device stays signed in
+  redirect(`${SETTINGS}?s=password&ok=password#password`);
+}
+
+/* ---------- subscription ---------- */
+
+/** Pay for a plan. Thawani isn't connected yet, so this explains how to pay for now (see lib/billing.ts). */
+export async function startCheckout(f: FormData) {
+  await requireMerchant();
+  const plan = f.get("plan");
+  if (!isPlan(plan)) redirect("/dashboard/billing");
+  redirect(`/dashboard/billing?e=soon&plan=${plan}`);
+}
+
+export async function logout() {
+  await destroySession();
+  redirect("/login");
+}
+
+/* ---------- loyalty card settings ---------- */
+
+export async function saveProgram(f: FormData) {
+  const m = await requireMerchant();
+  const visits = Number(f.get("visitsRequired"));
+  const cooldown = Number(f.get("cooldownMinutes"));
+  const icon = str(f, "stampIcon", 20);
+  const color = str(f, "color", 7);
+  const accent = str(f, "accent", 7);
+  const reward = str(f, "reward", 60);
+  if (!Number.isInteger(visits) || visits < 3 || visits > 20) redirect("/dashboard/card?e=visits");
+  if (!reward) redirect("/dashboard/card?e=reward");
+  const data = {
+    visitsRequired: visits,
+    reward,
+    stampIcon: icon in STAMP_ICONS ? icon : "star",
+    color: isHex(color) ? color : "#2F3B22",
+    accent: isHex(accent) ? accent : "#D9A441",
+    cooldownMinutes: [0, 60, 240, 720, 1440].includes(cooldown) ? cooldown : 240,
+    terms: str(f, "terms", 300) || null,
+    cardLang: isCardLang(f.get("cardLang")) ? String(f.get("cardLang")) : "ar",
+  };
+  const shopName = str(f, "shopName", 60);
+  await db.$transaction([
+    db.program.upsert({ where: { merchantId: m.id }, update: data, create: { ...data, merchantId: m.id } }),
+    ...(shopName ? [db.merchant.update({ where: { id: m.id }, data: { shopName } })] : []),
+  ]);
+  revalidatePath("/dashboard", "layout");
+  redirect("/dashboard/card?saved=1");
+}
+
+/* ---------- customer joins from the counter QR ---------- */
+
+
+/** "?l=en" style suffix, only for shops that let the customer choose. */
+const langQuery = (cardLang: string, lang: string, sep: "?" | "&") => (cardLang === "both" ? `${sep}l=${lang}` : "");
+
+export async function joinCard(f: FormData) {
+  const slug = str(f, "slug", 60);
+  const shop = await db.merchant.findUnique({ where: { slug }, include: { program: true } });
+  if (!shop || !shop.program) redirect("/");
+  const cardLang = shop.program.cardLang;
+  const lang = custLang(cardLang, f.get("l"));
+  const back = (e: string) => `/j/${slug}?e=${e}${langQuery(cardLang, lang, "&")}`;
+  // Per visitor, and per shop so nobody can flood one shop's customer list with fake sign-ups.
+  if (!(await allow("join", 10, 10 * 60_000)) || !(await allow("join-shop", 120, 60 * 60_000, shop.id))) redirect(back("slow"));
+  const name = str(f, "name", 60);
+  const phone = normalizeOmanPhone(str(f, "phone", 20));
+  if (!name) redirect(back("name"));
+  if (!phone) redirect(back("phone"));
+  if (f.get("consent") !== "on") redirect(back("consent"));
+  if (accessOf(shop).state === "expired") redirect(back("paused"));
+
+  // One card per phone per shop. We never hand an existing card to an unverified visitor
+  // (anyone could type someone else's number); the shop re-sends the link from the dashboard.
+  const existing = await db.customer.findUnique({ where: { merchantId_phone: { merchantId: shop.id, phone } } });
+  if (existing) redirect(back("exists"));
+
+  const card = await db.card.create({
+    data: {
+      token: newCardToken(),
+      merchant: { connect: { id: shop.id } },
+      customer: {
+        create: {
+          // The consent record names the wording's version and the language it was shown in.
+          merchantId: shop.id, name, phone, consentAt: new Date(), consentVersion: `${CONSENT_VERSION}-${lang}`,
+          marketingOptIn: f.get("marketing") === "on",
+        },
+      },
+    },
+  });
+  redirect(`/c/${card.token}?new=1${langQuery(cardLang, lang, "&")}`);
+}
+
+/* ---------- customer self-service (from the card page, keyed by the card token) ---------- */
+
+async function cardForSelfService(f: FormData) {
+  const token = str(f, "token", 40);
+  const card = await db.card.findUnique({ where: { token }, include: { merchant: { include: { program: true } } } });
+  if (!card) redirect("/");
+  const cardLang = card.merchant.program?.cardLang ?? "ar";
+  const lang = custLang(cardLang, f.get("l"));
+  return { card, token, cardLang, lang };
+}
+
+export async function setMarketing(f: FormData) {
+  const { card, token, cardLang, lang } = await cardForSelfService(f);
+  await db.customer.update({ where: { id: card.customerId }, data: { marketingOptIn: f.get("on") === "1" } });
+  redirect(`/c/${token}?pref=1${langQuery(cardLang, lang, "&")}`);
+}
+
+export async function deleteMyCard(f: FormData) {
+  const { card, token, cardLang, lang } = await cardForSelfService(f);
+  if (f.get("confirm") !== "on") redirect(`/c/${token}?e=confirm${langQuery(cardLang, lang, "&")}`);
+  await db.customer.delete({ where: { id: card.customerId } }); // cascades to card and stamps
+  redirect(`/deleted?l=${lang}`);
+}
+
+/* ---------- stamping (called from the scanner) ---------- */
+
+export type ScanResult =
+  | { ok: false; error: ScanError; minutes?: number }
+  | {
+      ok: true;
+      action: "stamped" | "redeemed" | "lookup";
+      cardToken: string;
+      customer: string;
+      stamps: number;
+      required: number;
+      reward: string;
+      rewardReady: boolean;
+      cooldownLeftMin: number;
+      lastEventId?: string;
+    };
+
+/** The scanner shows these in the dashboard language. */
+export type ScanError = "notYours" | "full" | "notFull" | "race" | "cooldown" | "expired";
+const NOT_YOURS = "notYours" as const;
+const RACE = "race" as const;
+
+/** Accepts a raw card token or a full card URL from the QR code. */
+function extractToken(raw: string) {
+  const s = String(raw ?? "").trim().slice(0, 300);
+  const m = s.match(/\/c\/([A-Za-z0-9_-]{8,40})/);
+  return m ? m[1] : s.replace(/[^A-Za-z0-9_-]/g, "").slice(0, 40);
+}
+
+async function loadCard(merchantId: string, raw: string) {
+  const token = extractToken(raw);
+  if (!token) return null;
+  return db.card.findFirst({ where: { token, merchantId }, include: { customer: true } });
+}
+
+function summarize(card: { token: string; stamps: number; lastStampAt: Date | null; customer: { name: string } },
+  p: { visitsRequired: number; reward: string; cooldownMinutes: number }) {
+  const since = card.lastStampAt ? (Date.now() - card.lastStampAt.getTime()) / 60000 : Infinity;
+  return {
+    cardToken: card.token,
+    customer: card.customer.name,
+    stamps: card.stamps,
+    required: p.visitsRequired,
+    reward: p.reward,
+    rewardReady: card.stamps >= p.visitsRequired,
+    cooldownLeftMin: Math.max(0, Math.ceil(p.cooldownMinutes - since)),
+  };
+}
+
+export async function lookupCard(raw: string): Promise<ScanResult> {
+  const { merchant: m } = await requireStamper();
+  if (accessOf(m).state === "expired") return { ok: false, error: "expired" };
+  const card = await loadCard(m.id, raw);
+  if (!card || !m.program) return { ok: false, error: NOT_YOURS };
+  return { ok: true, action: "lookup", ...summarize(card, m.program) };
+}
+
+export async function addStamp(raw: string): Promise<ScanResult> {
+  const { merchant: m, staff } = await requireStamper();
+  if (accessOf(m).state === "expired") return { ok: false, error: "expired" };
+  const p = m.program;
+  const card = await loadCard(m.id, raw);
+  if (!card || !p) return { ok: false, error: NOT_YOURS };
+  const s = summarize(card, p);
+  if (s.rewardReady) return { ok: false, error: "full" };
+  if (s.cooldownLeftMin > 0) return { ok: false, error: "cooldown", minutes: s.cooldownLeftMin };
+
+  const now = new Date();
+  // Conditional update + log row in one transaction: a double scan can't land twice,
+  // and every counted stamp has its audit row.
+  const evId = await db.$transaction(async (tx) => {
+    const res = await tx.card.updateMany({
+      where: { id: card.id, stamps: card.stamps },
+      data: { stamps: { increment: 1 }, totalVisits: { increment: 1 }, lastStampAt: now },
+    });
+    if (res.count === 0) return null;
+    const ev = await tx.stamp.create({ data: { cardId: card.id, merchantId: m.id, staffId: staff?.id ?? null, kind: "stamp", createdAt: now } });
+    return ev.id;
+  });
+  if (!evId) return { ok: false, error: RACE };
+  revalidatePath("/dashboard", "layout");
+  return { ok: true, action: "stamped", lastEventId: evId, ...summarize({ ...card, stamps: card.stamps + 1, lastStampAt: now }, p) };
+}
+
+export async function redeemReward(raw: string): Promise<ScanResult> {
+  const { merchant: m, staff } = await requireStamper();
+  if (accessOf(m).state === "expired") return { ok: false, error: "expired" };
+  const p = m.program;
+  const card = await loadCard(m.id, raw);
+  if (!card || !p) return { ok: false, error: NOT_YOURS };
+  if (card.stamps < p.visitsRequired) return { ok: false, error: "notFull" };
+  const evId = await db.$transaction(async (tx) => {
+    const res = await tx.card.updateMany({
+      where: { id: card.id, stamps: card.stamps },
+      data: { stamps: 0, rewardsRedeemed: { increment: 1 } },
+    });
+    if (res.count === 0) return null;
+    return (await tx.stamp.create({ data: { cardId: card.id, merchantId: m.id, staffId: staff?.id ?? null, kind: "redeem" } })).id;
+  });
+  if (!evId) return { ok: false, error: RACE };
+  revalidatePath("/dashboard", "layout");
+  return { ok: true, action: "redeemed", lastEventId: evId, ...summarize({ ...card, stamps: 0 }, p) };
+}
+
+/** Undo the latest stamp of a card (owner fixes a mistake). Safe against double submits. */
+export async function voidStamp(f: FormData) {
+  const m = await requireMerchant();
+  const id = str(f, "id", 40);
+  await db.$transaction(async (tx) => {
+    const ev = await tx.stamp.findFirst({ where: { id, merchantId: m.id, kind: "stamp", voided: false } });
+    if (!ev) return;
+    // Only the card's most recent event can be undone, so a stamp from before a redemption stays put.
+    const latest = await tx.stamp.findFirst({ where: { cardId: ev.cardId, voided: false }, orderBy: { createdAt: "desc" } });
+    if (latest?.id !== ev.id) return;
+    const marked = await tx.stamp.updateMany({ where: { id: ev.id, voided: false }, data: { voided: true } });
+    if (marked.count !== 1) return;
+    const prev = await tx.stamp.findFirst({
+      where: { cardId: ev.cardId, kind: "stamp", voided: false },
+      orderBy: { createdAt: "desc" },
+    });
+    await tx.card.updateMany({
+      where: { id: ev.cardId, stamps: { gt: 0 } },
+      data: { stamps: { decrement: 1 }, totalVisits: { decrement: 1 }, lastStampAt: prev?.createdAt ?? null },
+    });
+  });
+  revalidatePath("/dashboard", "layout");
+}
+
+/* ---------- staff (owner only) ---------- */
+
+const INVITE_HOURS = 24;
+
+async function issueInvite(staffId: string) {
+  const token = newCardToken() + newCardToken();
+  await db.staff.update({
+    where: { id: staffId },
+    data: { inviteTokenHash: hashToken(token), inviteExpiresAt: new Date(Date.now() + INVITE_HOURS * 36e5), lastSeenAt: null },
+  });
+  return token;
+}
+
+export async function addStaff(f: FormData) {
+  const m = await requireMerchant();
+  const name = str(f, "name", 40);
+  if (!name) redirect("/dashboard/staff?e=name");
+  if ((await db.staff.count({ where: { merchantId: m.id, active: true } })) >= 20) redirect("/dashboard/staff?e=max");
+  const s = await db.staff.create({ data: { merchantId: m.id, name } });
+  const token = await issueInvite(s.id);
+  redirect(`/dashboard/staff?invite=${token}&who=${s.id}`);
+}
+
+/** New login link; also signs the employee out of every device. */
+export async function newStaffLink(f: FormData) {
+  const m = await requireMerchant();
+  const s = await db.staff.findFirst({ where: { id: str(f, "id", 40), merchantId: m.id, active: true } });
+  if (!s) redirect("/dashboard/staff");
+  await db.session.deleteMany({ where: { staffId: s.id } });
+  const token = await issueInvite(s.id);
+  redirect(`/dashboard/staff?invite=${token}&who=${s.id}`);
+}
+
+export async function removeStaff(f: FormData) {
+  const m = await requireMerchant();
+  const s = await db.staff.findFirst({ where: { id: str(f, "id", 40), merchantId: m.id } });
+  if (s) {
+    await db.$transaction([
+      db.session.deleteMany({ where: { staffId: s.id } }),
+      db.staff.update({ where: { id: s.id }, data: { active: false, inviteTokenHash: null, inviteExpiresAt: null } }),
+    ]);
+  }
+  revalidatePath("/dashboard/staff");
+  redirect("/dashboard/staff?removed=1");
+}
+
+/** The employee taps "sign in" on the link page. One-time: the link stops working after this. */
+export async function acceptStaffInvite(f: FormData) {
+  const token = str(f, "token", 80);
+  if (!(await allow("staff-invite", 10, 10 * 60_000))) redirect(`/staff/${token}?e=slow`);
+  const s = await db.staff.findUnique({ where: { inviteTokenHash: hashToken(token) } });
+  if (!s || !s.active || !s.inviteExpiresAt || s.inviteExpiresAt < new Date()) redirect(`/staff/${token}?e=invalid`);
+  const used = await db.staff.updateMany({
+    where: { id: s.id, inviteTokenHash: hashToken(token) },
+    data: { inviteTokenHash: null, inviteExpiresAt: null, lastSeenAt: new Date() },
+  });
+  if (used.count !== 1) redirect(`/staff/${token}?e=invalid`);
+  await destroySession();
+  await createSession(s.merchantId, s.id);
+  redirect("/dashboard/scan?hello=1");
+}

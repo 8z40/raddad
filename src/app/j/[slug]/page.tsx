@@ -1,0 +1,68 @@
+import { notFound } from "next/navigation";
+import type { Metadata } from "next";
+import { cache } from "react";
+import { db } from "@/lib/db";
+import { joinCard } from "@/lib/actions";
+import { DICT, custLang, pick } from "@/lib/i18n";
+import LoyaltyCard from "@/components/LoyaltyCard";
+import CustLangSwitch from "@/components/CustLangSwitch";
+import { accessOf } from "@/lib/billing";
+
+const loadShop = cache((slug: string) => db.merchant.findUnique({ where: { slug }, include: { program: true } }));
+
+export async function generateMetadata({ params, searchParams }: PageProps<"/j/[slug]">): Promise<Metadata> {
+  const shop = await loadShop((await params).slug);
+  const t = DICT[custLang(shop?.program?.cardLang ?? "ar", (await searchParams).l)];
+  return { title: { absolute: `${t.cust.joinTitle} · ${t.brand}` } };
+}
+
+export default async function Join({ params, searchParams }: PageProps<"/j/[slug]">) {
+  const { slug } = await params;
+  const { e, l } = await searchParams;
+  const shop = await loadShop(slug);
+  if (!shop || !shop.program) notFound();
+  const p = shop.program;
+  const lang = custLang(p.cardLang, l);
+  const t = DICT[lang];
+  const c = t.cust;
+  const err = pick(c.errors, e);
+
+  // Shop's subscription ended: no new sign-ups (existing cards keep working as pages).
+  if (accessOf(shop).state === "expired") {
+    return (
+      <main lang={lang} dir={t.dir} className="auth" style={{ background: p.color }}>
+        <div className="box" style={{ textAlign: "center" }}>
+          <h1>{c.cardOf(shop.shopName)}</h1>
+          <p className="mute">{c.errors.paused}</p>
+        </div>
+      </main>
+    );
+  }
+
+  return (
+    <main lang={lang} dir={t.dir} className="auth" style={{ background: p.color }}>
+      {p.cardLang === "both" && <CustLangSwitch path={`/j/${slug}`} lang={lang} />}
+      <form className="box form" action={joinCard}>
+        <input type="hidden" name="slug" value={slug} />
+        <input type="hidden" name="l" value={lang} />
+        <div style={{ display: "grid", justifyItems: "center" }}>
+          <LoyaltyCard lang={lang} shopName={shop.shopName} color={p.color} accent={p.accent} icon={p.stampIcon}
+            required={p.visitsRequired} stamps={0} reward={p.reward} />
+        </div>
+        <div>
+          <h1>{c.cardOf(shop.shopName)}</h1>
+          <p className="mute">{c.howItWorks(p.visitsRequired, p.reward)}</p>
+        </div>
+        {err && <p className="alert bad" role="alert">{err}</p>}
+        <label>{c.yourName}<input name="name" dir="auto" required maxLength={60} autoComplete="given-name" /></label>
+        <label>{c.yourPhone}<input name="phone" required inputMode="tel" placeholder="9xxxxxxx" autoComplete="tel" dir="ltr" /></label>
+        {p.terms && <p className="small panel" style={{ padding: 12 }}><b>{c.terms}</b> <span dir="auto">{p.terms}</span></p>}
+        <label className="check"><input type="checkbox" name="consent" required />
+          <span>{c.consentA(shop.shopName)}<a href={`/privacy?l=${lang}`} target="_blank">{c.consentLink}</a>{c.consentB}</span></label>
+        <label className="check"><input type="checkbox" name="marketing" />
+          <span>{c.marketing}</span></label>
+        <button className="btn block big" type="submit" style={{ background: p.accent }}>{c.join}</button>
+      </form>
+    </main>
+  );
+}

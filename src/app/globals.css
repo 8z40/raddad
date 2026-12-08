@@ -190,7 +190,7 @@ select:hover, input:hover, textarea:hover { border-color: #cfc8af; }
 .side .scanlink { background: var(--gold); color: var(--on-gold) !important; font-weight: 700; margin-top: 8px; }
 .side .who { margin-top: auto; font-size: 15px; color: #e3e8d4; display: grid; gap: 8px; }
 .side .who button { width: 100%; background: none; border: 1px solid #5a6a48; color: #fff; border-radius: 999px; padding: 8px; cursor: pointer; font-family: inherit; }
-.main { padding: clamp(18px, 3vw, 36px); display: grid; gap: 24px; align-content: start; max-width: 1200px; }
+.main { padding: clamp(18px, 3vw, 36px); display: grid; gap: 24px; align-content: start; max-width: 1200px; width: 100%; margin-inline: auto; }
 .head { display: flex; gap: 12px; align-items: end; justify-content: space-between; flex-wrap: wrap; }
 @media (max-width: 820px) {
   .shell { grid-template-columns: minmax(0, 1fr); }

@@ -32,12 +32,14 @@ export type Access =
   | { state: "unpaid" }
   | { state: "trial"; until: Date; daysLeft: number }
   | { state: "active"; until: Date; daysLeft: number; plan: string | null }
-  | { state: "expired"; since: Date };
+  | { state: "expired"; since: Date }
+  | { state: "suspended"; since: Date };
 
 const daysUntil = (d: Date, now: Date) => Math.max(0, Math.ceil((d.getTime() - now.getTime()) / 864e5));
 
 /** Where the shop stands. "trial" only remains for shops that signed up while the free trial existed. */
-export function accessOf(m: { trialEndsAt: Date; paidUntil: Date | null; plan: string | null }, now = new Date()): Access {
+export function accessOf(m: { trialEndsAt: Date; paidUntil: Date | null; plan: string | null; suspendedAt?: Date | null }, now = new Date()): Access {
+  if (m.suspendedAt) return { state: "suspended", since: m.suspendedAt }; // a platform admin's stop wins over a paid month
   if (m.paidUntil && m.paidUntil > now) return { state: "active", until: m.paidUntil, daysLeft: daysUntil(m.paidUntil, now), plan: m.plan };
   if (m.trialEndsAt > now) return { state: "trial", until: m.trialEndsAt, daysLeft: daysUntil(m.trialEndsAt, now) };
   if (!m.paidUntil) return { state: "unpaid" };

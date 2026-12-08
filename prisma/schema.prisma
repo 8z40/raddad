@@ -28,6 +28,9 @@ model Merchant {
   trialEndsAt  DateTime   @default(now())
   plan         String?    // "monthly" | "yearly" once paid
   paidUntil    DateTime?
+  // Set by a platform admin (/admin): stamping and new sign-ups stop until it is cleared.
+  suspendedAt  DateTime?
+  suspendNote  String?
   payments     Payment[]
   program      Program?
   sessions     Session[]
@@ -132,8 +135,8 @@ model Payment {
   plan        String   // "monthly" | "yearly"
   months      Int
   amountBaisa Int      // 1 OMR = 1000 baisa
-  method      String   // "manual" | "thawani"
-  reference   String?  @unique // bank transfer ref or Thawani session id
+  method      String   // "manual" | "gateway"
+  reference   String?  @unique // bank transfer ref or gateway session id
   note        String?
   paidUntil   DateTime // the subscription end date after this payment
   createdAt   DateTime @default(now())

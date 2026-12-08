@@ -23,6 +23,7 @@ export default async function Billing({ searchParams }: PageProps<"/dashboard/bi
     access.state === "trial" ? <p className="alert ok">{b.trial(access.daysLeft)}</p>
     : access.state === "active" ? <p className="alert ok">{b.active(dateOnly(access.until, t.locale))}</p>
     : access.state === "unpaid" ? <p className="alert ok" role="status">{b.unpaid}</p>
+    : access.state === "suspended" ? <p className="alert bad" role="alert">{b.suspended}</p>
     : <p className="alert bad" role="alert">{b.expired}</p>;
 
   return (

@@ -1,6 +1,6 @@
 import "server-only";
 import { cookies } from "next/headers";
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { randomBytes, scrypt, timingSafeEqual, createHash } from "node:crypto";
 import { promisify } from "node:util";
 import { cache } from "react";
@@ -76,6 +76,22 @@ export async function requireMerchant() {
   const a = await getAuth();
   if (!a) redirect("/login");
   if (a.staff) redirect("/dashboard/scan");
+  return a.merchant;
+}
+
+/** Platform admins: shop owners whose email is listed in ADMIN_EMAILS (comma-separated). */
+const adminEmails = () =>
+  (process.env.ADMIN_EMAILS ?? "").split(",").map((e) => e.trim().toLowerCase()).filter(Boolean);
+
+export async function isAdmin() {
+  const a = await getAuth();
+  return !!a && !a.staff && adminEmails().includes(a.merchant.email.toLowerCase());
+}
+
+/** /admin pages and actions. Anyone else gets a plain 404, so the panel's existence isn't advertised. */
+export async function requireAdmin() {
+  const a = await getAuth();
+  if (!a || a.staff || !adminEmails().includes(a.merchant.email.toLowerCase())) notFound();
   return a.merchant;
 }
 

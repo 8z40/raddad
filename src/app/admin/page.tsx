@@ -1,0 +1,110 @@
+import Link from "next/link";
+import type { Metadata } from "next";
+import { db } from "@/lib/db";
+import { requireAdmin } from "@/lib/auth";
+import { accessOf, omr, type Access } from "@/lib/billing";
+import { STATE_LABEL, dayAr } from "@/lib/admin";
+
+const FILTERS = ["all", "active", "unpaid", "expired", "suspended"] as const;
+type Filter = (typeof FILTERS)[number];
+const FILTER_LABEL: Record<Filter, string> = { all: "الكل", active: "مشتركين", unpaid: "ما دفعوا", expired: "منتهي", suspended: "موقوفين" };
+
+export const generateMetadata = async (): Promise<Metadata> => {
+  await requireAdmin();
+  return { title: "لوحة المنصة" };
+};
+
+export default async function AdminHome({ searchParams }: PageProps<"/admin">) {
+  await requireAdmin(); // the layout checks too, but a layout is not re-run on client navigation
+  const sp = await searchParams;
+  const q = typeof sp.q === "string" ? sp.q.trim().slice(0, 60) : "";
+  const filter: Filter = typeof sp.s === "string" && (FILTERS as readonly string[]).includes(sp.s) ? (sp.s as Filter) : "all";
+  const now = new Date();
+  const since = new Date(now.getTime() - 30 * 864e5);
+
+  const [shops, customers, stamps30, revenue, revenue30, lastStamps] = await Promise.all([
+    db.merchant.findMany({
+      orderBy: { createdAt: "desc" },
+      select: {
+        id: true, shopName: true, ownerName: true, email: true, phone: true, city: true, slug: true, createdAt: true,
+        trialEndsAt: true, paidUntil: true, plan: true, suspendedAt: true, _count: { select: { customers: true } },
+      },
+    }),
+    db.customer.count(),
+    db.stamp.count({ where: { kind: "stamp", voided: false, createdAt: { gte: since } } }),
+    db.payment.aggregate({ _sum: { amountBaisa: true } }),
+    db.payment.aggregate({ _sum: { amountBaisa: true }, where: { createdAt: { gte: since } } }),
+    db.stamp.groupBy({ by: ["merchantId"], _max: { createdAt: true } }),
+  ]);
+
+  const last = new Map(lastStamps.map((s) => [s.merchantId, s._max.createdAt]));
+  const rows = shops.map((s) => ({ ...s, access: accessOf(s, now) as Access }));
+  const count = (st: Access["state"]) => rows.filter((r) => r.access.state === st).length;
+  const newShops = shops.filter((s) => s.createdAt >= since).length;
+
+  const needle = q.toLowerCase();
+  const digits = q.replace(/\D/g, "");
+  const shown = rows.filter((r) =>
+    (filter === "all" || r.access.state === filter || (filter === "active" && r.access.state === "trial")) &&
+    (!q || [r.shopName, r.ownerName, r.email, r.slug, r.city ?? ""].some((v) => v.toLowerCase().includes(needle)) ||
+      (!!digits && (r.phone ?? "").includes(digits))));
+
+  return (
+    <>
+      <div className="head">
+        <div><h1>لوحة المنصة</h1><p className="mute">كل المحلات المسجّلة في ردّاد · آخر ٣٠ يوم للأرقام المؤقتة</p></div>
+      </div>
+
+      <section className="stats" aria-label="أرقام المنصة">
+        <div className="stat"><b>{shops.length}</b><span>محل مسجّل ({newShops} جديد)</span></div>
+        <div className="stat"><b>{count("active") + count("trial")}</b><span>مشترك فعّال</span></div>
+        <div className="stat"><b>{count("unpaid")}</b><span>ما دفع للحين</span></div>
+        <div className="stat"><b>{count("expired")}</b><span>اشتراك منتهي</span></div>
+        <div className="stat"><b>{count("suspended")}</b><span>موقوف</span></div>
+        <div className="stat"><b>{customers}</b><span>زبون في كل المحلات</span></div>
+        <div className="stat"><b>{stamps30}</b><span>ختم آخر ٣٠ يوم</span></div>
+        <div className="stat"><b>{omr(revenue30._sum.amountBaisa ?? 0)}</b><span>ر.ع آخر ٣٠ يوم (الكل {omr(revenue._sum.amountBaisa ?? 0)})</span></div>
+      </section>
+
+      <form className="panel" style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "end", padding: 14 }}>
+        <label style={{ flex: "1 1 240px" }}>بحث<input name="q" dir="auto" defaultValue={q} placeholder="اسم المحل، صاحبه، الإيميل، الرقم، المدينة" /></label>
+        <label style={{ flex: "0 1 180px" }}>الحالة
+          <select name="s" defaultValue={filter}>
+            {FILTERS.map((f) => <option key={f} value={f}>{FILTER_LABEL[f]}</option>)}
+          </select>
+        </label>
+        <button className="btn dark" type="submit">عرض</button>
+      </form>
+
+      <section className="panel scroll" style={{ padding: 8 }}>
+        <p className="small mute" style={{ padding: "6px 10px" }}>{shown.length} محل</p>
+        {shown.length === 0 ? <p className="mute" style={{ padding: "6px 10px 14px" }}>ما في محلات تطابق البحث.</p> : (
+          <table className="tbl">
+            <thead><tr>
+              <th>المحل</th><th>صاحبه</th><th>التواصل</th><th>الحالة</th><th>ينتهي</th>
+              <th className="num">الزبائن</th><th>آخر ختم</th><th>سجّل</th>
+            </tr></thead>
+            <tbody>
+              {shown.map((r) => {
+                const st = STATE_LABEL[r.access.state];
+                const lastAt = last.get(r.id);
+                return (
+                  <tr key={r.id}>
+                    <td><Link href={`/admin/shops/${r.id}`} style={{ fontWeight: 700 }}>{r.shopName}</Link>{r.city && <div className="small mute">{r.city}</div>}</td>
+                    <td>{r.ownerName}</td>
+                    <td><div dir="ltr" style={{ textAlign: "end" }}>{r.email}</div>{r.phone && <div className="small mute" dir="ltr" style={{ textAlign: "end" }}>{r.phone}</div>}</td>
+                    <td><span className={`pill${st.ok ? " ok" : ""}`}>{st.text}</span></td>
+                    <td className="num">{r.paidUntil ? dayAr(r.paidUntil) : "—"}</td>
+                    <td className="num">{r._count.customers}</td>
+                    <td className="num">{lastAt ? dayAr(lastAt) : "—"}</td>
+                    <td className="num">{dayAr(r.createdAt)}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        )}
+      </section>
+    </>
+  );
+}

@@ -1,0 +1,154 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import type { Metadata } from "next";
+import { db } from "@/lib/db";
+import { requireAdmin } from "@/lib/auth";
+import { recordPayment, setSuspended } from "@/lib/admin-actions";
+import { PLANS, accessOf, omr, priceFor } from "@/lib/billing";
+import { STATE_LABEL, dayAr } from "@/lib/admin";
+
+const OK: Record<string, string> = {
+  paid: "انسجّلت الدفعة وانمدّ الاشتراك.",
+  suspended: "انوقف المحل. الختم واشتراك الزبائن الجدد متوقفين.",
+  resumed: "انرفع الإيقاف. المحل يرجع حسب اشتراكه.",
+};
+const ERR: Record<string, string> = {
+  ref: "رقم المرجع هذا مستخدم قبل، فما انسجّلت الدفعة مرتين.",
+  amount: "المبلغ مو صحيح. اكتبه بالريال، مثلًا 7 أو 1.5.",
+  plan: "اختر الباقة.",
+};
+
+export const generateMetadata = async (): Promise<Metadata> => {
+  await requireAdmin();
+  return { title: "لوحة المنصة" };
+};
+
+export default async function AdminShop({ params, searchParams }: PageProps<"/admin/shops/[id]">) {
+  await requireAdmin();
+  const { id } = await params;
+  const sp = await searchParams;
+  const since = new Date(Date.now() - 30 * 864e5);
+  const m = await db.merchant.findUnique({
+    where: { id },
+    include: {
+      program: true,
+      payments: { orderBy: { createdAt: "desc" }, take: 50 },
+      _count: { select: { customers: true, cards: true, staff: true } },
+    },
+  });
+  if (!m) notFound();
+  const [stamps, stamps30, redeems, lastStamp] = await Promise.all([
+    db.stamp.count({ where: { merchantId: m.id, kind: "stamp", voided: false } }),
+    db.stamp.count({ where: { merchantId: m.id, kind: "stamp", voided: false, createdAt: { gte: since } } }),
+    db.stamp.count({ where: { merchantId: m.id, kind: "redeem" } }),
+    db.stamp.findFirst({ where: { merchantId: m.id }, orderBy: { createdAt: "desc" }, select: { createdAt: true } }),
+  ]);
+  const access = accessOf(m);
+  const st = STATE_LABEL[access.state];
+  const hasPaid = m.payments.length > 0;
+  const ok = typeof sp.ok === "string" ? OK[sp.ok] : undefined;
+  const err = typeof sp.e === "string" ? ERR[sp.e] : undefined;
+
+  return (
+    <>
+      <p className="small"><Link href="/admin">← كل المحلات</Link></p>
+      {ok && <p className="alert ok" role="status">{ok}</p>}
+      {err && <p className="alert bad" role="alert">{err}</p>}
+
+      <div className="head">
+        <div>
+          <h1>{m.shopName} <span className={`pill${st.ok ? " ok" : ""}`} style={{ verticalAlign: "middle" }}>{st.text}</span></h1>
+          <p className="mute">
+            {access.state === "active" && `مشترك (${m.plan === "yearly" ? "سنوي" : "شهري"}) لين ${dayAr(access.until)}`}
+            {access.state === "trial" && `تجربة قديمة لين ${dayAr(access.until)}`}
+            {access.state === "unpaid" && "سجّل وما دفع الشهر الأول للحين"}
+            {access.state === "expired" && `انتهى الاشتراك في ${dayAr(access.since)}`}
+            {access.state === "suspended" && `موقوف من ${dayAr(access.since)}${m.suspendNote ? ` · ${m.suspendNote}` : ""}`}
+          </p>
+        </div>
+        <Link className="btn ghost" href={`/j/${m.slug}`} target="_blank">صفحة اشتراك الزبائن</Link>
+      </div>
+
+      <section className="stats" aria-label="أرقام المحل">
+        <div className="stat"><b>{m._count.customers}</b><span>زبون</span></div>
+        <div className="stat"><b>{stamps30}</b><span>ختم آخر ٣٠ يوم</span></div>
+        <div className="stat"><b>{stamps}</b><span>ختم من البداية</span></div>
+        <div className="stat"><b>{redeems}</b><span>مكافأة انصرفت</span></div>
+        <div className="stat"><b>{m._count.staff}</b><span>موظف</span></div>
+      </section>
+
+      <section className="panel" style={{ display: "grid", gap: 6 }}>
+        <h2>البيانات</h2>
+        <table className="tbl"><tbody>
+          <tr><th>صاحب المحل</th><td>{m.ownerName}</td></tr>
+          <tr><th>الإيميل</th><td dir="ltr" style={{ textAlign: "end" }}>{m.email}</td></tr>
+          <tr><th>الرقم</th><td dir="ltr" style={{ textAlign: "end" }}>{m.phone ?? "—"}</td></tr>
+          <tr><th>المدينة</th><td>{m.city ?? "—"}</td></tr>
+          <tr><th>نوع النشاط</th><td>{m.businessType ?? "—"}</td></tr>
+          <tr><th>الرابط</th><td dir="ltr" style={{ textAlign: "end" }}>/j/{m.slug}</td></tr>
+          <tr><th>البطاقة</th><td>{m.program ? `${m.program.visitsRequired} زيارات · ${m.program.reward}` : "ما جهّزها للحين"}</td></tr>
+          <tr><th>سجّل</th><td>{dayAr(m.createdAt)}</td></tr>
+          <tr><th>آخر ختم</th><td>{lastStamp ? dayAr(lastStamp.createdAt) : "—"}</td></tr>
+        </tbody></table>
+      </section>
+
+      <section style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,320px),1fr))", gap: 16 }}>
+        <form action={recordPayment} className="panel" style={{ display: "grid", gap: 12, alignContent: "start" }}>
+          <h2>تسجيل دفعة</h2>
+          <p className="small mute">للتحويل البنكي لين يشتغل الدفع الإلكتروني. المدة تنضاف على الباقي من اشتراكه.</p>
+          <input type="hidden" name="id" value={m.id} />
+          <label>الباقة
+            <select name="plan" defaultValue="monthly">
+              <option value="monthly">شهري · {omr(priceFor("monthly", hasPaid))} ر.ع{!hasPaid && " (الشهر الأول)"}</option>
+              <option value="yearly">سنوي · {omr(PLANS.yearly.amountBaisa)} ر.ع</option>
+            </select>
+          </label>
+          <label>المبلغ بالريال (اختياري)<input name="amount" inputMode="decimal" dir="ltr" placeholder="اتركه فاضي = سعر الباقة" /></label>
+          <label>رقم مرجع التحويل<input name="reference" dir="ltr" maxLength={80} placeholder="يمنع تسجيل نفس التحويل مرتين" /></label>
+          <label>ملاحظة<input name="note" maxLength={200} /></label>
+          <button className="btn dark" type="submit">سجّل الدفعة</button>
+        </form>
+
+        <form action={setSuspended} className="panel" style={{ display: "grid", gap: 12, alignContent: "start",
+          borderColor: m.suspendedAt ? "var(--bad)" : undefined }}>
+          <h2>{m.suspendedAt ? "رفع الإيقاف" : "إيقاف المحل"}</h2>
+          <input type="hidden" name="id" value={m.id} />
+          <input type="hidden" name="on" value={m.suspendedAt ? "0" : "1"} />
+          {m.suspendedAt ? (
+            <p className="small mute">يرجع المحل يختم ويستقبل زبائن إذا اشتراكه فعّال.</p>
+          ) : (
+            <>
+              <p className="small mute">يوقف الختم واشتراك الزبائن الجدد حتى لو دافع. بطاقات الزبائن ما تنحذف، وصاحب المحل يشوف رسالة إن حسابه موقوف.</p>
+              <label>السبب (يظهر لك بس)<input name="note" maxLength={200} /></label>
+            </>
+          )}
+          <button className={`btn ${m.suspendedAt ? "dark" : "ghost"}`} type="submit"
+            style={m.suspendedAt ? undefined : { color: "var(--bad)", borderColor: "var(--bad)" }}>
+            {m.suspendedAt ? "رفع الإيقاف" : "أوقف المحل"}
+          </button>
+        </form>
+      </section>
+
+      <section className="panel scroll" style={{ padding: 8 }}>
+        <h2 style={{ padding: "6px 10px" }}>المدفوعات</h2>
+        {m.payments.length === 0 ? <p className="mute" style={{ padding: "6px 10px 14px" }}>ما في دفعات.</p> : (
+          <table className="tbl">
+            <thead><tr><th>التاريخ</th><th>الباقة</th><th className="num">المبلغ</th><th>المرجع</th><th>لين</th><th>ملاحظة</th></tr></thead>
+            <tbody>
+              {m.payments.map((p) => (
+                <tr key={p.id}>
+                  <td className="num">{dayAr(p.createdAt)}</td>
+                  <td>{p.plan === "yearly" ? "سنوي" : "شهري"}</td>
+                  <td className="num">{omr(p.amountBaisa)} ر.ع</td>
+                  <td dir="ltr" style={{ textAlign: "end" }}>{p.reference ?? "—"}</td>
+                  <td className="num">{dayAr(p.paidUntil)}</td>
+                  <td className="small">{p.note ?? ""}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </section>
+    </>
+  );
+}

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { requireStamper } from "@/lib/auth";
+import { isAdmin, requireStamper } from "@/lib/auth";
 import { logout } from "@/lib/actions";
 import { getT } from "@/lib/lang";
 import NavLinks from "@/components/NavLinks";
@@ -12,8 +12,10 @@ export default async function DashboardLayout({ children }: LayoutProps<"/dashbo
   const { merchant: m, staff } = await requireStamper();
   const { lang, t } = await getT();
   const access = accessOf(m);
+  const admin = !staff && (await isAdmin());
   // Owners see a bar until the first month is paid, when a trial is nearly over, or when the subscription has ended.
   const bar = staff ? null
+    : access.state === "suspended" ? { bad: true, text: t.billing.barSuspended }
     : access.state === "expired" ? { bad: true, text: t.billing.barExpired }
     : access.state === "unpaid" ? { bad: false, text: t.billing.barUnpaid }
     : access.state === "trial" && access.daysLeft <= WARN_DAYS ? { bad: false, text: t.billing.barTrial(access.daysLeft) }
@@ -25,6 +27,7 @@ export default async function DashboardLayout({ children }: LayoutProps<"/dashbo
         <NavLinks role={staff ? "staff" : "owner"} lang={lang} />
         <div className="who">
           <span>{m.shopName}{staff && ` · ${staff.name}`}</span>
+          {admin && <Link href="/admin" style={{ color: "var(--gold)", fontWeight: 700 }}>لوحة المنصة</Link>}
           <LangSwitch />
           <form action={logout}><button type="submit">{t.nav.logout}</button></form>
         </div>
@@ -32,7 +35,7 @@ export default async function DashboardLayout({ children }: LayoutProps<"/dashbo
       <main className="main">
         {bar && (
           <p className={`subbar${bar.bad ? " bad" : ""}`} role={bar.bad ? "alert" : "status"}>
-            <span>{bar.text}</span> <Link href="/dashboard/billing">{t.billing.barCta}</Link>
+            <span>{bar.text}</span> {access.state !== "suspended" && <Link href="/dashboard/billing">{t.billing.barCta}</Link>}
           </p>
         )}
         {children}

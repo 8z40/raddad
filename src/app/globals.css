@@ -150,6 +150,16 @@ select:hover, input:hover, textarea:hover { border-color: #cfc8af; }
 .plan-feat + .btn { margin-top: auto; }
 .plan > ul { margin-bottom: 8px; }
 
+/* password field with a show/hide eye */
+.pw { position: relative; display: block; }
+.pw input { padding-right: 54px; }
+.pw-eye { position: absolute; top: 50%; right: 6px; translate: 0 -50%; width: 42px; height: 42px; display: grid; place-items: center;
+  border: 0; border-radius: 10px; background: none; color: var(--mute); cursor: pointer; transition: background-color .15s, color .15s; }
+.pw-eye:hover { background: var(--sf); color: var(--olive); }
+.pw-eye[aria-pressed="true"] { color: var(--gold-ink); }
+.pw-eye:focus-visible { outline: 3px solid #F2CF8A; outline-offset: 0; }
+.pw-eye svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
 /* auth / public pages */
 .auth { position: relative; min-height: 100svh; display: grid; place-items: center; padding: 24px 16px; background: var(--olive); }
 .auth .box { width: min(460px, 100%); background: #fff; border-radius: 24px; padding: 28px; display: grid; gap: 18px; }

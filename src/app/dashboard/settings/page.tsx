@@ -3,6 +3,7 @@ import { changeEmail, changePassword, saveShopInfo } from "@/lib/actions";
 import { DICT, pick } from "@/lib/i18n";
 import { getT, titleOf } from "@/lib/lang";
 import { baseUrl } from "@/lib/url";
+import PasswordInput from "@/components/PasswordInput";
 
 export const generateMetadata = () => titleOf("settings");
 
@@ -58,7 +59,7 @@ export default async function Settings({ searchParams }: PageProps<"/dashboard/s
         {msg("email")}
         <div className="row2">
           <label>{st.newEmail}<input name="email" type="email" required dir="ltr" defaultValue={m.email} autoComplete="email" /></label>
-          <label>{st.currentPw}<input name="password" type="password" required dir="ltr" autoComplete="current-password" /></label>
+          <label>{st.currentPw}<PasswordInput name="password" required autoComplete="current-password" show={t.common.showPw} hide={t.common.hidePw} /></label>
         </div>
         <div><button className="btn dark" type="submit">{st.saveEmail}</button></div>
       </form>
@@ -66,10 +67,10 @@ export default async function Settings({ searchParams }: PageProps<"/dashboard/s
       <form id="password" action={changePassword} className="panel form" style={{ scrollMarginTop: 80 }}>
         <h2>{st.pwH}</h2>
         {msg("password")}
-        <label>{st.currentPw}<input name="current" type="password" required dir="ltr" autoComplete="current-password" /></label>
+        <label>{st.currentPw}<PasswordInput name="current" required autoComplete="current-password" show={t.common.showPw} hide={t.common.hidePw} /></label>
         <div className="row2">
-          <label>{st.newPw}<input name="newPassword" type="password" required minLength={8} maxLength={200} dir="ltr" autoComplete="new-password" /></label>
-          <label>{st.confirmPw}<input name="confirm" type="password" required minLength={8} maxLength={200} dir="ltr" autoComplete="new-password" /></label>
+          <label>{st.newPw}<PasswordInput name="newPassword" required minLength={8} maxLength={200} autoComplete="new-password" show={t.common.showPw} hide={t.common.hidePw} /></label>
+          <label>{st.confirmPw}<PasswordInput name="confirm" required minLength={8} maxLength={200} autoComplete="new-password" show={t.common.showPw} hide={t.common.hidePw} /></label>
         </div>
         <p className="small mute">{st.pwNote}</p>
         <div><button className="btn dark" type="submit">{st.savePw}</button></div>

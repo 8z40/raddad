@@ -5,6 +5,7 @@ import { hashToken } from "@/lib/auth";
 import { resetPassword } from "@/lib/actions";
 import { pick } from "@/lib/i18n";
 import { getT } from "@/lib/lang";
+import PasswordInput from "@/components/PasswordInput";
 
 // no-referrer: the token in this URL must not leak to any other site.
 export async function generateMetadata(): Promise<Metadata> {
@@ -31,8 +32,8 @@ export default async function Reset({ params, searchParams }: PageProps<"/reset/
           <h1>{r.title}</h1>
           {err && <p className="alert bad" role="alert">{err}</p>}
           <input type="hidden" name="token" value={token} />
-          <label>{r.newPw}<input name="password" type="password" required minLength={8} maxLength={200} autoComplete="new-password" dir="ltr" /></label>
-          <label>{r.again}<input name="confirm" type="password" required minLength={8} maxLength={200} autoComplete="new-password" dir="ltr" /></label>
+          <label>{r.newPw}<PasswordInput name="password" required minLength={8} maxLength={200} autoComplete="new-password" show={t.common.showPw} hide={t.common.hidePw} /></label>
+          <label>{r.again}<PasswordInput name="confirm" required minLength={8} maxLength={200} autoComplete="new-password" show={t.common.showPw} hide={t.common.hidePw} /></label>
           <button className="btn block" type="submit">{r.save}</button>
           <p className="small mute">{r.note}</p>
         </form>

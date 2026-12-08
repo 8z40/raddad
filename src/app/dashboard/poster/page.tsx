@@ -2,7 +2,7 @@ import { requireMerchant } from "@/lib/auth";
 import { getT, titleOf } from "@/lib/lang";
 import { DICT } from "@/lib/i18n";
 import { baseUrl, qrSvg } from "@/lib/url";
-import PrintButton from "@/components/PrintButton";
+import PosterActions from "@/components/PosterActions";
 
 export const generateMetadata = () => titleOf("poster");
 
@@ -26,7 +26,11 @@ export default async function Poster() {
     <>
       <div className="head noprint">
         <div><h1>{t.poster.title}</h1><p className="mute">{t.poster.lead}</p></div>
-        <PrintButton label={t.poster.print} />
+        <PosterActions labels={t.poster} data={{
+          lang: main, shopName: m.shopName, h1: c.h1, h2: c.h2, second: second ? `${second.h1} ${second.h2}` : null,
+          deal: c.deal(visits, reward), foot: c.foot, secondFoot: second?.foot ?? null, url: joinUrl,
+          color, accent, qrSvg: svg, fileName: `raddad-poster-${m.slug}.pdf`,
+        }} />
       </div>
 
       <article lang={main} dir={DICT[main].dir} style={{ background: color, color: "#fff", borderRadius: 28, padding: "40px 32px", maxWidth: 520, width: "100%", margin: "0 auto",

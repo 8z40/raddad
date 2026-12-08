@@ -111,6 +111,10 @@ const ar = {
     title: "ملصق الاشتراك",
     lead: "اطبعه وحطه على الكاونتر. الزبون يصوّر الباركود ويشترك بنفسه.",
     print: "اطبع الملصق",
+    printNow: "اطبع الحين",
+    pdf: "حمّل PDF",
+    busy: "جاري تجهيز الملف…",
+    failed: "ما قدرنا نجهّز الملف. جرّب مرة ثانية.",
   },
 
   staff: {
@@ -481,6 +485,10 @@ const en: Dict = {
     title: "Sign-up poster",
     lead: "Print it and put it on the counter. Customers scan the code and join by themselves.",
     print: "Print poster",
+    printNow: "Print now",
+    pdf: "Download PDF",
+    busy: "Preparing the file…",
+    failed: "Couldn't prepare the file. Please try again.",
   },
 
   staff: {

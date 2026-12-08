@@ -29,8 +29,8 @@ th,td{border-bottom:1px solid var(--line);padding:10px 8px;text-align:start;vert
 th{background:var(--sf)}
 .scroll{overflow-x:auto}
 .meta{color:var(--mute);font-size:15px}
-footer{background:#1f2817;color:#cfd5bd;padding:24px max(5vw,16px);font-size:15px}
+footer{background:#141a0e;color:#f1f4e8;padding:36px max(5vw,16px);font-size:17px;border-top:3px solid #D9A441}
 footer div{max-width:1240px;margin:0 auto;display:flex;gap:16px 32px;flex-wrap:wrap;justify-content:space-between}
-footer a{color:#e6ead6}
+footer a{color:#F2CF8A;font-weight:700;text-underline-offset:6px}footer a:hover{color:#fff}
 a:focus-visible{outline:3px solid #F2CF8A;outline-offset:2px}
 @media(max-width:860px){.wrap{grid-template-columns:minmax(0,1fr);gap:24px}.toc{position:static}}

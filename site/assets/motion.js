@@ -22,7 +22,9 @@
 
   // scroll reveal, staggered within each group
   const groups = [".sec-h", ".steps > .step", "#tools .split > div > h2, #tools .split > div > .lead", ".list li", ".types > .type",
-    ".plans > .plan", "#faq details", ".contact .split > *", ".fgrid > *"];
+    ".plans > .plan", "#faq details", ".contact .split > *"];
+  // The footer is not in the list: it sits in the last strip of the page, which the observer's
+  // bottom margin never lets in, so its text stayed hidden.
   const io = new IntersectionObserver((entries) => {
     for (const e of entries) {
       if (!e.isIntersecting) continue;
@@ -40,6 +42,12 @@
       io.observe(el);
     });
   }
+  // Safety net: at the bottom of the page, show anything still waiting to reveal.
+  addEventListener("scroll", function atEnd() {
+    if (innerHeight + scrollY < document.documentElement.scrollHeight - 4) return;
+    document.querySelectorAll(".rv:not(.in)").forEach((el) => { el.classList.add("in"); io.unobserve(el); });
+    removeEventListener("scroll", atEnd);
+  }, { passive: true });
 
   // phone tilts toward the pointer, eased each frame; only on devices with a real mouse
   const phone = document.querySelector(".hero .phone");

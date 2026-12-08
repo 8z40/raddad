@@ -180,8 +180,15 @@ footer .om{width:20px;height:13px;vertical-align:-2px;margin-inline-end:6px;disp
 .nav nav a:hover{color:#fff}.lang,.login{font-size:16.5px;min-height:44px;padding-inline:16px}.nav .btn{min-height:44px;padding:0 22px;font-size:17px;font-weight:700}
 @media(max-width:1180px){.nav nav{gap:16px}.nav nav a{font-size:16.5px}}
 input,select,textarea{font-size:18px;font-weight:500;min-height:54px;color:var(--ink)}::placeholder{font-weight:400}
+/* footer (2026-12-08): clearly separated, larger and brighter text, links in gold */
+footer{background:#141a0e;color:#f1f4e8;font-size:17px;border-top:3px solid var(--rose)}
+footer.band{padding-block:40px!important}
+.fgrid{gap:22px 44px}footer .logo{font-size:24px}footer .logo small{color:#F2CF8A;opacity:1}
+.flinks{gap:12px 28px}.flinks a{color:#F2CF8A;font-weight:700;text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:1.5px}
+.flinks a:hover{color:#fff}
+@media(max-width:760px){.fgrid{flex-direction:column;align-items:flex-start;text-align:start}}
 </style>
-<link rel="stylesheet" href="assets/motion.css">
+<link rel="stylesheet" href="assets/motion.css?v=2">
 <script>document.documentElement.classList.add("js")</script>
 </head>
 <body>
@@ -415,6 +422,6 @@ $('f').addEventListener('submit',e=>{
 {const h=location.hostname,APP=(h==='localhost'||h==='127.0.0.1'||location.protocol==='file:')?'http://localhost:3000':'https://app.raddad.om';
 document.querySelectorAll('[data-app]').forEach(a=>a.href=APP+a.dataset.app);}
 </script>
-<script src="assets/motion.js"></script>
+<script src="assets/motion.js?v=2"></script>
 </body>
 </html>

@@ -220,14 +220,30 @@ select:hover, input:hover, textarea:hover { border-color: #cfc8af; }
 .empty { text-align: center; padding: 36px 16px; color: var(--mute); display: grid; gap: 12px; justify-items: center; }
 
 /* loyalty card */
-.lcard { border-radius: 20px; overflow: hidden; color: #fff; box-shadow: 0 12px 28px -12px rgba(29, 36, 20, .55); width: 100%; max-width: 380px; }
-.lcard .top { display: flex; align-items: center; gap: 10px; padding: 14px 16px; }
-.lcard .mark { width: 38px; height: 38px; border-radius: 10px; background: #fff; display: grid; place-items: center; font-weight: 700; font-size: 18px; }
-.lcard .name { font-weight: 700; line-height: 1.25; }
-.lcard .name small { display: block; font-weight: 400; font-size: 13px; opacity: .85; }
-.lcard .count { margin-inline-start: auto; text-align: center; font-size: 12px; line-height: 1.2; }
-.lcard .count b { display: block; font-size: 22px; font-variant-numeric: tabular-nums; }
-.lcard .grid { display: grid; grid-template-columns: repeat(var(--cols, 4), 1fr); gap: 10px; padding: 16px; background: rgba(255, 255, 255, .08); }
+/* The loyalty card: the shop colour under a soft sheen, a fine dot texture and a hairline edge. */
+.lcard { position: relative; isolation: isolate; border-radius: 22px; overflow: hidden; color: #fff; width: 100%; max-width: 380px;
+  background-image:
+    radial-gradient(120% 70% at 100% 0%, rgba(255, 255, 255, .2), transparent 60%),
+    radial-gradient(90% 60% at 0% 100%, rgba(0, 0, 0, .22), transparent 70%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14), inset 0 1px 0 rgba(255, 255, 255, .22),
+    0 1px 2px rgba(29, 36, 20, .2), 0 18px 36px -14px rgba(29, 36, 20, .55); }
+.lcard::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: .5;
+  background-image: radial-gradient(rgba(255, 255, 255, .16) 1px, transparent 1.3px); background-size: 14px 14px;
+  -webkit-mask-image: linear-gradient(170deg, #000, transparent 55%); mask-image: linear-gradient(170deg, #000, transparent 55%); }
+.lcard .top { display: flex; align-items: center; gap: 12px; padding: 18px 18px 14px; }
+.lcard .mark { width: 42px; height: 42px; flex: none; border-radius: 12px; background: #fff; display: grid; place-items: center; font-weight: 700; font-size: 20px;
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, .18), 0 6px 14px -6px rgba(0, 0, 0, .5); }
+.lcard .name { font-weight: 700; font-size: 17px; line-height: 1.25; min-width: 0; }
+.lcard .name small { display: block; font-weight: 400; font-size: 13px; opacity: .78; margin-top: 2px; }
+.lcard .count { margin-inline-start: auto; text-align: center; font-size: 11.5px; line-height: 1.15; opacity: .95;
+  background: rgba(0, 0, 0, .16); border: 1px solid rgba(255, 255, 255, .14); border-radius: 14px; padding: 6px 12px; }
+.lcard .count b { display: block; font-size: 22px; font-variant-numeric: tabular-nums; direction: ltr; }
+.lcard .count b span { font-size: 14px; font-weight: 500; opacity: .7; }
+/* thin progress line in the stamp colour */
+.lcard .prog { height: 3px; margin: 0 18px 14px; border-radius: 3px; background: rgba(255, 255, 255, .16); overflow: hidden; }
+.lcard .prog i { display: block; height: 100%; border-radius: inherit; background: var(--accent, #D9A441); transition: width .5s var(--ease-out); }
+.lcard .grid { display: grid; grid-template-columns: repeat(var(--cols, 4), 1fr); gap: 12px; padding: 18px; background: rgba(0, 0, 0, .14);
+  border-block: 1px solid rgba(255, 255, 255, .1); box-shadow: inset 0 8px 16px -12px rgba(0, 0, 0, .5); }
 .lcard .st { position: relative; aspect-ratio: 1; border-radius: 50%; border: 2px dashed rgba(255, 255, 255, .4); display: grid; place-items: center;
   background: rgba(0, 0, 0, .06); }
 .lcard .st svg { width: 56%; height: 56%; position: relative; z-index: 1; }
@@ -239,10 +255,13 @@ select:hover, input:hover, textarea:hover { border-color: #cfc8af; }
 .lcard .st.gift { border-style: solid; }
 .lcard .st.gift:not(.on) svg { opacity: .9; }
 .lcard .st.gift:not(.on) { background: rgba(255, 255, 255, .06); }
-.lcard .foot { display: flex; align-items: center; gap: 12px; padding: 14px 16px; }
-.lcard .foot .rw { font-size: 13px; opacity: .9; line-height: 1.3; }
-.lcard .foot .rw b { display: block; font-size: 16px; opacity: 1; }
-.lcard .qr { margin-inline-start: auto; background: #fff; border-radius: 10px; padding: 6px; width: 92px; height: 92px; }
+.lcard .foot { display: flex; align-items: center; gap: 14px; padding: 16px 18px 18px; border-top: 1.5px dashed rgba(255, 255, 255, .22); }
+.lcard .foot .rw { line-height: 1.3; min-width: 0; }
+.lcard .foot .rw-l { display: flex; align-items: center; gap: 6px; font-size: 12.5px; opacity: .8; }
+.lcard .foot .rw-l svg { color: var(--accent, #D9A441); }
+.lcard .foot .rw b { display: block; font-size: 18px; margin-top: 3px; }
+.lcard .qr { margin-inline-start: auto; flex: none; background: #fff; border-radius: 12px; padding: 7px; width: 92px; height: 92px;
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, .14), 0 8px 18px -8px rgba(0, 0, 0, .5); }
 .lcard .qr svg, .lcard .qr img { width: 100%; height: 100%; display: block; }
 
 /* print poster */

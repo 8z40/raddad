@@ -214,24 +214,26 @@ footer.band{padding-block:40px!important}
 .flinks{gap:12px 28px}.flinks a{color:#F2CF8A;font-weight:700;text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:1.5px}
 .flinks a:hover{color:#fff}
 @media(max-width:760px){.fgrid{flex-direction:column;align-items:flex-start;text-align:start}}
-/* phone screens (2026-12-09): one-row header with a menu button that opens the section links, login and language */
+/* phone screens (2026-12-09): one-row header with language and merchant login always in view; the menu button opens the section links and subscribe */
 .menu-btn{display:none}
 section[id]{scroll-margin-top:72px}
 @media(max-width:760px){
  .nav{gap:10px;row-gap:0;padding:8px 16px}
  .logo{font-size:20px;gap:8px}.logo img{width:34px;height:34px}.logo small{display:none}
- .nav .lang,.nav .login{display:none}
- .nav .btn{margin-inline-start:auto;min-height:42px;padding:0 16px;font-size:15.5px}
+ .nav .lang,.nav .login{min-height:42px;padding:0 12px;font-size:15px;border-radius:12px;white-space:nowrap}
+ .nav .lang{margin-inline-start:auto}.nav a .full{display:none}.nav a .short{display:inline}
+ .nav>.btn{display:none}
  .menu-btn{display:inline-grid;place-items:center;width:44px;height:44px;flex:none;border-radius:12px;border:1.5px solid rgba(255,255,255,.35);background:none;color:#fff;cursor:pointer;padding:0}
  .menu-btn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
  .menu-btn .x,header.open .menu-btn .bars{display:none}header.open .menu-btn .x{display:block}
  header.open .menu-btn{background:rgba(255,255,255,.1);border-color:#fff}
  header.open .nav nav{display:flex;flex-direction:column;gap:0;width:100%;order:10;margin:8px 0 0;padding-top:4px;border-top:1px solid rgba(255,255,255,.14)}
  header.open .nav nav a{padding:13px 4px;font-size:18px;text-decoration:none;border-bottom:1px solid rgba(255,255,255,.08)}
- header.open .nav .lang,header.open .nav .login{display:inline-flex;order:12;flex:1;justify-content:center;margin:12px 0 14px;min-height:48px}
- header.open .nav .login{order:11}
+ header.open .nav>.btn{display:flex;order:11;width:100%;justify-content:center;margin:12px 0 14px;min-height:48px}
  .flinks a{display:inline-block;padding:8px 0}
 }
+.nav .short{display:none}
+@media(max-width:350px){.logo{font-size:0}}
 @media(max-width:760px) and (prefers-reduced-motion:no-preference){header.open .nav nav{animation:menuIn .25s cubic-bezier(.16,1,.3,1)}}
 @keyframes menuIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
 </style>
@@ -261,7 +263,7 @@ section[id]{scroll-margin-top:72px}
    <a href="#how">How it works</a><a href="#tools">Tools</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a><a href="#contact">Contact</a>
   </nav>
   <a class="lang" href="index.html" lang="ar" hreflang="ar">عربي</a>
-  <a class="login" data-app="/login" href="#contact">Merchant login</a>
+  <a class="login" data-app="/login" href="#contact" aria-label="Merchant login"><span class="full">Merchant login</span><span class="short" aria-hidden="true">Log in</span></a>
   <a class="btn b-rose" data-app="/signup" href="#contact">Subscribe now</a>
   <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mnav" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="bars" d="M4 7h16M4 12h16M4 17h16"/><path class="x" d="M6 6l12 12M18 6 6 18"/></svg></button>
  </div>

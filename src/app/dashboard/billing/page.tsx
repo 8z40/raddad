@@ -39,28 +39,28 @@ export default async function Billing({ searchParams }: PageProps<"/dashboard/bi
         </section>
       )}
 
-      <section style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,260px),1fr))", gap: 16 }}>
-        {(Object.keys(PLANS) as PlanKey[]).map((k) => (
-          <form key={k} action={startCheckout} className="panel" style={{ display: "grid", gap: 12, alignContent: "start",
-            borderColor: sp.plan === k ? "var(--gold)" : undefined }}>
-            <input type="hidden" name="plan" value={k} />
-            <h2>{b[k]} {k === "yearly" && <span className="pill ok">{b.yearlyNote}</span>}</h2>
-            {(() => {
-              const now = priceFor(k, hasPaid), regular = PLANS[k].amountBaisa;
-              return now < regular ? (
-                <div style={{ display: "grid", gap: 2 }}>
-                  <span className="pill ok" style={{ justifySelf: "start" }}>{b.firstMonth}</span>
-                  <p><b style={{ fontSize: 34, fontVariantNumeric: "tabular-nums" }}>{omr(now)}</b> <span className="mute">{b.omr}</span> <s className="mute">{omr(regular)}</s></p>
-                  <p className="small mute">{b.thenPrice(omr(regular))}</p>
-                </div>
-              ) : (
-                <p><b style={{ fontSize: 34, fontVariantNumeric: "tabular-nums" }}>{omr(regular)}</b> <span className="mute">{k === "monthly" ? b.perMonth : b.perYear}</span></p>
-              );
-            })()}
-            <ul style={{ margin: 0, paddingInlineStart: 18, display: "grid", gap: 4 }}>{b.features.map((f) => <li key={f}>{f}</li>)}</ul>
-            <button className="btn dark block" type="submit">{b.pay}</button>
-          </form>
-        ))}
+      <section className="plans">
+        {(Object.keys(PLANS) as PlanKey[]).map((k) => {
+          const now = priceFor(k, hasPaid), regular = PLANS[k].amountBaisa;
+          const deal = now < regular;
+          return (
+            <form key={k} action={startCheckout} className={`plan${k === "yearly" ? " best" : ""}${sp.plan === k ? " picked" : ""}`}>
+              <input type="hidden" name="plan" value={k} />
+              <div className="plan-h">
+                <h2>{b[k]}</h2>
+                {k === "yearly" ? <span className="plan-tag gold">{b.yearlyNote}</span> : deal ? <span className="plan-tag">{b.firstMonth}</span> : null}
+              </div>
+              <p className="plan-sub">{k === "monthly" ? b.monthlySub : b.yearlySub}</p>
+              <div className="plan-price">
+                <p><b>{omr(now)}</b> <span>{b.omr}</span>{deal && <s>{omr(regular)}</s>}
+                  <span className="per">{k === "monthly" ? (deal ? "" : b.perMonth.replace(/^.*?\//, "/")) : b.perYear.replace(/^.*?\//, "/")}</span></p>
+                <p className="plan-note">{deal ? b.thenPrice(omr(regular)) : k === "yearly" ? b.perMonthEq((regular / 12 / 1000).toFixed(2)) : " "}</p>
+              </div>
+              <ul className="plan-feat">{b.features.map((f) => <li key={f}>{f}</li>)}</ul>
+              <button className={`btn block ${k === "yearly" ? "" : "dark"}`} type="submit">{b.pay}</button>
+            </form>
+          );
+        })}
       </section>
       {access.state === "trial" && <p className="small mute">{b.addedNote}</p>}
 

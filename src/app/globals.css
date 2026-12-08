@@ -124,6 +124,32 @@ select:hover, input:hover, textarea:hover { border-color: #cfc8af; }
 .menu button:disabled { opacity: .6; cursor: progress; }
 .menu svg { width: 22px; height: 22px; flex: none; fill: none; stroke: var(--gold-ink); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 
+/* subscription plans: equal-height cards, prices on one line, the pay button pinned to the bottom */
+.plans { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 18px; align-items: stretch; }
+.plan { position: relative; display: flex; flex-direction: column; gap: 14px; padding: 26px; background: #fff; border: 1.5px solid var(--line); border-radius: 22px;
+  transition: border-color .25s, box-shadow .3s var(--ease), transform .3s var(--ease); }
+.plan:hover { box-shadow: 0 22px 44px -28px rgba(29, 36, 20, .5); transform: translateY(-3px); }
+.plan.best { border-color: var(--gold); background: linear-gradient(180deg, #fdf8ec 0, #fff 140px); }
+.plan.picked { box-shadow: 0 0 0 4px rgba(217, 164, 65, .25); }
+.plan-h { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.plan-tag { padding: 4px 12px; border-radius: 999px; font-size: 14px; font-weight: 700; background: #e8f1e1; color: var(--ok); white-space: nowrap; }
+.plan-tag.gold { background: var(--gold); color: var(--on-gold); }
+.plan-sub { color: var(--mute); margin-top: -6px; }
+.plan-price { padding: 14px 0 16px; border-block: 1px solid var(--line); }
+.plan-price p:first-child { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.plan-price b { font-size: 46px; line-height: 1; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--olive); }
+.plan-price span { font-weight: 600; color: var(--mute); }
+.plan-price s { font-size: 20px; color: var(--mute); }
+.plan-price .per { font-weight: 500; }
+.plan-note { color: var(--mute); font-size: 16px; margin-top: 6px; }
+.plan-feat { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.plan-feat li { display: flex; align-items: center; gap: 10px; }
+.plan-feat li::before { content: ""; flex: none; width: 22px; height: 22px; border-radius: 50%;
+  background: #e8f1e1 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%233d6b2a' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8.5l2.5 2.5L12 5.5'/%3E%3C/svg%3E") center / 14px no-repeat; }
+.plan .btn { margin-top: auto; min-height: 52px; font-size: 17px; }
+.plan-feat + .btn { margin-top: auto; }
+.plan > ul { margin-bottom: 8px; }
+
 /* auth / public pages */
 .auth { position: relative; min-height: 100svh; display: grid; place-items: center; padding: 24px 16px; background: var(--olive); }
 .auth .box { width: min(460px, 100%); background: #fff; border-radius: 24px; padding: 28px; display: grid; gap: 18px; }

@@ -44,7 +44,7 @@ export default function CardEditor({ init, lang }: { init: Init; lang: Lang }) {
         <label>{t.reward}<input name="reward" dir="auto" value={v.reward} maxLength={60} placeholder={t.rewardPh} onChange={(e) => set("reward", e.target.value)} required /></label>
 
         <fieldset style={{ border: 0, padding: 0, margin: 0, display: "grid", gap: 8 }}>
-          <legend style={{ fontWeight: 600, fontSize: 15, marginBottom: 6 }}>{t.icon}</legend>
+          <legend className="seg-label">{t.icon}</legend>
           <div className="choices" style={{ gridTemplateColumns: "repeat(auto-fill,minmax(min(100%,130px),1fr))" }}>
             {Object.keys(STAMP_ICONS).map((k) => (
               <label key={k} className="choice">
@@ -56,10 +56,10 @@ export default function CardEditor({ init, lang }: { init: Init; lang: Lang }) {
         </fieldset>
 
         <fieldset style={{ border: 0, padding: 0, margin: 0, display: "grid", gap: 8 }}>
-          <legend style={{ fontWeight: 600, fontSize: 15, marginBottom: 6 }}>{t.colors}</legend>
+          <legend className="seg-label">{t.colors}</legend>
           <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
             {PRESETS.map(([c, a], i) => (
-              <button key={c} type="button" className="btn ghost" style={{ minHeight: 40, padding: "0 12px", fontSize: 14 }}
+              <button key={c} type="button" className="btn ghost" style={{ minHeight: 44, padding: "0 14px", fontSize: 16 }}
                 onClick={() => setV((s) => ({ ...s, color: c, accent: a }))}>
                 <span style={{ width: 16, height: 16, borderRadius: 4, background: c, outline: `3px solid ${a}` }} />{t.presets[i]}
               </button>

@@ -8,7 +8,7 @@ export default function CopyLink({ url, label, done: doneLabel, prompt }: { url:
     <button
       type="button"
       className="btn ghost"
-      style={{ minHeight: 36, padding: "0 12px", fontSize: 14 }}
+      style={{ minHeight: 40, padding: "0 14px", fontSize: 15.5 }}
       onClick={async () => {
         try { await navigator.clipboard.writeText(url); setDone(true); setTimeout(() => setDone(false), 2000); }
         catch { window.prompt(prompt, url); }

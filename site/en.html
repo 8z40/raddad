@@ -175,6 +175,11 @@ option:hover,option:focus-visible{background:var(--sf);outline:none}option:check
 .omani{display:inline-flex;align-items:center;gap:10px;margin:0 0 18px;padding:7px 16px 7px 14px;border-radius:999px;border:1px solid rgba(242,207,138,.5);background:rgba(255,255,255,.07);color:#F2CF8A;font-weight:700;font-size:15px;letter-spacing:.01em}
 .om{width:24px;height:16px;flex:none;border-radius:3px;box-shadow:0 0 0 1px rgba(255,255,255,.35);background:linear-gradient(90deg,#DB161B 0 30%,transparent 30%),linear-gradient(#fff 0 33.4%,#DB161B 33.4% 66.6%,#00843D 66.6%)}
 footer .om{width:20px;height:13px;vertical-align:-2px;margin-inline-end:6px;display:inline-block}
+/* header + typed text (2026-12-08): bigger, brighter menu links and larger text in form fields */
+.nav nav{gap:26px}.nav nav a{font-size:17.5px;font-weight:600;opacity:1;color:#f6f7ef;padding:8px 0;text-underline-offset:7px;text-decoration-color:#F2CF8A;text-decoration-thickness:2px}
+.nav nav a:hover{color:#fff}.lang,.login{font-size:16.5px;min-height:44px;padding-inline:16px}.nav .btn{min-height:44px;padding:0 22px;font-size:17px;font-weight:700}
+@media(max-width:1180px){.nav nav{gap:16px}.nav nav a{font-size:16.5px}}
+input,select,textarea{font-size:18px;font-weight:500;min-height:54px;color:var(--ink)}::placeholder{font-weight:400}
 </style>
 <link rel="stylesheet" href="assets/motion.css">
 <script>document.documentElement.classList.add("js")</script>

@@ -69,7 +69,7 @@ export default async function Dashboard({ searchParams }: PageProps<"/dashboard"
                       {ev.kind === "stamp" && latestPerCard.get(ev.cardId) === ev.id && (
                         <form action={voidStamp}>
                           <input type="hidden" name="id" value={ev.id} />
-                          <button className="btn ghost" style={{ minHeight: 36, padding: "0 12px", fontSize: 14 }} type="submit">{d.undo}</button>
+                          <button className="btn ghost" style={{ minHeight: 40, padding: "0 14px", fontSize: 15.5 }} type="submit">{d.undo}</button>
                         </form>
                       )}
                     </td>

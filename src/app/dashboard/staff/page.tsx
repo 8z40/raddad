@@ -77,11 +77,11 @@ export default async function StaffPage({ searchParams }: PageProps<"/dashboard/
                     <td style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
                       <form action={newStaffLink}>
                         <input type="hidden" name="id" value={s.id} />
-                        <button className="btn ghost" style={{ minHeight: 36, padding: "0 12px", fontSize: 14 }} type="submit">{s$.newLink}</button>
+                        <button className="btn ghost" style={{ minHeight: 40, padding: "0 14px", fontSize: 15.5 }} type="submit">{s$.newLink}</button>
                       </form>
                       <form action={removeStaff}>
                         <input type="hidden" name="id" value={s.id} />
-                        <button className="btn ghost" style={{ minHeight: 36, padding: "0 12px", fontSize: 14, color: "var(--bad)" }} type="submit">{s$.remove}</button>
+                        <button className="btn ghost" style={{ minHeight: 40, padding: "0 14px", fontSize: 15.5, color: "var(--bad)" }} type="submit">{s$.remove}</button>
                       </form>
                     </td>
                   </tr>

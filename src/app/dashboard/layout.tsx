@@ -13,12 +13,13 @@ export default async function DashboardLayout({ children }: LayoutProps<"/dashbo
   const { lang, t } = await getT();
   const access = accessOf(m);
   const admin = !staff && (await isAdmin());
-  // Owners see a bar until the first month is paid, when a trial is nearly over, or when the subscription has ended.
+  // Owners see a bar until the first month is paid, when a trial or a paid period is nearly over, or when the subscription has ended.
   const bar = staff ? null
     : access.state === "suspended" ? { bad: true, text: t.billing.barSuspended }
     : access.state === "expired" ? { bad: true, text: t.billing.barExpired }
     : access.state === "unpaid" ? { bad: false, text: t.billing.barUnpaid }
     : access.state === "trial" && access.daysLeft <= WARN_DAYS ? { bad: false, text: t.billing.barTrial(access.daysLeft) }
+    : access.state === "active" && access.daysLeft <= WARN_DAYS ? { bad: false, text: t.billing.barEnding(access.daysLeft), renew: true }
     : null;
   return (
     <div className="shell">
@@ -35,7 +36,7 @@ export default async function DashboardLayout({ children }: LayoutProps<"/dashbo
       <main className="main">
         {bar && (
           <p className={`subbar${bar.bad ? " bad" : ""}`} role={bar.bad ? "alert" : "status"}>
-            <span>{bar.text}</span> {access.state !== "suspended" && <Link href="/dashboard/billing">{t.billing.barCta}</Link>}
+            <span>{bar.text}</span> {access.state !== "suspended" && <Link href="/dashboard/billing">{"renew" in bar ? t.billing.renewCta : t.billing.barCta}</Link>}
           </p>
         )}
         {children}

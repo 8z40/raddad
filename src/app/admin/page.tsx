@@ -2,12 +2,12 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { db } from "@/lib/db";
 import { requireAdmin } from "@/lib/auth";
-import { accessOf, omr, type Access } from "@/lib/billing";
+import { WARN_DAYS, accessOf, omr, type Access } from "@/lib/billing";
 import { STATE_LABEL, dayAr } from "@/lib/admin";
 
-const FILTERS = ["all", "active", "unpaid", "expired", "suspended"] as const;
+const FILTERS = ["all", "soon", "active", "unpaid", "expired", "suspended"] as const;
 type Filter = (typeof FILTERS)[number];
-const FILTER_LABEL: Record<Filter, string> = { all: "الكل", active: "مشتركين", unpaid: "ما دفعوا", expired: "منتهي", suspended: "موقوفين" };
+const FILTER_LABEL: Record<Filter, string> = { all: "الكل", soon: `ينتهي خلال ${WARN_DAYS} أيام`, active: "مشتركين", unpaid: "ما دفعوا", expired: "منتهي", suspended: "موقوفين" };
 
 export const generateMetadata = async (): Promise<Metadata> => {
   await requireAdmin();
@@ -41,13 +41,17 @@ export default async function AdminHome({ searchParams }: PageProps<"/admin">) {
   const rows = shops.map((s) => ({ ...s, access: accessOf(s, now) as Access }));
   const count = (st: Access["state"]) => rows.filter((r) => r.access.state === st).length;
   const newShops = shops.filter((s) => s.createdAt >= since).length;
+  // Paying shops whose period ends within WARN_DAYS: contact them before stamping stops.
+  const endingSoon = (r: (typeof rows)[number]) => r.access.state === "active" && r.access.daysLeft <= WARN_DAYS;
+  const soonCount = rows.filter(endingSoon).length;
 
   const needle = q.toLowerCase();
   const digits = q.replace(/\D/g, "");
   const shown = rows.filter((r) =>
-    (filter === "all" || r.access.state === filter || (filter === "active" && r.access.state === "trial")) &&
+    (filter === "all" || (filter === "soon" ? endingSoon(r) : r.access.state === filter || (filter === "active" && r.access.state === "trial"))) &&
     (!q || [r.shopName, r.ownerName, r.email, r.slug, r.city ?? ""].some((v) => v.toLowerCase().includes(needle)) ||
       (!!digits && (r.phone ?? "").includes(digits))));
+  if (filter === "soon") shown.sort((a, b) => (a.paidUntil?.getTime() ?? 0) - (b.paidUntil?.getTime() ?? 0)); // soonest first
 
   return (
     <>
@@ -58,6 +62,8 @@ export default async function AdminHome({ searchParams }: PageProps<"/admin">) {
       <section className="stats" aria-label="أرقام المنصة">
         <div className="stat"><b>{shops.length}</b><span>محل مسجّل ({newShops} جديد)</span></div>
         <div className="stat"><b>{count("active") + count("trial")}</b><span>مشترك فعّال</span></div>
+        <Link className="stat" href="/admin?s=soon" style={{ textDecoration: "none", borderColor: soonCount ? "var(--gold)" : undefined }}>
+          <b style={{ color: soonCount ? "var(--gold-ink)" : undefined }}>{soonCount}</b><span>ينتهي خلال {WARN_DAYS} أيام</span></Link>
         <div className="stat"><b>{count("unpaid")}</b><span>ما دفع للحين</span></div>
         <div className="stat"><b>{count("expired")}</b><span>اشتراك منتهي</span></div>
         <div className="stat"><b>{count("suspended")}</b><span>موقوف</span></div>
@@ -91,14 +97,15 @@ export default async function AdminHome({ searchParams }: PageProps<"/admin">) {
             <tbody>
               {shown.map((r) => {
                 const st = STATE_LABEL[r.access.state];
+                const soon = endingSoon(r) && r.access.state === "active" ? r.access.daysLeft : null;
                 const lastAt = last.get(r.id);
                 return (
                   <tr key={r.id}>
                     <td><Link href={`/admin/shops/${r.id}`} style={{ fontWeight: 700 }}>{r.shopName}</Link>{r.city && <div className="small mute">{r.city}</div>}</td>
                     <td>{r.ownerName}</td>
                     <td><div dir="ltr" style={{ textAlign: "end" }}>{r.email}</div>{r.phone && <div className="small mute" dir="ltr" style={{ textAlign: "end" }}>{r.phone}</div>}</td>
-                    <td><span className={`pill${st.ok ? " ok" : ""}`}>{st.text}</span></td>
-                    <td className="num">{r.paidUntil ? dayAr(r.paidUntil) : "—"}</td>
+                    <td><span className={`pill${st.ok && soon === null ? " ok" : ""}`}>{soon === null ? st.text : "ينتهي قريب"}</span></td>
+                    <td className="num">{r.paidUntil ? dayAr(r.paidUntil) : "—"}{soon !== null && <div className="small" style={{ color: "var(--gold-ink)", fontWeight: 700 }}>{soon <= 1 ? "اليوم" : soon === 2 ? "بعد يومين" : `بعد ${soon} أيام`}</div>}</td>
                     <td className="num">{r._count.customers}</td>
                     <td className="num">{lastAt ? dayAr(lastAt) : "—"}</td>
                     <td className="num">{dayAr(r.createdAt)}</td>

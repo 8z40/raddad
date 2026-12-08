@@ -1,7 +1,7 @@
 import { requireMerchant } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { startCheckout } from "@/lib/actions";
-import { PLANS, accessOf, omr, priceFor, type PlanKey } from "@/lib/billing";
+import { PLANS, WARN_DAYS, accessOf, omr, priceFor, type PlanKey } from "@/lib/billing";
 import { fmtDateIn } from "@/lib/i18n";
 import { getT, titleOf } from "@/lib/lang";
 
@@ -21,6 +21,7 @@ export default async function Billing({ searchParams }: PageProps<"/dashboard/bi
 
   const status =
     access.state === "trial" ? <p className="alert ok">{b.trial(access.daysLeft)}</p>
+    : access.state === "active" && access.daysLeft <= WARN_DAYS ? <p className="subbar" role="status" style={{ display: "block" }}>{b.ending(access.daysLeft, dateOnly(access.until, t.locale))}</p>
     : access.state === "active" ? <p className="alert ok">{b.active(dateOnly(access.until, t.locale))}</p>
     : access.state === "unpaid" ? <p className="alert ok" role="status">{b.unpaid}</p>
     : access.state === "suspended" ? <p className="alert bad" role="alert">{b.suspended}</p>

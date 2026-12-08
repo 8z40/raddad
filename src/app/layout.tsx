@@ -6,7 +6,7 @@ import "./globals.css";
 const ar = IBM_Plex_Sans_Arabic({
   variable: "--font-ar",
   subsets: ["arabic", "latin"],
-  weight: ["400", "600", "700"],
+  weight: ["400", "500", "600", "700"],
 });
 
 export async function generateMetadata(): Promise<Metadata> {

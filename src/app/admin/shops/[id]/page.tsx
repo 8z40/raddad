@@ -97,12 +97,13 @@ export default async function AdminShop({ params, searchParams }: PageProps<"/ad
           <h2>تسجيل دفعة</h2>
           <p className="small mute">للتحويل البنكي لين يشتغل الدفع الإلكتروني. المدة تنضاف على الباقي من اشتراكه.</p>
           <input type="hidden" name="id" value={m.id} />
-          <label>الباقة
-            <select name="plan" defaultValue="monthly">
-              <option value="monthly">شهري · {omr(priceFor("monthly", hasPaid))} ر.ع{!hasPaid && " (الشهر الأول)"}</option>
-              <option value="yearly">سنوي · {omr(PLANS.yearly.amountBaisa)} ر.ع</option>
-            </select>
-          </label>
+          <fieldset className="choices">
+            <legend className="seg-label">الباقة</legend>
+            <label className="choice"><input type="radio" name="plan" value="monthly" defaultChecked />
+              <span>شهري<small>{omr(priceFor("monthly", hasPaid))} ر.ع{!hasPaid && " · الشهر الأول"}</small></span></label>
+            <label className="choice"><input type="radio" name="plan" value="yearly" />
+              <span>سنوي<small>{omr(PLANS.yearly.amountBaisa)} ر.ع · شهرين مجانًا</small></span></label>
+          </fieldset>
           <label>المبلغ بالريال (اختياري)<input name="amount" inputMode="decimal" dir="ltr" placeholder="اتركه فاضي = سعر الباقة" /></label>
           <label>رقم مرجع التحويل<input name="reference" dir="ltr" maxLength={80} placeholder="يمنع تسجيل نفس التحويل مرتين" /></label>
           <label>ملاحظة<input name="note" maxLength={200} /></label>

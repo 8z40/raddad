@@ -45,12 +45,11 @@ export default function CardEditor({ init, lang }: { init: Init; lang: Lang }) {
 
         <fieldset style={{ border: 0, padding: 0, margin: 0, display: "grid", gap: 8 }}>
           <legend style={{ fontWeight: 600, fontSize: 15, marginBottom: 6 }}>{t.icon}</legend>
-          <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+          <div className="choices" style={{ gridTemplateColumns: "repeat(auto-fill,minmax(min(100%,130px),1fr))" }}>
             {Object.keys(STAMP_ICONS).map((k) => (
-              <label key={k} style={{ display: "flex", flexDirection: "row", alignItems: "center", gap: 6, padding: "8px 12px", borderRadius: 999, cursor: "pointer", fontWeight: 500,
-                border: `1.5px solid ${v.stampIcon === k ? "var(--olive)" : "var(--line)"}`, background: v.stampIcon === k ? "#eef0e6" : "#fff" }}>
-                <input type="radio" name="stampIcon" value={k} checked={v.stampIcon === k} onChange={() => set("stampIcon", k)} style={{ width: 16, minHeight: 16, height: 16, accentColor: "var(--olive)" }} />
-                <Icon name={k} size={18} />{t.icons[k] ?? k}
+              <label key={k} className="choice">
+                <input type="radio" name="stampIcon" value={k} checked={v.stampIcon === k} onChange={() => set("stampIcon", k)} />
+                <Icon name={k} size={20} />{t.icons[k] ?? k}
               </label>
             ))}
           </div>
@@ -76,11 +75,14 @@ export default function CardEditor({ init, lang }: { init: Init; lang: Lang }) {
           <textarea name="terms" dir="auto" maxLength={300} value={v.terms} placeholder={t.termsPh} onChange={(e) => set("terms", e.target.value)} />
         </label>
 
-        <label>{t.cardLang}
-          <select name="cardLang" value={v.cardLang} onChange={(e) => set("cardLang", e.target.value)}>
-            {CARD_LANGS.map((l) => <option key={l} value={l}>{t.cardLangs[l]}</option>)}
-          </select>
-        </label>
+        <fieldset style={{ border: 0, padding: 0, margin: 0 }}>
+          <legend className="seg-label">{t.cardLang}</legend>
+          <div className="seg">
+            {CARD_LANGS.map((l) => (
+              <label key={l}><input type="radio" name="cardLang" value={l} checked={v.cardLang === l} onChange={() => set("cardLang", l)} />{t.cardLangs[l]}</label>
+            ))}
+          </div>
+        </fieldset>
 
         <button className="btn dark block" type="submit">{t.save}</button>
       </form>

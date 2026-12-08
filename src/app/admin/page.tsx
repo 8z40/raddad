@@ -68,12 +68,16 @@ export default async function AdminHome({ searchParams }: PageProps<"/admin">) {
 
       <form className="panel" style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "end", padding: 14 }}>
         <label style={{ flex: "1 1 240px" }}>بحث<input name="q" dir="auto" defaultValue={q} placeholder="اسم المحل، صاحبه، الإيميل، الرقم، المدينة" /></label>
-        <label style={{ flex: "0 1 180px" }}>الحالة
-          <select name="s" defaultValue={filter}>
-            {FILTERS.map((f) => <option key={f} value={f}>{FILTER_LABEL[f]}</option>)}
-          </select>
-        </label>
-        <button className="btn dark" type="submit">عرض</button>
+        <input type="hidden" name="s" value={filter} />
+        <button className="btn dark" type="submit">بحث</button>
+        <div style={{ flex: "1 1 100%" }}>
+          <span className="seg-label">الحالة</span>
+          <nav className="seg" aria-label="الحالة">
+            {FILTERS.map((f) => (
+              <Link key={f} href={{ query: { ...(q ? { q } : {}), ...(f === "all" ? {} : { s: f }) } }} aria-current={f === filter ? "true" : undefined} scroll={false}>{FILTER_LABEL[f]}</Link>
+            ))}
+          </nav>
+        </div>
       </form>
 
       <section className="panel scroll" style={{ padding: 8 }}>

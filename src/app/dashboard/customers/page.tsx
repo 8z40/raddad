@@ -50,11 +50,15 @@ export default async function Customers({ searchParams }: PageProps<"/dashboard/
       </div>
       <form className="panel" style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "end", padding: 14 }}>
         <label style={{ flex: "1 1 220px" }}>{c.search}<input name="q" dir="auto" defaultValue={q} placeholder={c.searchPh} /></label>
-        <label style={{ flex: "0 1 180px" }}>{c.sort}
-          <select name="sort" defaultValue={sortKey}>
-            {(Object.keys(SORTS) as (keyof typeof SORTS)[]).map((k) => <option key={k} value={k}>{c.sorts[k]}</option>)}
-          </select>
-        </label>
+        <input type="hidden" name="sort" value={sortKey} />
+        <div style={{ flex: "0 1 auto" }}>
+          <span className="seg-label">{c.sort}</span>
+          <nav className="seg" aria-label={c.sort}>
+            {(Object.keys(SORTS) as (keyof typeof SORTS)[]).map((k) => (
+              <Link key={k} href={{ query: { ...(q ? { q } : {}), sort: k } }} aria-current={k === sortKey ? "true" : undefined} scroll={false}>{c.sorts[k]}</Link>
+            ))}
+          </nav>
+        </div>
         <button className="btn dark" type="submit">{c.show}</button>
       </form>
 

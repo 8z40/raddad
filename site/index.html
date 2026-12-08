@@ -16,11 +16,11 @@
    COLOUR "Bakhoor and luban": deep olive field, frankincense gold for stamps, white ground, dark olive ink
    TYPE   IBM Plex Sans Arabic 700 for headings, 400 for body
    LAYOUT laptop: teal band with the text block and the phone side by side; phone: text, then the phone, then buttons */
-:root{color-scheme:light dark;--bg:light-dark(#FFFFFF,#141810);--sf:light-dark(#F7F5EE,#1c2216);--ink:light-dark(#1d2414,#ecebdf);--mute:light-dark(#5f6752,#b3b89f);--pri:#2F3B22;--pri2:light-dark(#2F3B22,#d6bd78);--rose:#D9A441;--on:#1d2414;--gold-ink:light-dark(#8A6417,#e3bc66);--ok:light-dark(#3d6b2a,#9ccc7a);--line:light-dark(#e6e3d6,#2d3524)}
+:root{color-scheme:light dark;--bg:light-dark(#FFFFFF,#141810);--sf:light-dark(#F7F5EE,#1c2216);--ink:light-dark(#1d2414,#ecebdf);--mute:light-dark(#4a5240,#c6cbb3);--pri:#2F3B22;--pri2:light-dark(#2F3B22,#d6bd78);--rose:#D9A441;--on:#1d2414;--gold-ink:light-dark(#8A6417,#e3bc66);--ok:light-dark(#3d6b2a,#9ccc7a);--line:light-dark(#e6e3d6,#2d3524)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;scroll-padding-top:72px}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "IBM Plex Sans Arabic",Tahoma,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.75 "IBM Plex Sans Arabic",Tahoma,sans-serif;overflow-x:clip}
 a{color:inherit}
 img,svg{max-width:100%}
 .band{padding:clamp(40px,6vw,88px) max(5vw,16px)}
@@ -158,6 +158,23 @@ input,select{font:16px inherit;font-family:inherit;min-height:48px;padding:0 14p
 footer{background:#1f2817;color:#cfd5bd;font-size:15px}
 .fgrid{display:flex;flex-wrap:wrap;gap:16px 40px;justify-content:space-between;align-items:center}
 footer .logo{color:#fff}
+/* legibility + choices (2026-12-08): darker secondary text, larger small text, styled dropdowns, Omani badge */
+body{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility}
+.hero .lead,.contact .lead,.wa{color:#eef1e4}.ticks{color:#e8ecdc;font-size:16px}.note{color:#e3e8d4;font-size:14px}
+.type span{font-size:15px}.fine,.then{font-size:15px}.plan .desc{font-size:16px}.wtitle{color:#4a5240}
+footer{color:#dfe4cf}.flinks a{color:#f0f3e6}label{font-size:16px;gap:7px}::placeholder{color:light-dark(#80877a,#9aa08a);opacity:1}
+select{appearance:none;-webkit-appearance:none;cursor:pointer;padding-inline-end:44px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23B8862B' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E");background-repeat:no-repeat;background-size:16px;background-position:left 16px center}
+[dir=ltr] select{background-position:right 16px center}
+input,select{transition:border-color .2s,box-shadow .2s}input:hover,select:hover{border-color:light-dark(#cfc8af,#4a5638)}
+input:focus,select:focus{outline:none;border-color:var(--rose);box-shadow:0 0 0 4px rgba(217,164,65,.22)}
+@supports (appearance:base-select){select{appearance:base-select;background-image:none;display:flex;align-items:center;padding-inline-end:16px}
+select::picker-icon{content:"";width:16px;height:16px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23B8862B' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E") center/contain no-repeat;transition:rotate .25s}select:open::picker-icon{rotate:180deg}
+::picker(select){appearance:base-select;border:1px solid var(--line);border-radius:14px;padding:6px;margin-block:6px;background:var(--bg);box-shadow:0 24px 48px -20px rgba(0,0,0,.45);max-height:320px}
+option{padding:10px 12px;border-radius:10px;font-size:16px;gap:10px;color:var(--ink);background:var(--bg);cursor:pointer;transition:background-color .15s}
+option:hover,option:focus-visible{background:var(--sf);outline:none}option:checked{background:color-mix(in srgb,var(--rose) 22%,var(--bg));font-weight:600}option::checkmark{color:var(--gold-ink)}}
+.omani{display:inline-flex;align-items:center;gap:10px;margin:0 0 18px;padding:7px 16px 7px 14px;border-radius:999px;border:1px solid rgba(242,207,138,.5);background:rgba(255,255,255,.07);color:#F2CF8A;font-weight:700;font-size:15px;letter-spacing:.01em}
+.om{width:24px;height:16px;flex:none;border-radius:3px;box-shadow:0 0 0 1px rgba(255,255,255,.35);background:linear-gradient(90deg,#DB161B 0 30%,transparent 30%),linear-gradient(#fff 0 33.4%,#DB161B 33.4% 66.6%,#00843D 66.6%)}
+footer .om{width:20px;height:13px;vertical-align:-2px;margin-inline-end:6px;display:inline-block}
 </style>
 <link rel="stylesheet" href="assets/motion.css">
 <script>document.documentElement.classList.add("js")</script>
@@ -194,6 +211,7 @@ footer .logo{color:#fff}
 <section class="hero band">
  <div class="wrap hgrid">
   <div>
+   <p class="omani"><span class="om" role="img" aria-label="علم سلطنة عُمان"></span>إدارة عُمانية 100%</p>
    <h1>خلّ زباينك يرجعون لك، بختم من جوالك</h1>
    <p class="lead">بطاقة ولاء رقمية باسم محلك تنحفظ في محفظة جوال الزبون. كل زيارة ختم، وبعد عدد الزيارات اللي تحدده أنت ياخذ مكافأته. لا ورق ولا تطبيق يحمّله.</p>
    <div class="ctas"><a class="btn b-rose" data-app="/signup" href="#contact">ابدأ الشهر الأول بريال</a><a class="btn b-ghost" href="#pricing">شوف الباقات</a></div>
@@ -312,7 +330,7 @@ footer .logo{color:#fff}
   <a class="logo" href="#top"><img src="assets/raddad-mark-gold.svg" width="34" height="34" alt="">ردّاد <small>Raddad</small></a>
   <span>ردّاد، اللي يجي مرة يرجع كل مرة</span>
   <nav class="flinks" aria-label="روابط"><a href="terms.html">الشروط والأحكام</a><a href="privacy.html">سياسة الخصوصية</a><a href="en.html" lang="en">English</a></nav>
-  <span>© 2026 ردّاد · سلطنة عُمان</span>
+  <span><span class="om" aria-hidden="true"></span>© 2026 ردّاد · إدارة عُمانية 100% · سلطنة عُمان</span>
  </div>
 </footer>
 

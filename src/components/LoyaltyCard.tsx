@@ -29,13 +29,18 @@ export default function LoyaltyCard({ lang, shopName, subtitle, color, accent, i
         {Array.from({ length: required }, (_, i) => {
           const last = i === required - 1;
           const on = i < stamps;
+          // Each stamp lands at its own small angle, like one pressed by hand (fixed per slot, so it never jumps).
+          const tilt = on && !last ? ((i * 37) % 17) - 8 : 0;
           return (
             <div
               key={i}
               className={`st${on ? " on" : ""}${last ? " gift" : ""}`}
-              style={on ? { background: last ? "#fff" : accent, color: last ? color : "#1d2414" } : last ? { borderColor: accent, color: accent } : undefined}
+              style={{
+                ...(on ? { background: last ? "#fff" : accent, color: last ? color : "#1d2414" } : last ? { borderColor: accent, color: accent } : null),
+                ["--tilt" as string]: `${tilt}deg`,
+              }}
             >
-              {last ? <GiftIcon /> : on ? <Icon name={icon} /> : null}
+              {last ? <GiftIcon /> : on ? <Icon name={icon} /> : <span className="n">{i + 1}</span>}
             </div>
           );
         })}

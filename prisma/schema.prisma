@@ -31,6 +31,9 @@ model Merchant {
   // Set by a platform admin (/admin): stamping and new sign-ups stop until it is cleared.
   suspendedAt  DateTime?
   suspendNote  String?
+  // Shop logo (bytes in ShopLogo, so loading a merchant never pulls the image). Also the cache key in its URL.
+  logoAt       DateTime?
+  logo         ShopLogo?
   payments     Payment[]
   program      Program?
   sessions     Session[]
@@ -157,4 +160,12 @@ model Lead {
   createdAt DateTime  @default(now())
 
   @@index([createdAt])
+}
+
+/// The shop's logo, a square PNG (resized in the browser before upload). Served at /api/logo/[merchantId].
+model ShopLogo {
+  merchantId String   @id
+  merchant   Merchant @relation(fields: [merchantId], references: [id], onDelete: Cascade)
+  data       Bytes
+  updatedAt  DateTime @updatedAt
 }

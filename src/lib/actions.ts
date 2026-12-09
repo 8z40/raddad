@@ -15,6 +15,7 @@ import { LANG_COOKIE, custLang, isCardLang, isLang } from "./i18n";
 import { getT } from "./lang";
 import { accessOf, isOpen, isPlan } from "./billing";
 import { retireGoogleCard, syncGoogleCard, syncGoogleShop } from "./google-wallet";
+import { LOGO_MAX_BYTES } from "./logo";
 
 const str = (f: FormData, k: string, max = 120) => String(f.get(k) ?? "").trim().slice(0, max);
 /** Passwords: 8 to 200 characters (a cap stops megabyte-long inputs from tying up scrypt). */
@@ -226,6 +227,44 @@ export async function saveProgram(f: FormData) {
   after(() => syncGoogleShop(m.id, base)); // saved Google Wallet cards pick up the new name and colour
   revalidatePath("/dashboard", "layout");
   redirect("/dashboard/card?saved=1");
+}
+
+/* ---------- shop logo ---------- */
+
+/** PNG made by the browser from the owner's image (LogoUpload resizes it to 512x512 first). */
+export async function uploadLogo(f: FormData) {
+  const m = await requireMerchant();
+  const back = (q: string): never => redirect(`/dashboard/card?${q}#logo`);
+  if (!(await allow("logo", 20, 60 * 60_000, m.id))) back("e=logo");
+  const file = f.get("logo");
+  if (!(file instanceof File) || file.size === 0 || file.size > LOGO_MAX_BYTES) back("e=logo");
+  const buf = Buffer.from(await (file as File).arrayBuffer());
+  // A real PNG: signature, IHDR first, sane size. Anything else is refused (never served as-is).
+  const png = buf.length > 24 && buf.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])) &&
+    buf.subarray(12, 16).toString("latin1") === "IHDR";
+  const w = png ? buf.readUInt32BE(16) : 0, h = png ? buf.readUInt32BE(20) : 0;
+  if (!png || w < 64 || h < 64 || w > 1024 || h > 1024) back("e=logo");
+  const now = new Date();
+  await db.$transaction([
+    db.shopLogo.upsert({ where: { merchantId: m.id }, update: { data: buf }, create: { merchantId: m.id, data: buf } }),
+    db.merchant.update({ where: { id: m.id }, data: { logoAt: now } }),
+  ]);
+  const base = await baseUrl();
+  after(() => syncGoogleShop(m.id, base));
+  revalidatePath("/dashboard", "layout");
+  back("logo=saved");
+}
+
+export async function removeLogo() {
+  const m = await requireMerchant();
+  await db.$transaction([
+    db.shopLogo.deleteMany({ where: { merchantId: m.id } }),
+    db.merchant.update({ where: { id: m.id }, data: { logoAt: null } }),
+  ]);
+  const base = await baseUrl();
+  after(() => syncGoogleShop(m.id, base));
+  revalidatePath("/dashboard", "layout");
+  redirect("/dashboard/card?logo=removed#logo");
 }
 
 /* ---------- customer joins from the counter QR ---------- */

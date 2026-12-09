@@ -3,6 +3,8 @@ import { requireMerchant } from "@/lib/auth";
 import { getT, titleOf } from "@/lib/lang";
 import { pick } from "@/lib/i18n";
 import CardEditor from "@/components/CardEditor";
+import LogoUpload from "@/components/LogoUpload";
+import { logoPath } from "@/lib/logo";
 
 export const generateMetadata = () => titleOf("card");
 
@@ -10,8 +12,9 @@ export default async function CardPage({ searchParams }: PageProps<"/dashboard/c
   const m = await requireMerchant();
   const { lang, t } = await getT();
   const c = t.card;
-  const { e, saved, welcome } = await searchParams;
-  const err = pick({ visits: c.errVisits, reward: c.errReward }, e);
+  const { e, saved, welcome, logo } = await searchParams;
+  const err = pick({ visits: c.errVisits, reward: c.errReward, logo: c.errLogo }, e);
+  const logoUrl = logoPath(m);
   const p = m.program;
   return (
     <>
@@ -21,7 +24,10 @@ export default async function CardPage({ searchParams }: PageProps<"/dashboard/c
       {welcome && <p className="alert ok">{c.welcome}</p>}
       {saved && <p className="alert ok">{c.saved} <Link href="/dashboard/poster">{t.common.printPoster}</Link></p>}
       {err && <p className="alert bad" role="alert">{err}</p>}
-      <CardEditor lang={lang} init={{
+      {logo === "saved" && <p className="alert ok">{c.logoSaved}</p>}
+      {logo === "removed" && <p className="alert ok">{c.logoRemoved}</p>}
+      <LogoUpload lang={lang} url={logoUrl} shopName={m.shopName} />
+      <CardEditor lang={lang} logoUrl={logoUrl} init={{
         shopName: m.shopName,
         color: p?.color ?? "#2F3B22",
         accent: p?.accent ?? "#D9A441",

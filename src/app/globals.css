@@ -233,6 +233,7 @@ select:hover, input:hover, textarea:hover { border-color: #cfc8af; }
 .lcard .top { display: flex; align-items: center; gap: 12px; padding: 18px 18px 14px; }
 .lcard .mark { width: 42px; height: 42px; flex: none; border-radius: 12px; background: #fff; display: grid; place-items: center; font-weight: 700; font-size: 20px;
   box-shadow: 0 0 0 3px rgba(255, 255, 255, .18), 0 6px 14px -6px rgba(0, 0, 0, .5); }
+.lcard .mark img { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; display: block; }
 .lcard .name { font-weight: 700; font-size: 17px; line-height: 1.25; min-width: 0; }
 .lcard .name small { display: block; font-weight: 400; font-size: 13px; opacity: .78; margin-top: 2px; }
 .lcard .count { margin-inline-start: auto; text-align: center; font-size: 11.5px; line-height: 1.15; opacity: .95;

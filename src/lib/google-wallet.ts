@@ -2,6 +2,7 @@ import "server-only";
 import { createSign } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { db } from "./db";
+import { logoPath } from "./logo";
 
 /**
  * Google Wallet loyalty cards, with no SDK: a signed JWT for the "Save to Google Wallet" link,
@@ -52,7 +53,7 @@ function signJwt(claims: object, sa: ServiceAccount) {
 
 /* ---------- what the card shows ---------- */
 
-type ShopInfo = { id: string; shopName: string; program: { color: string; visitsRequired: number; reward: string; cardLang: string } };
+type ShopInfo = { id: string; shopName: string; logoAt?: Date | null; program: { color: string; visitsRequired: number; reward: string; cardLang: string } };
 type CardInfo = { id: string; token: string; stamps: number; customer: { name: string } };
 
 const LABELS = {
@@ -67,7 +68,8 @@ function loyaltyClass(shop: ShopInfo, base: string) {
     id: classId(shop.id),
     issuerName: shop.shopName,
     programName: shop.shopName,
-    programLogo: { sourceUri: { uri: `${base}/apple-icon.png` }, contentDescription: { defaultValue: { language: "ar", value: shop.shopName } } },
+    // The shop's own logo when it uploaded one (the ?v= makes Google fetch the new one), else the Raddad mark.
+    programLogo: { sourceUri: { uri: `${base}${logoPath({ id: shop.id, logoAt: shop.logoAt ?? null }) ?? "/apple-icon.png"}` }, contentDescription: { defaultValue: { language: "ar", value: shop.shopName } } },
     hexBackgroundColor: p.color,
     countryCode: "OM",
     reviewStatus: "UNDER_REVIEW",
@@ -164,7 +166,7 @@ export async function syncGoogleCard(cardId: string, base: string) {
   try {
     const card = await db.card.findUnique({
       where: { id: cardId },
-      select: { id: true, token: true, stamps: true, customer: { select: { name: true } }, merchant: { select: { id: true, shopName: true, program: true } } },
+      select: { id: true, token: true, stamps: true, customer: { select: { name: true } }, merchant: { select: { id: true, shopName: true, logoAt: true, program: true } } },
     });
     if (!card?.merchant.program) return;
     const shop = { id: card.merchant.id, shopName: card.merchant.shopName, program: card.merchant.program };
@@ -178,9 +180,9 @@ export async function syncGoogleCard(cardId: string, base: string) {
 export async function syncGoogleShop(merchantId: string, base: string) {
   if (!googleWalletReady()) return;
   try {
-    const m = await db.merchant.findUnique({ where: { id: merchantId }, select: { id: true, shopName: true, program: true } });
+    const m = await db.merchant.findUnique({ where: { id: merchantId }, select: { id: true, shopName: true, logoAt: true, program: true } });
     if (!m?.program) return;
-    const { id: _id, ...fields } = loyaltyClass({ id: m.id, shopName: m.shopName, program: m.program }, base);
+    const { id: _id, ...fields } = loyaltyClass({ id: m.id, shopName: m.shopName, logoAt: m.logoAt, program: m.program }, base);
     // reviewStatus must be resent on every class update.
     await patch(`loyaltyClass/${encodeURIComponent(classId(m.id))}`, fields);
   } catch (e) {

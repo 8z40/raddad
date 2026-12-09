@@ -19,7 +19,7 @@ const PRESETS: [string, string][] = [
   ["#7A4E2D", "#F3D9A4"],
 ];
 
-export default function CardEditor({ init, lang }: { init: Init; lang: Lang }) {
+export default function CardEditor({ init, lang, logoUrl = null }: { init: Init; lang: Lang; logoUrl?: string | null }) {
   const t = DICT[lang].card;
   const [v, setV] = useState(init);
   const set = <K extends keyof Init>(k: K, val: Init[K]) => setV((s) => ({ ...s, [k]: val }));
@@ -93,7 +93,7 @@ export default function CardEditor({ init, lang }: { init: Init; lang: Lang }) {
           const cl = custLang(v.cardLang); // "both" previews the Arabic side
           return (
             <div lang={cl} dir={DICT[cl].dir} style={{ width: "100%", display: "grid", justifyItems: "center" }}>
-              <LoyaltyCard lang={cl} shopName={v.shopName || t.shopPh} color={v.color} accent={v.accent} icon={v.stampIcon}
+              <LoyaltyCard lang={cl} logoUrl={logoUrl} shopName={v.shopName || t.shopPh} color={v.color} accent={v.accent} icon={v.stampIcon}
                 required={v.visitsRequired} stamps={Math.min(3, v.visitsRequired - 1)} reward={v.reward || t.reward} />
             </div>
           );

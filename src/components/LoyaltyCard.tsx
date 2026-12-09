@@ -4,6 +4,7 @@ import { DICT, type Lang } from "@/lib/i18n";
 type Props = {
   lang: Lang;
   shopName: string;
+  logoUrl?: string | null;
   subtitle?: string;
   color: string;
   accent: string;
@@ -15,14 +16,14 @@ type Props = {
 };
 
 /** The customer's stamp card, as it looks on the web card page and in the preview. */
-export default function LoyaltyCard({ lang, shopName, subtitle, color, accent, icon, required, stamps, reward, qrSvg }: Props) {
+export default function LoyaltyCard({ lang, shopName, logoUrl, subtitle, color, accent, icon, required, stamps, reward, qrSvg }: Props) {
   const t = DICT[lang].cust.card;
   const cols = required <= 6 ? 3 : required <= 12 ? 4 : 5;
   const done = Math.min(stamps, required);
   return (
     <div className="lcard" style={{ backgroundColor: color, ["--accent" as string]: accent }}>
       <div className="top">
-        <div className="mark" style={{ color }}>{shopName.trim().charAt(0) || "ر"}</div>
+        <div className="mark" style={{ color }}>{logoUrl ? <img src={logoUrl} alt="" /> : shopName.trim().charAt(0) || "ر"}</div>
         <div className="name">{shopName}<small>{subtitle ?? t.subtitle}</small></div>
         <div className="count">{t.visits}<b>{done}<span>/{required}</span></b></div>
       </div>

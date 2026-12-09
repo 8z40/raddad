@@ -31,7 +31,7 @@ h2{font-size:clamp(28px,3.4vw,40px);font-weight:700;margin-bottom:12px}
 h3{font-size:20px;font-weight:600}
 p{margin:0}
 .lead{font-size:18px;max-width:34em}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:999px;font:600 16px/1 inherit;font-family:inherit;text-decoration:none;border:2px solid transparent;cursor:pointer;transition:transform .15s}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:999px;font-weight:600;font-size:16px;line-height:1;font-family:inherit;text-decoration:none;border:2px solid transparent;cursor:pointer;transition:transform .15s}
 .btn:active{transform:scale(.97)}
 .btn:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible,.chip:focus-visible{outline:3px solid #F2CF8A;outline-offset:2px}
 .b-rose{background:var(--rose);color:var(--on)}
@@ -115,7 +115,7 @@ header{position:sticky;top:0;z-index:9;background:var(--pri);color:#fff}
 @media(prefers-reduced-motion:reduce){.prog i{transition:none}}
 .demo{display:flex;flex-direction:column;gap:10px}
 .chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
-.chip{min-height:44px;padding:0 14px;border-radius:999px;border:1.5px solid #d8d3c0;background:#fff;color:#1d2414;font:500 14px inherit;font-family:inherit;cursor:pointer}
+.chip{min-height:44px;padding:0 14px;border-radius:999px;border:1.5px solid #d8d3c0;background:#fff;color:#1d2414;font-weight:500;font-size:14px;font-family:inherit;cursor:pointer}
 .chip[aria-pressed=true]{background:var(--pri);color:#fff;border-color:var(--pri)}
 .msg{text-align:center;font-size:14px;min-height:22px;color:#3d6b2a;font-weight:600}
 .demo .btn{width:100%}
@@ -176,7 +176,7 @@ details p{padding:0 20px 18px;color:var(--mute)}
 .contact .lead{color:#e6ead6;margin-top:8px}
 form{background:var(--sf);color:var(--ink);border-radius:24px;padding:clamp(20px,3vw,32px);display:grid;gap:14px}
 label{font-weight:600;font-size:15px;display:grid;gap:6px}
-input,select{font:16px inherit;font-family:inherit;min-height:48px;padding:0 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+input,select{font-size:16px;font-family:inherit;min-height:48px;padding:0 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
 .row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
 @media(max-width:520px){.row2{grid-template-columns:minmax(0,1fr)}}
 .ok{display:none;background:color-mix(in srgb,var(--ok) 14%,var(--sf));color:var(--ok);border-radius:12px;padding:12px 14px;font-weight:600}
@@ -391,7 +391,7 @@ section[id]{scroll-margin-top:72px}
     <label for="ft">نوع النشاط<select id="ft"><option>مقهى</option><option>مطعم</option><option>صالون / حلاق</option><option>مخبز وحلويات</option><option>عطور وبخور</option><option>فود ترك</option><option>محل تجزئة</option><option>أخرى</option></select></label>
    </div>
    <label for="fc">الولاية<select id="fc"><option>مسقط</option><option>صلالة</option><option>صحار</option><option>نزوى</option><option>صور</option><option>البريمي</option><option>عبري</option><option>ولاية ثانية</option></select></label>
-   <div aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden"><label>Website<input id="fw" name="website" tabindex="-1" autocomplete="off"></label></div>
+   <div aria-hidden="true" style="position:absolute;inset-inline-start:0;top:0;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap"><label>Website<input id="fw" name="website" tabindex="-1" autocomplete="off"></label></div>
    <button class="btn b-rose" type="submit">أرسل الطلب</button>
    <p style="font-size:13px;opacity:.75;margin:0">نستخدم بياناتك عشان نتواصل معك بس. التفاصيل في <a href="privacy.html">سياسة الخصوصية</a>.</p>
    <div class="ok" id="ok" role="status"></div>

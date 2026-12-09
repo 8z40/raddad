@@ -1,0 +1,1 @@
+ALTER TABLE "Merchant" ADD COLUMN "isPlatformAdmin" BOOLEAN NOT NULL DEFAULT false;

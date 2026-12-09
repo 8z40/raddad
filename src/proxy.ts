@@ -1,6 +1,6 @@
 // Gate for the platform admin panel (/admin), checked before anything renders.
 //
-// Anyone who is not a listed admin gets the ordinary 404 page, so the panel's existence isn't
+// Anyone who is not a platform admin (Merchant.isPlatformAdmin) gets the ordinary 404 page, so the panel's existence isn't
 // advertised. Doing it here, rather than only by throwing notFound() from the admin layout and
 // pages, also avoids a React dev-mode error ("cannot have a negative time stamp") that appeared
 // when those components threw during a client-side navigation, e.g. after a session ended.
@@ -12,14 +12,13 @@ import { db } from "@/lib/db";
 const COOKIE = "raddad_session"; // same cookie as src/lib/auth.ts
 
 async function isAdminRequest(req: NextRequest) {
-  const admins = (process.env.ADMIN_EMAILS ?? "").split(",").map((e) => e.trim().toLowerCase()).filter(Boolean);
   const token = req.cookies.get(COOKIE)?.value;
-  if (!admins.length || !token) return false;
+  if (!token) return false;
   const s = await db.session.findUnique({
     where: { tokenHash: createHash("sha256").update(token).digest("hex") },
-    select: { expiresAt: true, staffId: true, merchant: { select: { email: true } } },
+    select: { expiresAt: true, staffId: true, merchant: { select: { isPlatformAdmin: true } } },
   });
-  return !!s && !s.staffId && s.expiresAt > new Date() && admins.includes(s.merchant.email.toLowerCase());
+  return !!s && !s.staffId && s.expiresAt > new Date() && s.merchant.isPlatformAdmin;
 }
 
 export async function proxy(req: NextRequest) {

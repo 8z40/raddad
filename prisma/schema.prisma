@@ -16,6 +16,9 @@ model Merchant {
   email        String     @unique
   phone        String?
   passwordHash String
+  // Platform admin (/admin). Set only from the server with scripts/set-admin.mjs, never from a form,
+  // so it can't be gained by signing up with (or changing to) someone's email address.
+  isPlatformAdmin Boolean @default(false)
   resetTokenHash  String?   @unique
   resetExpiresAt  DateTime?
   shopName     String

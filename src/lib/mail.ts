@@ -1,7 +1,7 @@
 import "server-only";
 import nodemailer from "nodemailer";
 
-// SMTP_URL works with any SMTP provider, e.g. Amazon SES SMTP:
+// SMTP_URL works with any SMTP provider (Amazon SES, Brevo, Resend, ZeptoMail...), e.g. SES:
 //   smtps://USER:PASS@email-smtp.<region>.amazonaws.com:465
 // MAIL_FROM is the sender, e.g. "ردّاد <no-reply@your-domain>".
 // Without SMTP_URL (local development) the message is printed to the server console.

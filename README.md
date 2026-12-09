@@ -22,8 +22,8 @@
 - بطاقات Apple Wallet و Google Wallet: تنتظر الحسابات (شوف `src/lib/wallet.ts`).
 - الدفع الإلكتروني: الزر موجود في صفحة «الاشتراك»، والربط موصوف في `src/lib/billing.ts`. ينتظر اختيار بوابة الدفع.
 - بطاقات المحفظة (Apple / Google) لازم تتبع لغة المحل لما تنبني.
-- إرسال الإيميلات: يحتاج `SMTP_URL` و `MAIL_FROM` (مثلًا Amazon SES). بدونها، الإيميل يطلع في سجل الخادم وقت التطوير بس.
-- النشر على AWS في الإمارات: كل شي جاهز (Postgres، Dockerfile، فحص الصحة)، والخطوات في `DEPLOY.md`. ينتظر حساب AWS والدومين.
+- إرسال الإيميلات: يحتاج `SMTP_URL` و `MAIL_FROM` (أي مزوّد فيه SMTP). بدونها، الإيميل يطلع في سجل الخادم وقت التطوير بس.
+- النشر: كل شي جاهز (Dockerfile، تعديلات قاعدة البيانات تنطبق بنفسها، فحص الصحة). ينتظر اختيار الاستضافة والدومين، والبداية بتكون على سيرفر تجربة مجاني.
 - حد المحاولات حاليًا محفوظ في ذاكرة الخادم. لازم ينتقل لـ Redis أو قاعدة البيانات إذا صار فيه أكثر من خادم.
 - رمز تحقق عن طريق واتساب لمن يبي يسترجع بطاقته بنفسه (الحين المحل يرسل له الرابط).
 
@@ -49,10 +49,10 @@ npm run dev
 صفحة اشتراك المحل التجريبي: `/j/salon-alwadi-demo`
 
 ## النشر
-خطوات النشر على AWS (منطقة الإمارات) في [DEPLOY.md](DEPLOY.md). صورة الإنتاج: `docker build -t raddad .`
+الاستضافة ما انحسمت. يشتغل على أي استضافة فيها Docker أو Node 22 مع PostgreSQL. للبداية: سيرفر تجربة مجاني (شوف [LAUNCH.md](LAUNCH.md))، وخيار دائم على AWS في الإمارات خطواته في [DEPLOY.md](DEPLOY.md). صورة الإنتاج: `docker build -t raddad .`
 
 ## التقنيات
-Next.js 16 (App Router + Server Actions) · TypeScript · Prisma 6 · PostgreSQL (محليًا في Docker، وفي الإنتاج Amazon RDS) · qrcode · jsQR
+Next.js 16 (App Router + Server Actions) · TypeScript · Prisma 6 · PostgreSQL (محليًا في Docker، وفي الإنتاج أي PostgreSQL) · qrcode · jsQR
 
 ## أهم الملفات
 | الملف | وش فيه |

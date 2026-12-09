@@ -229,7 +229,7 @@ select:hover, input:hover, textarea:hover { border-color: #cfc8af; }
   position: relative; z-index: 5; }
 @media (max-width: 820px) {
   .shell { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; } /* the top bar keeps its own height on short pages */
-  .side { position: sticky; height: auto; flex-direction: row; flex-wrap: wrap; align-items: center; padding: 10px 14px; gap: 8px; z-index: 5; }
+  .side { position: sticky; height: auto; flex-direction: row; flex-wrap: wrap; align-items: center; padding: 10px 14px; gap: 8px; z-index: 25; } /* above page headers (z 5) and their menus, below the tab bar (30) */
   .side .brand { margin: 0; font-size: 18px; }
   .side nav { display: flex; flex-wrap: wrap; gap: 2px; order: 3; width: 100%; overflow-x: auto; }
   .side nav a { padding: 8px 10px; font-size: 14px; white-space: nowrap; }

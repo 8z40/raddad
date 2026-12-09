@@ -3,12 +3,12 @@ import CountUp from "@/components/CountUp";
 import type { Metadata } from "next";
 import { db } from "@/lib/db";
 import { requireAdmin } from "@/lib/auth";
-import { WARN_DAYS, accessOf, omr, type Access } from "@/lib/billing";
+import { PLANS, WARN_DAYS, accessOf, isPlan, omr, type Access } from "@/lib/billing";
 import { STATE_LABEL, dayAr } from "@/lib/admin";
 
-const FILTERS = ["all", "soon", "active", "unpaid", "expired", "suspended"] as const;
+const FILTERS = ["all", "soon", "idle", "active", "unpaid", "expired", "suspended"] as const;
 type Filter = (typeof FILTERS)[number];
-const FILTER_LABEL: Record<Filter, string> = { all: "الكل", soon: `ينتهي خلال ${WARN_DAYS} أيام`, active: "مشتركين", unpaid: "ما دفعوا", expired: "منتهي", suspended: "موقوفين" };
+const FILTER_LABEL: Record<Filter, string> = { all: "الكل", soon: `ينتهي خلال ${WARN_DAYS} أيام`, idle: "مشتركين وما يختمون", active: "مشتركين", unpaid: "ما دفعوا", expired: "منتهي", suspended: "موقوفين" };
 
 export const generateMetadata = async (): Promise<Metadata> => {
   await requireAdmin();
@@ -23,7 +23,7 @@ export default async function AdminHome({ searchParams }: PageProps<"/admin">) {
   const now = new Date();
   const since = new Date(now.getTime() - 30 * 864e5);
 
-  const [shops, customers, stamps30, revenue, revenue30, lastStamps] = await Promise.all([
+  const [shops, customers, stamps30, revenue, revenue30, lastStamps, payers] = await Promise.all([
     db.merchant.findMany({
       orderBy: { createdAt: "desc" },
       select: {
@@ -36,6 +36,7 @@ export default async function AdminHome({ searchParams }: PageProps<"/admin">) {
     db.payment.aggregate({ _sum: { amountBaisa: true } }),
     db.payment.aggregate({ _sum: { amountBaisa: true }, where: { createdAt: { gte: since } } }),
     db.stamp.groupBy({ by: ["merchantId"], _max: { createdAt: true } }),
+    db.payment.groupBy({ by: ["merchantId"] }),
   ]);
 
   const last = new Map(lastStamps.map((s) => [s.merchantId, s._max.createdAt]));
@@ -46,10 +47,25 @@ export default async function AdminHome({ searchParams }: PageProps<"/admin">) {
   const endingSoon = (r: (typeof rows)[number]) => r.access.state === "active" && r.access.daysLeft <= WARN_DAYS;
   const soonCount = rows.filter(endingSoon).length;
 
+  // How the business is going (not just today's snapshot):
+  const week = 7 * 864e5;
+  const open = rows.filter((r) => r.access.state === "active" || r.access.state === "trial");
+  // Monthly revenue if every paying shop renews: monthly plan at its regular price, yearly spread over 12 months.
+  const mrrBaisa = rows.filter((r) => r.access.state === "active" && isPlan(r.plan))
+    .reduce((sum, r) => sum + Math.round(PLANS[r.plan as keyof typeof PLANS].amountBaisa / PLANS[r.plan as keyof typeof PLANS].months), 0);
+  const signups = (from: number, to: number) => shops.filter((s) => s.createdAt.getTime() >= now.getTime() - from && s.createdAt.getTime() < now.getTime() - to).length;
+  const thisWeek = signups(week, 0), lastWeek = signups(2 * week, week);
+  const paidShare = shops.length ? Math.round((payers.length / shops.length) * 100) : 0;
+  // A subscribed shop that hasn't stamped for a week is likely to leave: call them.
+  const idle = (r: (typeof rows)[number]) =>
+    (r.access.state === "active" || r.access.state === "trial") && !((last.get(r.id)?.getTime() ?? 0) >= now.getTime() - week);
+  const idleCount = rows.filter(idle).length;
+  const activeUse = open.length - idleCount;
+
   const needle = q.toLowerCase();
   const digits = q.replace(/\D/g, "");
   const shown = rows.filter((r) =>
-    (filter === "all" || (filter === "soon" ? endingSoon(r) : r.access.state === filter || (filter === "active" && r.access.state === "trial"))) &&
+    (filter === "all" || (filter === "soon" ? endingSoon(r) : filter === "idle" ? idle(r) : r.access.state === filter || (filter === "active" && r.access.state === "trial"))) &&
     (!q || [r.shopName, r.ownerName, r.email, r.slug, r.city ?? ""].some((v) => v.toLowerCase().includes(needle)) ||
       (!!digits && (r.phone ?? "").includes(digits))));
   if (filter === "soon") shown.sort((a, b) => (a.paidUntil?.getTime() ?? 0) - (b.paidUntil?.getTime() ?? 0)); // soonest first
@@ -57,9 +73,22 @@ export default async function AdminHome({ searchParams }: PageProps<"/admin">) {
   return (
     <>
       <div className="head">
-        <div><h1>لوحة المنصة</h1><p className="mute">كل المحلات المسجّلة في ردّاد · آخر ٣٠ يوم للأرقام المؤقتة</p></div>
+        <div><h1>لوحة المنصة</h1><p className="mute">كل المحلات المسجّلة في ردّاد · آخر 30 يوم للأرقام المؤقتة</p></div>
       </div>
 
+      <h2 style={{ margin: "4px 0 -4px" }}>كيف ماشي الشغل</h2>
+      <section className="stats" aria-label="كيف ماشي الشغل">
+        <div className="stat"><b>{omr(mrrBaisa)}</b><span>ر.ع دخل شهري متوقع (لو كل المشتركين جدّدوا)</span></div>
+        <div className="stat"><b><CountUp value={thisWeek} /></b><span>تسجيل هذا الأسبوع
+          <span className="small" style={{ display: "block", color: thisWeek >= lastWeek ? "var(--ok)" : "var(--bad)", fontWeight: 600 }}>
+            {thisWeek === lastWeek ? "نفس" : thisWeek > lastWeek ? "أكثر من" : "أقل من"} الأسبوع اللي قبله ({lastWeek})</span></span></div>
+        <div className="stat"><b>{paidShare}%</b><span>من المحلات المسجّلة دفعت ({payers.length} من {shops.length})</span></div>
+        <div className="stat"><b><CountUp value={activeUse} /></b><span>من {open.length} مشترك ختموا آخر 7 أيام</span></div>
+        <Link className="stat" href="/admin?s=idle" style={{ textDecoration: "none", borderColor: idleCount ? "var(--bad)" : undefined }}>
+          <b style={{ color: idleCount ? "var(--bad)" : undefined }}><CountUp value={idleCount} /></b><span>مشترك ما ختم من أسبوع: تواصل معهم</span></Link>
+      </section>
+
+      <h2 style={{ margin: "4px 0 -4px" }}>الوضع الحين</h2>
       <section className="stats" aria-label="أرقام المنصة">
         <div className="stat"><b><CountUp value={shops.length} /></b><span>محل مسجّل ({newShops} جديد)</span></div>
         <div className="stat"><b><CountUp value={count("active") + count("trial")} /></b><span>مشترك فعّال</span></div>
@@ -69,8 +98,8 @@ export default async function AdminHome({ searchParams }: PageProps<"/admin">) {
         <div className="stat"><b><CountUp value={count("expired")} /></b><span>اشتراك منتهي</span></div>
         <div className="stat"><b><CountUp value={count("suspended")} /></b><span>موقوف</span></div>
         <div className="stat"><b><CountUp value={customers} /></b><span>زبون في كل المحلات</span></div>
-        <div className="stat"><b><CountUp value={stamps30} /></b><span>ختم آخر ٣٠ يوم</span></div>
-        <div className="stat"><b>{omr(revenue30._sum.amountBaisa ?? 0)}</b><span>ر.ع آخر ٣٠ يوم (الكل {omr(revenue._sum.amountBaisa ?? 0)})</span></div>
+        <div className="stat"><b><CountUp value={stamps30} /></b><span>ختم آخر 30 يوم</span></div>
+        <div className="stat"><b>{omr(revenue30._sum.amountBaisa ?? 0)}</b><span>ر.ع آخر 30 يوم (الكل {omr(revenue._sum.amountBaisa ?? 0)})</span></div>
       </section>
 
       <form className="panel" style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "end", padding: 14 }}>

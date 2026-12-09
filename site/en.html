@@ -391,7 +391,9 @@ section[id]{scroll-margin-top:72px}
     <label for="ft">Business type<select id="ft"><option>Café</option><option>Restaurant</option><option>Salon / barber</option><option>Bakery and sweets</option><option>Perfume and bakhoor</option><option>Food truck</option><option>Retail shop</option><option>Other</option></select></label>
    </div>
    <label for="fc">City<select id="fc"><option>Muscat</option><option>Salalah</option><option>Sohar</option><option>Nizwa</option><option>Sur</option><option>Al Buraimi</option><option>Ibri</option><option>Another wilayat</option></select></label>
+   <div aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden"><label>Website<input id="fw" name="website" tabindex="-1" autocomplete="off"></label></div>
    <button class="btn b-rose" type="submit">Send request</button>
+   <p style="font-size:13px;opacity:.75;margin:0">We only use your details to get back to you. See the <a href="privacy.html">privacy policy</a> (Arabic).</p>
    <div class="ok" id="ok" role="status"></div>
   </form>
  </div>
@@ -476,7 +478,18 @@ $('f').addEventListener('submit',e=>{
  const miss=['fn','fp','fs'].filter(id=>!$(id).value.trim());
  ok.style.display='block';
  if(miss.length){ok.style.color='#b3261e';ok.textContent='Please fill in your name, mobile number and shop name.';$(miss[0]).focus();return}
- ok.style.color='';ok.textContent=`Thanks, ${$('fn').value.trim()}! This form is a demo. Once it’s connected to a server, your request will reach the team.`;
+ const b=e.submitter||$('f').querySelector('[type=submit]'),n=$('fn').value.trim();
+ const a=document.querySelector('[data-app]'),api=new URL('/api/lead',a?a.href:location.href);
+ b.disabled=true;ok.style.color='';ok.textContent='Sending…';
+ const v=id=>$(id).value.trim();
+ fetch(api,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({name:n,phone:v('fp'),shopName:v('fs'),kind:v('ft'),city:v('fc'),website:v('fw'),lang:'en'})})
+  .then(r=>{
+   if(r.ok){ok.textContent=`Thanks, ${n}! We got your request and will reach you on WhatsApp or by phone soon.`;$('f').reset();return}
+   ok.style.color='#b3261e';
+   ok.textContent=r.status===429?'Too many requests from here. Try again in an hour, or message us on WhatsApp.':r.status===422?'Please check the mobile number (at least 8 digits).':'We couldn’t send your request right now. Try again, or message us on WhatsApp at +968 9667 5546.';
+  })
+  .catch(()=>{ok.style.color='#b3261e';ok.textContent='We couldn’t send your request right now. Try again, or message us on WhatsApp at +968 9667 5546.'})
+  .finally(()=>{b.disabled=false});
 });
 }
 </script>

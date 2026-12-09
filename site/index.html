@@ -391,7 +391,9 @@ section[id]{scroll-margin-top:72px}
     <label for="ft">نوع النشاط<select id="ft"><option>مقهى</option><option>مطعم</option><option>صالون / حلاق</option><option>مخبز وحلويات</option><option>عطور وبخور</option><option>فود ترك</option><option>محل تجزئة</option><option>أخرى</option></select></label>
    </div>
    <label for="fc">الولاية<select id="fc"><option>مسقط</option><option>صلالة</option><option>صحار</option><option>نزوى</option><option>صور</option><option>البريمي</option><option>عبري</option><option>ولاية ثانية</option></select></label>
+   <div aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden"><label>Website<input id="fw" name="website" tabindex="-1" autocomplete="off"></label></div>
    <button class="btn b-rose" type="submit">أرسل الطلب</button>
+   <p style="font-size:13px;opacity:.75;margin:0">نستخدم بياناتك عشان نتواصل معك بس. التفاصيل في <a href="privacy.html">سياسة الخصوصية</a>.</p>
    <div class="ok" id="ok" role="status"></div>
   </form>
  </div>
@@ -476,7 +478,18 @@ $('f').addEventListener('submit',e=>{
  const miss=['fn','fp','fs'].filter(id=>!$(id).value.trim());
  ok.style.display='block';
  if(miss.length){ok.style.color='#b3261e';ok.textContent='كمّل الاسم ورقم الجوال واسم المحل لو سمحت.';$(miss[0]).focus();return}
- ok.style.color='';ok.textContent=`شكرًا ${$('fn').value.trim()}! هذا نموذج تجريبي، وبعد الربط بالخادم بيوصل طلبك للفريق.`;
+ const b=e.submitter||$('f').querySelector('[type=submit]'),n=$('fn').value.trim();
+ const a=document.querySelector('[data-app]'),api=new URL('/api/lead',a?a.href:location.href);
+ b.disabled=true;ok.style.color='';ok.textContent='جاري الإرسال…';
+ const v=id=>$(id).value.trim();
+ fetch(api,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({name:n,phone:v('fp'),shopName:v('fs'),kind:v('ft'),city:v('fc'),website:v('fw'),lang:'ar'})})
+  .then(r=>{
+   if(r.ok){ok.textContent=`شكرًا ${n}! وصلنا طلبك، وبنتواصل معك على الواتساب أو الجوال قريب.`;$('f').reset();return}
+   ok.style.color='#b3261e';
+   ok.textContent=r.status===429?'أرسلت طلبات كثيرة. جرّب بعد ساعة، أو كلمنا واتساب.':r.status===422?'تأكد من رقم الجوال (8 أرقام على الأقل).':'ما قدرنا نرسل الطلب الحين. جرّب مرة ثانية، أو كلمنا واتساب على +968 9667 5546.';
+  })
+  .catch(()=>{ok.style.color='#b3261e';ok.textContent='ما قدرنا نرسل الطلب الحين. جرّب مرة ثانية، أو كلمنا واتساب على +968 9667 5546.'})
+  .finally(()=>{b.disabled=false});
 });
 }
 </script>

@@ -143,3 +143,18 @@ model Payment {
 
   @@index([merchantId, createdAt])
 }
+
+/// A "contact me" request from the marketing site form. The team calls back and marks it handled.
+model Lead {
+  id        String    @id @default(cuid())
+  name      String
+  phone     String
+  shopName  String
+  kind      String?   // business type picked on the form
+  city      String?
+  lang      String    @default("ar") // "ar" | "en": which site page it came from
+  handledAt DateTime? // set once someone from the team got back to them
+  createdAt DateTime  @default(now())
+
+  @@index([createdAt])
+}

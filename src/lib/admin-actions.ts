@@ -69,3 +69,14 @@ export async function setSuspended(f: FormData) {
   revalidatePath("/admin");
   redirect(shopUrl(id, on ? "ok=suspended" : "ok=resumed"));
 }
+
+/** Mark a contact request from the site as handled (someone called them back), or reopen it. */
+export async function setLeadHandled(f: FormData) {
+  await requireAdmin();
+  const id = str(f, "id", 40);
+  const on = f.get("on") === "1";
+  await db.lead.updateMany({ where: { id }, data: { handledAt: on ? new Date() : null } });
+  revalidatePath("/admin/leads");
+  const s = str(f, "s", 10);
+  redirect(s === "all" || s === "done" ? `/admin/leads?s=${s}` : "/admin/leads");
+}

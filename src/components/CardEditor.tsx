@@ -129,7 +129,7 @@ export default function CardEditor({ init, lang, logoUrl = null }: { init: Init;
         <button className="btn dark block" type="submit">{t.save}</button>
       </form>
 
-      <div style={{ display: "grid", gap: 12, justifyItems: "center", position: "sticky", top: 20 }}>
+      <div className="card-prev" style={{ display: "grid", gap: 12, justifyItems: "center" }}>
         <p className="mute small">{t.preview}</p>
         {(() => {
           const cl = custLang(v.cardLang); // "both" previews the Arabic side

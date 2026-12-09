@@ -7,7 +7,7 @@ import { DICT, type Lang } from "@/lib/i18n";
 type BarcodeDetectorLike = { detect: (src: CanvasImageSource) => Promise<{ rawValue: string }[]> };
 declare global { interface Window { BarcodeDetector?: new (o: { formats: string[] }) => BarcodeDetectorLike } }
 
-export default function Scanner({ lang }: { lang: Lang }) {
+export default function Scanner({ lang, initial }: { lang: Lang; initial?: string }) {
   const t = DICT[lang].scan;
   const video = useRef<HTMLVideoElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -43,6 +43,9 @@ export default function Scanner({ lang }: { lang: Lang }) {
       setRes(r);
     });
   }, []);
+
+  // Opened from a customer row ("open in scanner"): look that card up straight away.
+  useEffect(() => { if (initial) lookup(initial); }, [initial, lookup]);
 
   // Read frames until a QR is found.
   useEffect(() => {

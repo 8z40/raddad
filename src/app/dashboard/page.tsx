@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { requireMerchant } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { voidStamp } from "@/lib/actions";
+import ConfirmUndo from "@/components/ConfirmUndo";
 import { fmtDateIn } from "@/lib/i18n";
 import CountUp from "@/components/CountUp";
 import { getT, titleOf } from "@/lib/lang";
@@ -56,21 +56,18 @@ export default async function Dashboard({ searchParams }: PageProps<"/dashboard"
           </div>
         ) : (
           <div className="scroll">
-            <table className="tbl">
+            <table className="tbl stack slim">
               <thead><tr><th>{d.colCustomer}</th><th>{d.colAction}</th><th>{d.colBy}</th><th>{d.colTime}</th><th></th></tr></thead>
               <tbody>
                 {recent.map((ev) => (
                   <tr key={ev.id} className={ev.voided ? "voided" : undefined}>
-                    <td>{ev.card.customer.name}</td>
-                    <td>{ev.kind === "redeem" ? <span className="pill ok">{d.redeem}</span> : <span className="pill">{d.stamp}</span>}{ev.voided && d.voided}</td>
-                    <td>{ev.staff?.name ?? t.common.you}</td>
-                    <td className="num">{fmtDateIn(ev.createdAt, lang)}</td>
-                    <td>
+                    <td className="lead-cell">{ev.card.customer.name}</td>
+                    <td data-label={d.colAction}>{ev.kind === "redeem" ? <span className="pill ok">{d.redeem}</span> : <span className="pill">{d.stamp}</span>}{ev.voided && d.voided}</td>
+                    <td data-label={d.colBy}>{ev.staff?.name ?? t.common.you}</td>
+                    <td className="num" data-label={d.colTime}>{fmtDateIn(ev.createdAt, lang)}</td>
+                    <td className="acts">
                       {ev.kind === "stamp" && latestPerCard.get(ev.cardId) === ev.id && (
-                        <form action={voidStamp}>
-                          <input type="hidden" name="id" value={ev.id} />
-                          <button className="btn ghost" style={{ minHeight: 40, padding: "0 14px", fontSize: 15.5 }} type="submit">{d.undo}</button>
-                        </form>
+                        <ConfirmUndo id={ev.id} label={d.undo} sure={d.undoSure(ev.card.customer.name)} yes={d.undoYes} no={t.scan.cancel} />
                       )}
                     </td>
                   </tr>

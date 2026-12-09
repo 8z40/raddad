@@ -82,6 +82,7 @@ export default async function Customers({ searchParams }: PageProps<"/dashboard/
                   <td className="num" data-label={c.colRedeemed}>{card.rewardsRedeemed}</td>
                   <td className="num" data-label={c.colLast}>{card.lastStampAt ? fmtDateIn(card.lastStampAt, lang) : c.never}</td>
                   <td className="acts" style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                    <Link className="btn dark" href={`/dashboard/scan?c=${encodeURIComponent(card.token)}`}>{c.openScan}</Link>
                     <a className="btn wa" href={waFor(card)} target="_blank" rel="noopener noreferrer" title={c.whatsappTitle(card.customer.name)}>{c.whatsapp}</a>
                     <CopyLink url={`${base}/c/${card.token}`} label={t.common.copyCardLink} done={t.common.copied} prompt={t.common.copyPrompt} />
                   </td>

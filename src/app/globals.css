@@ -574,6 +574,12 @@ summary { transition: color .2s; }
   .tbl.stack td[data-label]::before { content: attr(data-label); color: var(--mute); font-weight: 500; }
   .tbl.stack td.lead-cell { font-weight: 700; font-size: 18px; padding-bottom: 8px; }
   .tbl.stack td.acts { padding-top: 10px; }
+  .tbl.stack td:empty { display: none; }
+  /* Short rows (home activity): one line of details under the name, no labels. */
+  .tbl.stack.slim tr { padding: 10px 14px; }
+  .tbl.stack.slim td.lead-cell { font-size: 16.5px; padding-bottom: 2px; }
+  .tbl.stack.slim td[data-label] { display: inline-flex; width: auto; margin-inline-end: 14px; color: var(--mute); }
+  .tbl.stack.slim td[data-label]::before { display: none; }
 }
 
 /* The colour preset currently applied */
@@ -599,3 +605,12 @@ summary { transition: color .2s; }
   .tabsheet a:hover, .tabsheet a[aria-current="page"] { background: var(--bg); }
 }
 @media print { .tabbar { display: none !important; } }
+
+.card-prev { position: sticky; top: 20px; }
+/* Card setup on phones: the preview comes first and stays in view (smaller) while the owner
+   changes colours and text below it. */
+@media (max-width: 760px) {
+  .card-prev { order: -1; top: var(--bar-h, 64px); z-index: 4; background: var(--bg); padding: 6px 0 10px; }
+  .card-prev > p { display: none; }
+  .card-prev .lcard { zoom: .72; }
+}

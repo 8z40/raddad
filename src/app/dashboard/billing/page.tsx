@@ -47,7 +47,7 @@ export default async function Billing({ searchParams }: PageProps<"/dashboard/bi
       <section className="panel" style={{ display: "flex", flexWrap: "wrap", gap: 12, alignItems: "center", justifyContent: "space-between" }}>
         <p style={{ margin: 0 }}>{b.contact}</p>
         <a className="btn dark" href={waLink(b.contactMsg(m.shopName), SUPPORT_WHATSAPP)} target="_blank" rel="noopener noreferrer">
-          {b.contactBtn} <span dir="ltr">{SUPPORT_WHATSAPP}</span>
+          {b.contactBtn} <span dir="ltr" style={{ whiteSpace: "nowrap" }}>{SUPPORT_WHATSAPP}</span>
         </a>
       </section>
 
@@ -82,16 +82,16 @@ export default async function Billing({ searchParams }: PageProps<"/dashboard/bi
       {payments.length > 0 && (
         <section className="panel scroll" style={{ padding: 8 }}>
           <h2 style={{ padding: "6px 10px" }}>{b.history}</h2>
-          <table className="tbl">
+          <table className="tbl stack">
             <thead><tr><th>{b.colDate}</th><th>{b.colPlan}</th><th className="num">{b.colAmount}</th><th>{b.colMethod}</th><th>{b.colUntil}</th></tr></thead>
             <tbody>
               {payments.map((p) => (
                 <tr key={p.id}>
-                  <td className="num">{fmtDateIn(p.createdAt, lang)}</td>
-                  <td>{p.plan === "yearly" ? b.yearly : b.monthly}</td>
-                  <td className="num">{omr(p.amountBaisa)} {b.omr}</td>
-                  <td>{b.methods[p.method] ?? p.method}</td>
-                  <td className="num">{dateOnly(p.paidUntil, t.locale)}</td>
+                  <td className="num lead-cell">{fmtDateIn(p.createdAt, lang)}</td>
+                  <td data-label={b.colPlan}>{p.plan === "yearly" ? b.yearly : b.monthly}</td>
+                  <td className="num" data-label={b.colAmount}>{omr(p.amountBaisa)} {b.omr}</td>
+                  <td data-label={b.colMethod}>{b.methods[p.method] ?? p.method}</td>
+                  <td className="num" data-label={b.colUntil}>{dateOnly(p.paidUntil, t.locale)}</td>
                 </tr>
               ))}
             </tbody>

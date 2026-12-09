@@ -6,6 +6,9 @@ export type Lang = "ar" | "en";
 export const LANG_COOKIE = "raddad_lang";
 export const isLang = (v: unknown): v is Lang => v === "ar" || v === "en";
 
+/** Hours in Arabic with the dual form: ساعة، ساعتين، 3 ساعات، 11 ساعة. */
+const hoursAr = (h: number) => (h === 1 ? "ساعة" : h === 2 ? "ساعتين" : h <= 10 ? `${h} ساعات` : `${h} ساعة`);
+
 const ar = {
   brand: "ردّاد",
   brandMark: "ر",
@@ -15,16 +18,16 @@ const ar = {
   siteDesc: "بطاقات ولاء رقمية للمحلات في سلطنة عُمان",
 
   titles: {
-    home: "الرئيسية", customers: "الزبائن", card: "إعداد البطاقة", poster: "ملصق الاشتراك",
+    home: "الرئيسية", customers: "الزبائن", card: "إعداد البطاقة", poster: "ملصق التسجيل",
     staff: "الموظفين", scan: "مسح بطاقة", login: "تسجيل الدخول", signup: "تسجيل محل جديد",
     forgot: "نسيت كلمة المرور", reset: "كلمة مرور جديدة", staffInvite: "دخول الموظف", billing: "الاشتراك", settings: "الإعدادات",
   },
 
-  nav: { label: "لوحة التحكم", home: "الرئيسية", customers: "الزبائن", card: "إعداد البطاقة", poster: "ملصق الاشتراك", staff: "الموظفين", billing: "الاشتراك", settings: "الإعدادات", scan: "امسح بطاقة زبون", logout: "خروج", tabScan: "امسح", tabCard: "البطاقة", more: "المزيد" },
+  nav: { label: "لوحة التحكم", home: "الرئيسية", customers: "الزبائن", card: "إعداد البطاقة", poster: "ملصق التسجيل", staff: "الموظفين", billing: "الاشتراك", settings: "الإعدادات", scan: "امسح بطاقة زبون", logout: "خروج", admin: "لوحة المنصة", tabScan: "امسح", tabCard: "البطاقة", more: "المزيد" },
 
   common: {
     scanCta: "امسح بطاقة زبون",
-    printPoster: "اطبع ملصق الاشتراك",
+    printPoster: "اطبع ملصق التسجيل",
     copied: "انتسخ ✓",
     copyCardLink: "نسخ رابط البطاقة",
     copyPrompt: "انسخ الرابط:",
@@ -56,9 +59,10 @@ const ar = {
     stRedeems: "مكافأة انصرفت",
     stReady: "بطاقة مكتملة تنتظر الصرف",
     recent: "آخر الحركات",
-    empty: "ما فيه حركات لحد الحين. اطبع ملصق الاشتراك وحطه على الكاونتر، وأول زبون يشترك بيطلع هنا.",
+    empty: "ما فيه حركات لحد الحين. اطبع ملصق التسجيل وحطه على الكاونتر، وأول زبون يشترك بيطلع هنا.",
     colCustomer: "الزبون", colAction: "الحركة", colBy: "بواسطة", colTime: "الوقت",
     redeem: "صرف مكافأة", stamp: "ختم", voided: " (ملغي)", undo: "إلغاء الختم",
+    undoSure: (n: string) => `تلغي آخر ختم لـ ${n}؟`, undoYes: "إي، ألغه",
   },
 
   customers: {
@@ -77,13 +81,14 @@ const ar = {
     ready: "مكافأة جاهزة",
     never: "ما زار بعد",
     whatsapp: "واتساب",
+    openScan: "افتح في الماسح",
     whatsappTitle: (n: string) => `أرسل رابط البطاقة لـ ${n} على واتساب`,
   },
 
   card: {
     title: "إعداد بطاقة الولاء",
     lead: "التعديلات تنطبق على كل بطاقات زبائنك.",
-    welcome: "أهلًا بك في ردّاد! جهّز بطاقتك، وبعدها اطبع ملصق الاشتراك.",
+    welcome: "أهلًا بك في ردّاد! جهّز بطاقتك، وبعدها اطبع ملصق التسجيل.",
     saved: "انحفظت البطاقة.",
     errVisits: "عدد الزيارات لازم يكون بين 3 و 20.",
     errReward: "اكتب المكافأة اللي بياخذها الزبون.",
@@ -145,7 +150,7 @@ const ar = {
   },
 
   poster: {
-    title: "ملصق الاشتراك",
+    title: "ملصق التسجيل",
     lead: "اطبعه وحطه على الكاونتر. الزبون يصوّر الباركود ويشترك بنفسه.",
     print: "اطبع الملصق",
     printNow: "اطبع الحين",
@@ -212,9 +217,9 @@ ${link}`,
     redeemed: "انصرفت المكافأة ✓ وبدأت بطاقة جديدة",
     full: (r: string) => `البطاقة مكتملة! المكافأة: ${r}`,
     redeem: "اصرف المكافأة",
-    cooldown: (m: number) => `انسجل ختم قبل شوي. تقدر تختم بعد ${m < 60 ? `${m} دقيقة` : `${Math.floor(m / 60)} ساعة${m % 60 ? ` و${m % 60} دقيقة` : ""}`}.`,
+    cooldown: (m: number) => `انسجل ختم قبل شوي. تقدر تختم بعد ${m < 60 ? `${m} دقيقة` : `${hoursAr(Math.floor(m / 60))}${m % 60 ? ` و${m % 60} دقيقة` : ""}`}.`,
     stamp: "سجّل ختم",
-    left: (n: number, r: string) => `باقي ${n} للمكافأة (${r}).`,
+    left: (n: number, r: string) => `${n === 1 ? "باقي ختم واحد" : n === 2 ? "باقي ختمين" : n <= 10 ? `باقي ${n} أختام` : `باقي ${n} ختم`} للمكافأة (${r}).`,
     next: "امسح البطاقة اللي بعدها",
     errors: {
       notYours: "البطاقة مو تابعة لمحلك، أو الرمز غلط.",
@@ -458,7 +463,7 @@ const en: Dict = {
     forgot: "Forgot password", reset: "New password", staffInvite: "Staff sign-in", billing: "Subscription", settings: "Settings",
   },
 
-  nav: { label: "Dashboard", home: "Home", customers: "Customers", card: "Card setup", poster: "Sign-up poster", staff: "Staff", billing: "Subscription", settings: "Settings", scan: "Scan a customer card", logout: "Sign out", tabScan: "Scan", tabCard: "Card", more: "More" },
+  nav: { label: "Dashboard", home: "Home", customers: "Customers", card: "Card setup", poster: "Sign-up poster", staff: "Staff", billing: "Subscription", settings: "Settings", scan: "Scan a customer card", logout: "Sign out", admin: "Platform admin", tabScan: "Scan", tabCard: "Card", more: "More" },
 
   common: {
     scanCta: "Scan a customer card",
@@ -497,6 +502,7 @@ const en: Dict = {
     empty: "No activity yet. Print the sign-up poster and put it on the counter; your first customer will show up here.",
     colCustomer: "Customer", colAction: "Action", colBy: "By", colTime: "Time",
     redeem: "Reward redeemed", stamp: "Stamp", voided: " (undone)", undo: "Undo stamp",
+    undoSure: (n: string) => `Undo ${n}’s last stamp?`, undoYes: "Yes, undo",
   },
 
   customers: {
@@ -515,6 +521,7 @@ const en: Dict = {
     ready: "Reward ready",
     never: "No visits yet",
     whatsapp: "WhatsApp",
+    openScan: "Open in scanner",
     whatsappTitle: (n) => `Send the card link to ${n} on WhatsApp`,
   },
 

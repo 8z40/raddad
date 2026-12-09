@@ -29,7 +29,7 @@ export default async function DashboardLayout({ children }: LayoutProps<"/dashbo
         <NavLinks role={staff ? "staff" : "owner"} lang={lang} />
         <div className="who">
           <span>{m.shopName}{staff && ` · ${staff.name}`}</span>
-          {admin && <Link href="/admin" style={{ color: "var(--gold)", fontWeight: 700 }}>لوحة المنصة</Link>}
+          {admin && <Link href="/admin" style={{ color: "var(--gold)", fontWeight: 700 }}>{t.nav.admin}</Link>}
           <LangSwitch />
           <form action={logout}><button type="submit">{t.nav.logout}</button></form>
         </div>

@@ -19,18 +19,19 @@ import { logoPath } from "./logo";
 
 type ServiceAccount = { client_email: string; private_key: string };
 
-let saCache: ServiceAccount | null | undefined;
+// Only a key that was found is remembered: a key file added later works without restarting the server.
+let saCache: ServiceAccount | null = null;
+let warned = false;
 function serviceAccount(): ServiceAccount | null {
-  if (saCache !== undefined) return saCache;
+  if (saCache) return saCache;
   const raw = (process.env.GOOGLE_WALLET_SERVICE_ACCOUNT || process.env.GOOGLE_WALLET_SA_JSON || process.env.GOOGLE_WALLET_KEY_FILE)?.trim();
-  saCache = null;
-  if (raw) {
-    try {
-      const j = JSON.parse(raw.startsWith("{") ? raw : readFileSync(raw, "utf8"));
-      if (j.client_email && j.private_key) saCache = { client_email: j.client_email, private_key: j.private_key };
-    } catch {
-      console.error("google-wallet: the service account key setting is not a readable key (JSON or path to the .json file)");
-    }
+  if (!raw) return null;
+  try {
+    const j = JSON.parse(raw.startsWith("{") ? raw : readFileSync(raw, "utf8"));
+    if (j.client_email && j.private_key) saCache = { client_email: j.client_email, private_key: j.private_key };
+  } catch {
+    if (!warned) console.error("google-wallet: the service account key setting is not a readable key (JSON or path to the .json file)");
+    warned = true;
   }
   return saCache;
 }

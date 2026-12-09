@@ -84,6 +84,8 @@ export default function Scanner({ lang, initial }: { lang: Lang; initial?: strin
 
   async function startCam() {
     setCamErr(""); setRes(null);
+    // Browsers only allow the camera on https (or localhost). On plain http the API is missing entirely.
+    if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) { setCamErr(t.camInsecure); return; }
     try {
       const s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false });
       stream.current = s;

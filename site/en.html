@@ -158,7 +158,8 @@ header{position:sticky;top:0;z-index:9;background:var(--pri);color:#fff}
 .price{font-size:40px;font-weight:700;line-height:1;white-space:nowrap;font-variant-numeric:tabular-nums}
 .price small{font-size:15px;font-weight:500;color:var(--mute)}
 .first{align-self:flex-start;background:var(--rose);color:var(--on);font-size:13px;font-weight:600;padding:2px 10px;border-radius:999px}
-.price s{font-size:20px;font-weight:500;color:var(--mute);margin-inline-start:6px}
+.price .was{font-size:17px;font-weight:500;color:var(--mute);margin-inline-start:8px}.price .was s{text-decoration-thickness:1.5px}
+.after{margin:12px 0 0;font-size:15px;opacity:.9}
 .then{font-size:14px;color:var(--mute);margin-top:-6px}
 .yearly{font-size:15px;line-height:1.6;background:var(--sf);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:2px 0 4px}.yearly b{font-weight:700}.yearly s{color:var(--mute)}
 .plan ul{list-style:none;padding:0;margin:0;display:grid;gap:8px;flex:1}
@@ -168,7 +169,7 @@ header{position:sticky;top:0;z-index:9;background:var(--pri);color:#fff}
 .plan.hot .btn{background:var(--rose);color:var(--on);border-color:var(--rose)}
 .plan.soon{position:relative;background:var(--bg);border-style:dashed}
 .plan.soon::before{content:"Coming soon";position:absolute;top:-13px;inset-inline-start:20px;background:var(--mute);color:var(--sf);font-size:13px;font-weight:600;padding:2px 12px;border-radius:999px}
-.plan.soon>*:not(.btn){opacity:.5;filter:grayscale(1)}
+.plan.soon>*:not(.btn){filter:grayscale(1)}
 .plan.mini{align-self:start;gap:6px;padding:18px 20px}.plan.mini h3{font-size:18px}
 .tag{font-style:normal;font-size:12px;font-weight:600;background:var(--line);color:var(--mute);padding:1px 8px;border-radius:99px;margin-inline-start:6px;vertical-align:middle;white-space:nowrap}
 .calm{list-style:none;padding:0;margin:22px auto 0;max-width:1040px;display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:center;color:var(--mute);font-size:15px}.calm li::before{content:"✓";color:var(--ok);font-weight:700;margin-inline-end:6px}
@@ -297,6 +298,7 @@ section[id]{scroll-margin-top:72px}
    <h1>Bring your customers back with a stamp from your phone</h1>
    <p class="lead">A digital loyalty card with your shop’s name that goes into your customer’s phone wallet with one scan. Every visit earns a stamp, and after the number of visits you choose, they get their reward. No paper, and no app to download.</p>
    <div class="ctas"><a class="btn b-rose" data-app="/signup" href="#contact">First month for 1 OMR</a><a class="btn b-ghost" href="#pricing">See pricing</a></div>
+   <p class="after">Then 7 OMR a month, no contract</p>
    <ul class="ticks"><li>Discounted first month</li><li>Apple Wallet and Google Wallet</li><li>Arabic and English</li><li>Priced in Omani rials</li></ul>
   </div>
   <div class="demo">
@@ -334,7 +336,7 @@ section[id]{scroll-margin-top:72px}
   <div class="steps">
    <div class="step"><div class="ill"><svg viewBox="0 0 120 84"><rect x="30" y="6" width="44" height="74" rx="8" fill="none" stroke="currentColor" stroke-width="3"/><rect x="38" y="18" width="28" height="18" rx="4" fill="currentColor" opacity=".25"/><path d="M38 44h28M38 52h20M38 60h24" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><circle cx="90" cy="30" r="12" fill="#D9A441"/><path d="M85 30l4 4 7-8" stroke="#1d2414" stroke-width="3" fill="none" stroke-linecap="round"/></svg></div><span class="n">Step one</span><h3>Design your card</h3><p>Choose the number of visits, the reward and the stamp: scissors, a cup, bread or a perfume bottle. The card carries your logo and colours.</p></div>
    <div class="step"><div class="ill"><svg viewBox="0 0 120 84"><rect x="14" y="14" width="40" height="40" rx="4" fill="none" stroke="currentColor" stroke-width="3"/><path d="M22 22h8v8h-8zM38 22h8v8h-8zM22 38h8v8h-8zM38 38h4M42 42v4" stroke="currentColor" stroke-width="3" fill="none"/><rect x="70" y="16" width="34" height="58" rx="7" fill="none" stroke="currentColor" stroke-width="3"/><path d="M60 34h6M60 34l-3-3M60 34l-3 3" stroke="#D9A441" stroke-width="3" stroke-linecap="round"/><rect x="76" y="30" width="22" height="14" rx="3" fill="#D9A441"/></svg></div><span class="n">Step two</span><h3>The customer scans the QR code</h3><p>They enter their name and number, and one scan adds the card to their phone wallet. No app to install.</p></div>
-   <div class="step"><div class="ill"><svg viewBox="0 0 120 84"><rect x="20" y="12" width="36" height="62" rx="7" fill="none" stroke="currentColor" stroke-width="3"/><path d="M64 22v-6h6M98 22v-6h-6M64 62v6h6M98 62v6h-6" stroke="currentColor" stroke-width="3" fill="none"/><circle cx="81" cy="42" r="12" fill="#D9A441"/><path d="M76 42l4 4 7-8" stroke="#1d2414" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="38" cy="30" r="5" fill="currentColor"/><circle cx="38" cy="46" r="5" fill="none" stroke="currentColor" stroke-width="2"/></svg></div><span class="n">Step three</span><h3>Stamp in seconds</h3><p>On each visit, scan the card with your phone or the till. The stamp lands instantly and the customer gets a notification.</p></div>
+   <div class="step"><div class="ill"><svg viewBox="0 0 120 84"><rect x="20" y="12" width="36" height="62" rx="7" fill="none" stroke="currentColor" stroke-width="3"/><path d="M64 22v-6h6M98 22v-6h-6M64 62v6h6M98 62v6h-6" stroke="currentColor" stroke-width="3" fill="none"/><circle cx="81" cy="42" r="12" fill="#D9A441"/><path d="M76 42l4 4 7-8" stroke="#1d2414" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="38" cy="30" r="5" fill="currentColor"/><circle cx="38" cy="46" r="5" fill="none" stroke="currentColor" stroke-width="2"/></svg></div><span class="n">Step three</span><h3>Stamp in seconds</h3><p>On each visit, scan the card with your phone or tablet. The stamp lands instantly and the customer gets a notification.</p></div>
   </div>
  </div>
 </section>
@@ -349,7 +351,7 @@ section[id]{scroll-margin-top:72px}
     <li><span class="ic"><svg><use href="#i-menu"/></svg></span><div><b>A digital menu in your brand <em class="tag">Coming soon</em></b><span>QR menu in Arabic and English with photos, prices and offers. Orders go straight to the till.</span></div></li>
     <li><span class="ic"><svg><use href="#i-pos"/></svg></span><div><b>Till and point of sale <em class="tag">Coming soon</em></b><span>Invoices, payment methods, shifts and stock, on a phone or tablet.</span></div></li>
     <li><span class="ic"><svg><use href="#i-bell"/></svg></span><div><b>Campaigns and messages <em class="tag">Coming soon</em></b><span>Nudge customers who haven’t been back, and send weekend offers to your regulars.</span></div></li>
-    <li><span class="ic"><svg><use href="#i-chart"/></svg></span><div><b>Clear reports</b><span>Sales, best sellers, and how many customers came back.</span></div></li>
+    <li><span class="ic"><svg><use href="#i-chart"/></svg></span><div><b>Clear reports</b><span>Your customers and new sign-ups, stamps and rewards over the last 30 days.</span></div></li>
    </ul>
   </div>
   <div>
@@ -387,7 +389,7 @@ section[id]{scroll-margin-top:72px}
  <div class="wrap split">
   <div>
    <h2>Shall we start today?</h2>
-   <p class="lead">Leave your details and the Raddad team will contact you and set up your first card for free.</p>
+   <p class="lead">Leave your details and the Raddad team will contact you and help you set up your card, at no extra cost.</p>
    <div class="wa"><span>Or message us on WhatsApp</span><b><a href="https://wa.me/96896675546" target="_blank" rel="noopener">+968 9667 5546</a></b></div>
    <p class="selfsign">Prefer to start on your own? <a data-app="/signup" href="#contact">Sign up your shop in two minutes</a> · Already have an account? <a data-app="/login" href="#contact">Open your dashboard</a></p>
   </div>
@@ -470,13 +472,13 @@ const plans=[
  {n:'Raddad Menu',first:'4',p:'9',d:'Digital menu and orders',f:['Arabic and English QR menu','Unlimited items','Offers and discounts','Orders go to the till'],soon:1},
  {n:'Menu + Loyalty',first:'7',p:'14',d:'Best for cafés and restaurants',f:['Everything in Loyalty','Everything in Menu','Customer reports','Priority WhatsApp support'],soon:1}
 ];
-$('plans').innerHTML=plans.map(x=>x.soon?`<div class="plan soon mini"><h3>${x.n}</h3><p class="desc">${x.d}</p><p class="then">First month ${x.first} OMR, then ${x.p} OMR / month</p></div>`:`<div class="plan${x.hot?' hot':''}${x.soon?' soon':''}"><h3>${x.n}</h3><span class="first">First month</span><div class="price"><s>${x.p}</s> ${x.first} <small>OMR</small></div><p class="then">then ${x.p} OMR / month</p>${x.y?`<p class="yearly">Or <b>yearly</b>: first year <b>${x.yf} OMR</b> instead of <s>${x.y}</s>, then ${x.y} OMR a year (two months free)</p>`:''}<p class="desc">${x.d}</p><ul>${x.f.map(i=>`<li>${i}</li>`).join('')}</ul>${x.soon?'<span class="btn b-ghost" aria-disabled="true">Coming soon</span>':'<a class="btn b-ghost" data-app="/signup" href="#contact">Choose plan</a>'}</div>`).join('');
+$('plans').innerHTML=plans.map(x=>x.soon?`<div class="plan soon mini"><h3>${x.n}</h3><p class="desc">${x.d}</p><p class="then">First month ${x.first} OMR, then ${x.p} OMR / month</p></div>`:`<div class="plan${x.hot?' hot':''}${x.soon?' soon':''}"><h3>${x.n}</h3><span class="first">First month</span><div class="price">${x.first} <small>OMR</small> <span class="was">was <s>${x.p}</s></span></div><p class="then">then ${x.p} OMR / month</p>${x.y?`<p class="yearly">Or <b>yearly</b>: first year <b>${x.yf} OMR</b> instead of <s>${x.y}</s>, then ${x.y} OMR a year (two months free)</p>`:''}<p class="desc">${x.d}</p><ul>${x.f.map(i=>`<li>${i}</li>`).join('')}</ul>${x.soon?'<span class="btn b-ghost" aria-disabled="true">Coming soon</span>':'<a class="btn b-ghost" data-app="/signup" href="#contact">Choose plan</a>'}</div>`).join('');
 // faq
 const faqs=[
  ['Does the customer need to download an app?','No. One scan with their camera adds the card to Apple Wallet or Google Wallet.'],
  ['Is there a free trial?','Instead of a trial, your first month is discounted: Raddad Loyalty for 1 OMR, and the menu plans coming soon will have a first-month discount too. After that you pay the regular price monthly, and you can stop any time.'],
  ['How do I stamp a customer’s card?','From the Raddad dashboard on your phone or tablet: open the camera, scan the card, and the stamp lands in seconds.'],
- ['Does the card show my shop’s name and logo?','Yes. The card and menu use your name, logo and colours, and customers only see your brand.'],
+ ['Does the card show my shop’s name and logo?','Yes. The card uses your name, logo and colours, and customers only see your brand.'],
  ['How do you handle my customers’ data?','The data is yours. We don’t share it with anyone, and we follow Oman’s Personal Data Protection Law.'],
  ['How do I pay for my plan?','For now by bank transfer: message us on WhatsApp and we activate your plan right away. Online card payment is coming soon.']
 ];
@@ -485,9 +487,9 @@ $('faqs').innerHTML=faqs.map((x,i)=>`<details${i===0?' open':''}><summary>${x[0]
 $('f').addEventListener('submit',e=>{
  e.preventDefault();
  const ok=$('ok');
- const miss=['fn','fp','fs'].filter(id=>!$(id).value.trim());
+ const miss=['fn','fp','fs','ft','fc'].filter(id=>!$(id).value.trim());
  ok.style.display='block';
- if(miss.length){ok.style.color='#b3261e';ok.textContent='Please fill in your name, mobile number and shop name.';$(miss[0]).focus();return}
+ if(miss.length){ok.style.color='#b3261e';ok.textContent='Please fill in your name, mobile number and shop name, and choose your business type and city.';$(miss[0]).focus();return}
  const b=e.submitter||$('f').querySelector('[type=submit]'),n=$('fn').value.trim();
  const a=document.querySelector('[data-app]'),api=new URL('/api/lead',a?a.href:location.href);
  b.disabled=true;ok.style.color='';ok.textContent='Sending…';

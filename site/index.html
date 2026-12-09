@@ -158,7 +158,8 @@ header{position:sticky;top:0;z-index:9;background:var(--pri);color:#fff}
 .price{font-size:40px;font-weight:700;line-height:1;white-space:nowrap;font-variant-numeric:tabular-nums}
 .price small{font-size:15px;font-weight:500;color:var(--mute)}
 .first{align-self:flex-start;background:var(--rose);color:var(--on);font-size:13px;font-weight:600;padding:2px 10px;border-radius:999px}
-.price s{font-size:20px;font-weight:500;color:var(--mute);margin-inline-start:6px}
+.price .was{font-size:17px;font-weight:500;color:var(--mute);margin-inline-start:8px}.price .was s{text-decoration-thickness:1.5px}
+.after{margin:12px 0 0;font-size:15px;opacity:.9}
 .then{font-size:14px;color:var(--mute);margin-top:-6px}
 .yearly{font-size:15px;line-height:1.6;background:var(--sf);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:2px 0 4px}.yearly b{font-weight:700}.yearly s{color:var(--mute)}
 .plan ul{list-style:none;padding:0;margin:0;display:grid;gap:8px;flex:1}
@@ -168,7 +169,7 @@ header{position:sticky;top:0;z-index:9;background:var(--pri);color:#fff}
 .plan.hot .btn{background:var(--rose);color:var(--on);border-color:var(--rose)}
 .plan.soon{position:relative;background:var(--bg);border-style:dashed}
 .plan.soon::before{content:"قريبًا";position:absolute;top:-13px;inset-inline-start:20px;background:var(--mute);color:var(--sf);font-size:13px;font-weight:600;padding:2px 12px;border-radius:999px}
-.plan.soon>*:not(.btn){opacity:.5;filter:grayscale(1)}
+.plan.soon>*:not(.btn){filter:grayscale(1)}
 .plan.mini{align-self:start;gap:6px;padding:18px 20px}.plan.mini h3{font-size:18px}
 .tag{font-style:normal;font-size:12px;font-weight:600;background:var(--line);color:var(--mute);padding:1px 8px;border-radius:99px;margin-inline-start:6px;vertical-align:middle;white-space:nowrap}
 .calm{list-style:none;padding:0;margin:22px auto 0;max-width:1040px;display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:center;color:var(--mute);font-size:15px}.calm li::before{content:"✓";color:var(--ok);font-weight:700;margin-inline-end:6px}
@@ -297,6 +298,7 @@ section[id]{scroll-margin-top:72px}
    <h1>خلّ زباينك يرجعون لك، بختم من جوالك</h1>
    <p class="lead">بطاقة ولاء رقمية باسم محلك، تنضاف في محفظة جوال الزبون بمسحة وحدة. كل زيارة ختم، وبعد عدد الزيارات اللي تحدده أنت ياخذ مكافأته. لا ورق ولا تطبيق يحمّله.</p>
    <div class="ctas"><a class="btn b-rose" data-app="/signup" href="#contact">ابدأ الشهر الأول بريال</a><a class="btn b-ghost" href="#pricing">شوف الباقات</a></div>
+   <p class="after">بعدها 7 ر.ع بالشهر، بدون عقد</p>
    <ul class="ticks"><li>الشهر الأول بخصم</li><li>Apple Wallet و Google Wallet</li><li>عربي وإنجليزي</li><li>الأسعار بالريال العُماني</li></ul>
   </div>
   <div class="demo">
@@ -334,7 +336,7 @@ section[id]{scroll-margin-top:72px}
   <div class="steps">
    <div class="step"><div class="ill"><svg viewBox="0 0 120 84"><rect x="30" y="6" width="44" height="74" rx="8" fill="none" stroke="currentColor" stroke-width="3"/><rect x="38" y="18" width="28" height="18" rx="4" fill="currentColor" opacity=".25"/><path d="M38 44h28M38 52h20M38 60h24" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><circle cx="90" cy="30" r="12" fill="#D9A441"/><path d="M85 30l4 4 7-8" stroke="#1d2414" stroke-width="3" fill="none" stroke-linecap="round"/></svg></div><span class="n">الخطوة الأولى</span><h3>صمّم بطاقتك</h3><p>اختر عدد الزيارات والمكافأة وشكل الختم: مقص، فنجان، خبزة، أو قارورة عطر. البطاقة تطلع بشعارك وألوانك.</p></div>
    <div class="step"><div class="ill"><svg viewBox="0 0 120 84"><rect x="14" y="14" width="40" height="40" rx="4" fill="none" stroke="currentColor" stroke-width="3"/><path d="M22 22h8v8h-8zM38 22h8v8h-8zM22 38h8v8h-8zM38 38h4M42 42v4" stroke="currentColor" stroke-width="3" fill="none"/><rect x="70" y="16" width="34" height="58" rx="7" fill="none" stroke="currentColor" stroke-width="3"/><path d="M60 34h6M60 34l-3-3M60 34l-3 3" stroke="#D9A441" stroke-width="3" stroke-linecap="round"/><rect x="76" y="30" width="22" height="14" rx="3" fill="#D9A441"/></svg></div><span class="n">الخطوة الثانية</span><h3>الزبون يصوّر الباركود</h3><p>يحط اسمه ورقمه، وبمسحة وحدة تنضاف البطاقة في محفظة جواله. ما يحتاج يحمّل أي تطبيق.</p></div>
-   <div class="step"><div class="ill"><svg viewBox="0 0 120 84"><rect x="20" y="12" width="36" height="62" rx="7" fill="none" stroke="currentColor" stroke-width="3"/><path d="M64 22v-6h6M98 22v-6h-6M64 62v6h6M98 62v6h-6" stroke="currentColor" stroke-width="3" fill="none"/><circle cx="81" cy="42" r="12" fill="#D9A441"/><path d="M76 42l4 4 7-8" stroke="#1d2414" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="38" cy="30" r="5" fill="currentColor"/><circle cx="38" cy="46" r="5" fill="none" stroke="currentColor" stroke-width="2"/></svg></div><span class="n">الخطوة الثالثة</span><h3>ختم بثواني</h3><p>مع كل زيارة تقرا البطاقة بكاميرا جوالك أو جهاز الكاشير، وينزل الختم فورًا ويوصل للزبون إشعار.</p></div>
+   <div class="step"><div class="ill"><svg viewBox="0 0 120 84"><rect x="20" y="12" width="36" height="62" rx="7" fill="none" stroke="currentColor" stroke-width="3"/><path d="M64 22v-6h6M98 22v-6h-6M64 62v6h6M98 62v6h-6" stroke="currentColor" stroke-width="3" fill="none"/><circle cx="81" cy="42" r="12" fill="#D9A441"/><path d="M76 42l4 4 7-8" stroke="#1d2414" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="38" cy="30" r="5" fill="currentColor"/><circle cx="38" cy="46" r="5" fill="none" stroke="currentColor" stroke-width="2"/></svg></div><span class="n">الخطوة الثالثة</span><h3>ختم بثواني</h3><p>مع كل زيارة تقرا البطاقة بكاميرا جوالك أو التابلت، وينزل الختم فورًا ويوصل للزبون إشعار.</p></div>
   </div>
  </div>
 </section>
@@ -349,7 +351,7 @@ section[id]{scroll-margin-top:72px}
     <li><span class="ic"><svg><use href="#i-menu"/></svg></span><div><b>منيو رقمي بهويتك <em class="tag">قريبًا</em></b><span>منيو بالـ QR بالعربي والإنجليزي، صور وأسعار وعروض، والطلب يوصل للكاشير.</span></div></li>
     <li><span class="ic"><svg><use href="#i-pos"/></svg></span><div><b>كاشير ونقطة بيع <em class="tag">قريبًا</em></b><span>فواتير، طرق دفع، ورديات، ومخزون، وتشتغل على جوال أو تابلت.</span></div></li>
     <li><span class="ic"><svg><use href="#i-bell"/></svg></span><div><b>حملات ورسائل <em class="tag">قريبًا</em></b><span>ذكّر الزبون اللي غاب، وارسل عرض الويكند لزباينك الدايمين.</span></div></li>
-    <li><span class="ic"><svg><use href="#i-chart"/></svg></span><div><b>تقارير واضحة</b><span>المبيعات، أكثر الأصناف طلبًا، ونسبة الزباين اللي رجعوا.</span></div></li>
+    <li><span class="ic"><svg><use href="#i-chart"/></svg></span><div><b>تقارير واضحة</b><span>عدد زباينك والجدد منهم، والأختام والمكافآت في آخر 30 يوم.</span></div></li>
    </ul>
   </div>
   <div>
@@ -357,7 +359,7 @@ section[id]{scroll-margin-top:72px}
    <div class="types">
     <div class="type"><b>صالونات وحلاقين</b><span>الحلاقة السابعة مجانية</span></div>
     <div class="type"><b>مقاهي وكرك</b><span>الكوب العاشر علينا</span></div>
-    <div class="type"><b>مطاعم</b><span>طبق مجاني بعد ٨ طلبات</span></div>
+    <div class="type"><b>مطاعم</b><span>طبق مجاني بعد 8 طلبات</span></div>
     <div class="type"><b>مخابز وحلويات</b><span>خصم على الطلب السادس</span></div>
     <div class="type"><b>عطور وبخور</b><span>هدية مع الزيارة الخامسة</span></div>
     <div class="type"><b>فود ترك</b><span>بطاقة تمشي معك وين ما رحت</span></div>
@@ -372,7 +374,7 @@ section[id]{scroll-margin-top:72px}
  <div class="wrap">
   <div class="sec-h"><h2>باقات بسيطة بالريال العُماني</h2><p>اشتراك شهري بدون عقود، والشهر الأول عليه خصم في كل باقة.</p></div>
   <div class="plans" id="plans"></div>
-  <ul class="calm"><li>ما فيه تجديد تلقائي، ولا نخصم شي بدون ما تدفع بنفسك</li><li>نبلغك قبل أي تغيير في السعر بـ 30 يوم</li><li>إذا انتهى اشتراكك، الأختام تبقى محفوظة</li></ul>
+  <ul class="calm"><li>ما فيه تجديد تلقائي، وما نسحب أي مبلغ إلا لما تدفع بنفسك</li><li>نبلغك قبل أي تغيير في السعر بـ 30 يوم</li><li>إذا انتهى اشتراكك، الأختام تبقى محفوظة</li></ul>
  </div>
 </section>
 
@@ -387,7 +389,7 @@ section[id]{scroll-margin-top:72px}
  <div class="wrap split">
   <div>
    <h2>نبدأ معك اليوم؟</h2>
-   <p class="lead">اترك بياناتك، وفريق ردّاد يتواصل معك ويجهز لك بطاقتك الأولى مجانًا.</p>
+   <p class="lead">اترك بياناتك، وفريق ردّاد يتواصل معك ويساعدك تجهّز بطاقتك، والتجهيز علينا.</p>
    <div class="wa"><span>أو كلمنا واتساب مباشرة</span><b><a href="https://wa.me/96896675546" target="_blank" rel="noopener">+968 9667 5546</a></b></div>
    <p class="selfsign">تبغى تبدأ بنفسك الحين؟ <a data-app="/signup" href="#contact">سجّل محلك في دقيقتين</a> · عندك حساب؟ <a data-app="/login" href="#contact">ادخل لوحة التحكم</a></p>
   </div>
@@ -466,18 +468,18 @@ $('qr').innerHTML=q+fin(0,0)+fin(14,0)+fin(0,14);
 draw();
 // plans
 const plans=[
- {n:'ردّاد ولاء',first:'1',p:'7',y:'70',yf:'59',d:'بطاقة الولاء والمكافآت',f:['بطاقة ولاء بهويتك','زباين بلا حد','إشعارات للزبون','حتى ٣ فروع'],hot:1},
+ {n:'ردّاد ولاء',first:'1',p:'7',y:'70',yf:'59',d:'بطاقة الولاء والمكافآت',f:['بطاقة ولاء بهويتك','زباين بلا حد','إشعارات للزبون','حتى 3 فروع'],hot:1},
  {n:'ردّاد منيو',first:'4',p:'9',d:'منيو رقمي وطلبات',f:['منيو QR عربي وإنجليزي','أصناف بلا حد','العروض والخصومات','الطلب يوصل للكاشير'],soon:1},
  {n:'منيو + ولاء',first:'7',p:'14',d:'الأنسب للمقاهي والمطاعم',f:['كل مزايا الولاء','كل مزايا المنيو','تقارير الزباين','دعم واتساب أولوية'],soon:1}
 ];
-$('plans').innerHTML=plans.map(x=>x.soon?`<div class="plan soon mini"><h3>${x.n}</h3><p class="desc">${x.d}</p><p class="then">الشهر الأول ${x.first} ر.ع، بعدها ${x.p} ر.ع / شهر</p></div>`:`<div class="plan${x.hot?' hot':''}${x.soon?' soon':''}"><h3>${x.n}</h3><span class="first">الشهر الأول</span><div class="price"><s>${x.p}</s> ${x.first} <small>ر.ع</small></div><p class="then">بعدها ${x.p} ر.ع / شهر</p>${x.y?`<p class="yearly">أو <b>سنوي</b>: أول سنة <b>${x.yf} ر.ع</b> بدل <s>${x.y}</s>، وبعدها ${x.y} ر.ع بالسنة (شهرين مجانًا)</p>`:''}<p class="desc">${x.d}</p><ul>${x.f.map(i=>`<li>${i}</li>`).join('')}</ul>${x.soon?'<span class="btn b-ghost" aria-disabled="true">قريبًا</span>':'<a class="btn b-ghost" data-app="/signup" href="#contact">اختر الباقة</a>'}</div>`).join('');
+$('plans').innerHTML=plans.map(x=>x.soon?`<div class="plan soon mini"><h3>${x.n}</h3><p class="desc">${x.d}</p><p class="then">الشهر الأول ${x.first} ر.ع، بعدها ${x.p} ر.ع / شهر</p></div>`:`<div class="plan${x.hot?' hot':''}${x.soon?' soon':''}"><h3>${x.n}</h3><span class="first">الشهر الأول</span><div class="price">${x.first} <small>ر.ع</small> <span class="was">بدل <s>${x.p}</s></span></div><p class="then">بعدها ${x.p} ر.ع / شهر</p>${x.y?`<p class="yearly">أو <b>سنوي</b>: أول سنة <b>${x.yf} ر.ع</b> بدل <s>${x.y}</s>، وبعدها ${x.y} ر.ع بالسنة (شهرين مجانًا)</p>`:''}<p class="desc">${x.d}</p><ul>${x.f.map(i=>`<li>${i}</li>`).join('')}</ul>${x.soon?'<span class="btn b-ghost" aria-disabled="true">قريبًا</span>':'<a class="btn b-ghost" data-app="/signup" href="#contact">اختر الباقة</a>'}</div>`).join('');
 // faq
 const faqs=[
  ['هل الزبون يحتاج يحمّل تطبيق؟','لا. بمسحة وحدة بكاميرا جواله تنضاف البطاقة في Apple Wallet أو Google Wallet.'],
  ['هل فيه تجربة مجانية؟','بدل التجربة، الشهر الأول عليه خصم: ردّاد ولاء بريال واحد، ولما تنطلق باقات المنيو قريبًا بيكون لها خصم بعد. بعدها تدفع السعر العادي كل شهر، وتقدر توقف متى ما تبي.'],
  ['كيف أسجل الختم للزبون؟','من لوحة ردّاد على جوالك أو التابلت: تفتح الكاميرا، تقرا بطاقة الزبون، وينزل الختم في ثواني.'],
- ['هل البطاقة تحمل اسم وشعار محلي؟','نعم، البطاقة والمنيو يطلعون باسمك وشعارك وألوانك، ولا يظهر للزبون إلا هويتك.'],
- ['كيف تتعاملون مع بيانات زباييني؟','البيانات ملكك، ما نشاركها مع أي طرف، ونلتزم بقانون حماية البيانات الشخصية في سلطنة عُمان.'],
+ ['هل البطاقة تحمل اسم وشعار محلي؟','نعم، البطاقة تطلع باسمك وشعارك وألوانك، ولا يظهر للزبون إلا هويتك.'],
+ ['كيف تتعاملون مع بيانات زبايني؟','البيانات ملكك، ما نشاركها مع أي طرف، ونلتزم بقانون حماية البيانات الشخصية في سلطنة عُمان.'],
  ['كيف أدفع الاشتراك؟','حاليًا بالتحويل البنكي: تراسلنا واتساب ونفعّل لك الاشتراك على طول. الدفع الإلكتروني بالبطاقة جاي قريب.']
 ];
 $('faqs').innerHTML=faqs.map((x,i)=>`<details${i===0?' open':''}><summary>${x[0]}</summary><p>${x[1]}</p></details>`).join('');
@@ -485,9 +487,9 @@ $('faqs').innerHTML=faqs.map((x,i)=>`<details${i===0?' open':''}><summary>${x[0]
 $('f').addEventListener('submit',e=>{
  e.preventDefault();
  const ok=$('ok');
- const miss=['fn','fp','fs'].filter(id=>!$(id).value.trim());
+ const miss=['fn','fp','fs','ft','fc'].filter(id=>!$(id).value.trim());
  ok.style.display='block';
- if(miss.length){ok.style.color='#b3261e';ok.textContent='كمّل الاسم ورقم الجوال واسم المحل لو سمحت.';$(miss[0]).focus();return}
+ if(miss.length){ok.style.color='#b3261e';ok.textContent='كمّل الاسم ورقم الجوال واسم المحل، واختر نوع النشاط والولاية لو سمحت.';$(miss[0]).focus();return}
  const b=e.submitter||$('f').querySelector('[type=submit]'),n=$('fn').value.trim();
  const a=document.querySelector('[data-app]'),api=new URL('/api/lead',a?a.href:location.href);
  b.disabled=true;ok.style.color='';ok.textContent='جاري الإرسال…';

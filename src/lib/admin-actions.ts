@@ -24,45 +24,59 @@ export async function recordPayment(f: FormData) {
   const amountIn = str(f, "amount", 12);
   if (!isPlan(plan)) redirect(shopUrl(id, "e=plan"));
 
-  const m = await db.merchant.findUnique({ where: { id } });
-  if (!m) redirect("/admin");
-
-  // Default: what the shop owes now (first-month price until it has paid once). An admin may type
-  // another amount, e.g. a partial transfer, in OMR with up to 3 decimals.
-  let amountBaisa: number = priceFor(plan, dealUsed(plan, m, await db.payment.findMany({ where: { merchantId: m.id }, select: { plan: true } })));
+  let amountTyped: number | null = null;
   if (amountIn) {
     const n = Number(amountIn);
     if (!Number.isFinite(n) || n < 0 || n > 1000) redirect(shopUrl(id, "e=amount"));
-    amountBaisa = Math.round(n * 1000);
+    amountTyped = Math.round(n * 1000);
   }
 
-  // A double click (or a resubmitted form) without a reference would record the same transfer twice:
-  // refuse an identical payment for this shop made in the last 2 minutes.
-  if (!reference) {
-    const dup = await db.payment.findFirst({
-      where: { merchantId: m.id, plan, amountBaisa, method: "manual", createdAt: { gte: new Date(Date.now() - 120_000) } },
-      select: { id: true },
-    });
-    if (dup) redirect(shopUrl(id, "e=dup"));
-  }
-
-  const paidUntil = nextPaidUntil(m, PLANS[plan].months);
+  // One transaction that first locks the shop row: two quick submits (a double click) run one after
+  // the other, so the second sees the first payment (duplicate check below) and the new end date
+  // always builds on the latest one, never on a stale read.
+  let outcome: "ok" | "missing" | "dup" | "ref";
   try {
-    await db.$transaction([
-      db.payment.create({
+    outcome = await db.$transaction(async (tx) => {
+      const locked = await tx.$queryRaw<{ id: string }[]>`SELECT id FROM "Merchant" WHERE id = ${id} FOR UPDATE`;
+      if (!locked.length) return "missing" as const;
+      const m = await tx.merchant.findUniqueOrThrow({ where: { id } });
+
+      // Default: what the shop owes now (first-time prices from billing.ts). An admin may type another
+      // amount, e.g. a partial transfer, in OMR with up to 3 decimals.
+      const payments = await tx.payment.findMany({ where: { merchantId: m.id }, select: { plan: true } });
+      const amountBaisa = amountTyped ?? priceFor(plan, dealUsed(plan, m, payments));
+
+      // Without a reference, any manual payment for this shop in the last 2 minutes means a resubmit
+      // (a double click, or two admins on the same transfer). Not compared by amount: the second
+      // submit can compute a different default price once the first one used the first-time deal.
+      // A genuine second payment that soon needs its transfer reference.
+      if (!reference) {
+        const dup = await tx.payment.findFirst({
+          where: { merchantId: m.id, method: "manual", createdAt: { gte: new Date(Date.now() - 120_000) } },
+          select: { id: true },
+        });
+        if (dup) return "dup" as const;
+      }
+
+      const paidUntil = nextPaidUntil(m, PLANS[plan].months);
+      await tx.payment.create({
         data: {
           merchantId: m.id, plan, months: PLANS[plan].months, amountBaisa, method: "manual", reference,
           note: [note, `سجّلها ${admin.email}`].filter(Boolean).join(" · "), paidUntil,
         },
-      }),
-      db.merchant.update({ where: { id: m.id }, data: { plan, paidUntil } }),
-      log(admin.email, "payment", m.id, `${plan === "yearly" ? "سنوي" : "شهري"} · ${omr(amountBaisa)} ر.ع${reference ? ` · ${reference}` : ""}`),
-    ]);
+      });
+      await tx.merchant.update({ where: { id: m.id }, data: { plan, paidUntil } });
+      await tx.adminLog.create({ data: { adminEmail: admin.email, action: "payment", merchantId: m.id,
+        detail: `${plan === "yearly" ? "سنوي" : "شهري"} · ${omr(amountBaisa)} ر.ع${reference ? ` · ${reference}` : ""}` } });
+      return "ok" as const;
+    });
   } catch (e) {
     // The reference is unique, so the same transfer can't be applied twice.
-    if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002") redirect(shopUrl(id, "e=ref"));
-    throw e;
+    if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002") outcome = "ref";
+    else throw e;
   }
+  if (outcome === "missing") redirect("/admin");
+  if (outcome !== "ok") redirect(shopUrl(id, `e=${outcome}`));
   revalidatePath("/admin");
   redirect(shopUrl(id, "ok=paid"));
 }
@@ -75,11 +89,14 @@ export async function setSuspended(f: FormData) {
   const note = str(f, "note", 200) || null;
   const m = await db.merchant.findUnique({ where: { id }, select: { id: true } });
   if (!m) redirect("/admin");
-  await db.merchant.update({
-    where: { id },
-    data: on ? { suspendedAt: new Date(), suspendNote: note } : { suspendedAt: null, suspendNote: null },
-  });
-  await log(admin.email, on ? "suspend" : "resume", id, note);
+  // The change and its log entry land together, or not at all.
+  await db.$transaction([
+    db.merchant.update({
+      where: { id },
+      data: on ? { suspendedAt: new Date(), suspendNote: note } : { suspendedAt: null, suspendNote: null },
+    }),
+    log(admin.email, on ? "suspend" : "resume", id, note),
+  ]);
   revalidatePath("/admin");
   redirect(shopUrl(id, on ? "ok=suspended" : "ok=resumed"));
 }

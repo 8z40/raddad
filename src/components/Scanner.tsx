@@ -14,7 +14,9 @@ export default function Scanner({ lang }: { lang: Lang }) {
   const stream = useRef<MediaStream | null>(null);
   const [camOn, setCamOn] = useState(false);
   const [camErr, setCamErr] = useState("");
-  const [code, setCode] = useState("");
+  const [code, setCode] = useState(""); // what the cashier typed: never overwritten with a card code
+  const [token, setToken] = useState(""); // the card or text last looked up; stamp/redeem act on it
+  const resultBox = useRef<HTMLElement>(null);
   const [res, setRes] = useState<ScanResult | null>(null);
   const [matches, setMatches] = useState<CardMatch[] | null>(null); // several customers matched a typed name/number
   const [confirming, setConfirming] = useState(false); // redeem asks once before it resets the card
@@ -30,12 +32,12 @@ export default function Scanner({ lang }: { lang: Lang }) {
   // A card code or link first; if no card has it, the same text is tried as a customer name or phone digits.
   const lookup = useCallback((raw: string) => {
     if (!raw.trim()) return;
-    setCode(raw); setMatches(null); setConfirming(false);
+    setToken(raw); setMatches(null); setConfirming(false);
     start(async () => {
       const r = await lookupCard(raw);
       if (!r.ok && r.error === "notYours") {
         const s = await searchCards(raw);
-        if (s.ok && s.matches.length === 1) { setCode(s.matches[0].token); setRes(await lookupCard(s.matches[0].token)); return; }
+        if (s.ok && s.matches.length === 1) { setToken(s.matches[0].token); setRes(await lookupCard(s.matches[0].token)); return; }
         if (s.ok && s.matches.length > 1) { setMatches(s.matches); setRes(null); return; }
       }
       setRes(r);
@@ -89,9 +91,18 @@ export default function Scanner({ lang }: { lang: Lang }) {
     }
   }
 
-  const act = (fn: (raw: string) => Promise<ScanResult>) => { setConfirming(false); start(async () => setRes(await fn(code))); };
+  const act = (fn: (raw: string) => Promise<ScanResult>) => { setConfirming(false); start(async () => setRes(await fn(token))); };
   const undo = (id: string) => start(async () => setRes(await undoScan(id)));
-  const reset = () => { setRes(null); setCode(""); setMatches(null); setConfirming(false); };
+  const reset = () => { setRes(null); setCode(""); setToken(""); setMatches(null); setConfirming(false); };
+
+  // On a phone the result sits below the camera box, under the bottom tab bar: bring it into view
+  // as soon as there is something to act on, so the stamp/redeem buttons are on screen.
+  useEffect(() => {
+    if (pending || (!res && !matches) || !resultBox.current) return;
+    if (!window.matchMedia("(max-width: 820px)").matches) return;
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    resultBox.current.scrollIntoView({ block: "start", behavior: calm ? "auto" : "smooth" });
+  }, [res, matches, pending]);
   const ok = res && res.ok ? res : null;
 
   return (
@@ -116,7 +127,7 @@ export default function Scanner({ lang }: { lang: Lang }) {
         </form>
       </section>
 
-      <section className="panel" aria-live="polite" style={{ display: "grid", gap: 14, minHeight: 260, alignContent: "start" }}>
+      <section ref={resultBox} className="panel" aria-live="polite" style={{ display: "grid", gap: 14, minHeight: 260, alignContent: "start", scrollMarginTop: 76 }}>
         {pending && <p className="mute">{t.wait}</p>}
         {!pending && !res && !matches && <p className="mute">{t.idle}</p>}
         {!pending && !res && matches && (
@@ -134,7 +145,7 @@ export default function Scanner({ lang }: { lang: Lang }) {
         )}
         {!pending && res && !res.ok && (
           <>
-            <p className="alert bad" role="alert">{res.error === "cooldown" ? t.cooldown(res.minutes ?? 1) : res.error === "notYours" && !/^[A-Za-z0-9_-]{8,}$|\/c\//.test(code.trim()) ? t.none : t.errors[res.error]}</p>
+            <p className="alert bad" role="alert">{res.error === "cooldown" ? t.cooldown(res.minutes ?? 1) : res.error === "notYours" && !/^[A-Za-z0-9_-]{8,}$|\/c\//.test(token.trim()) ? t.none : t.errors[res.error]}</p>
             <button className="btn ghost" type="button" onClick={reset}>{t.another}</button>
           </>
         )}

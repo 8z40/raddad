@@ -160,6 +160,7 @@ header{position:sticky;top:0;z-index:9;background:var(--pri);color:#fff}
 .first{align-self:flex-start;background:var(--rose);color:var(--on);font-size:13px;font-weight:600;padding:2px 10px;border-radius:999px}
 .price s{font-size:20px;font-weight:500;color:var(--mute);margin-inline-start:6px}
 .then{font-size:14px;color:var(--mute);margin-top:-6px}
+.yearly{font-size:15px;line-height:1.6;background:var(--sf);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:2px 0 4px}.yearly b{font-weight:700}.yearly s{color:var(--mute)}
 .plan ul{list-style:none;padding:0;margin:0;display:grid;gap:8px;flex:1}
 .plan li::before{content:"✓";color:var(--ok);font-weight:700;margin-inline-end:8px}
 .plan .desc{color:var(--mute);font-size:15px}
@@ -465,11 +466,11 @@ $('qr').innerHTML=q+fin(0,0)+fin(14,0)+fin(0,14);
 draw();
 // plans
 const plans=[
- {n:'ردّاد ولاء',first:'1',p:'7',d:'بطاقة الولاء والمكافآت',f:['بطاقة ولاء بهويتك','زباين بلا حد','إشعارات للزبون','حتى ٣ فروع'],hot:1},
+ {n:'ردّاد ولاء',first:'1',p:'7',y:'70',yf:'59',d:'بطاقة الولاء والمكافآت',f:['بطاقة ولاء بهويتك','زباين بلا حد','إشعارات للزبون','حتى ٣ فروع'],hot:1},
  {n:'ردّاد منيو',first:'4',p:'9',d:'منيو رقمي وطلبات',f:['منيو QR عربي وإنجليزي','أصناف بلا حد','العروض والخصومات','الطلب يوصل للكاشير'],soon:1},
  {n:'منيو + ولاء',first:'7',p:'14',d:'الأنسب للمقاهي والمطاعم',f:['كل مزايا الولاء','كل مزايا المنيو','تقارير الزباين','دعم واتساب أولوية'],soon:1}
 ];
-$('plans').innerHTML=plans.map(x=>x.soon?`<div class="plan soon mini"><h3>${x.n}</h3><p class="desc">${x.d}</p><p class="then">الشهر الأول ${x.first} ر.ع، بعدها ${x.p} ر.ع / شهر</p></div>`:`<div class="plan${x.hot?' hot':''}${x.soon?' soon':''}"><h3>${x.n}</h3><span class="first">الشهر الأول</span><div class="price"><s>${x.p}</s> ${x.first} <small>ر.ع</small></div><p class="then">بعدها ${x.p} ر.ع / شهر</p><p class="desc">${x.d}</p><ul>${x.f.map(i=>`<li>${i}</li>`).join('')}</ul>${x.soon?'<span class="btn b-ghost" aria-disabled="true">قريبًا</span>':'<a class="btn b-ghost" data-app="/signup" href="#contact">اختر الباقة</a>'}</div>`).join('');
+$('plans').innerHTML=plans.map(x=>x.soon?`<div class="plan soon mini"><h3>${x.n}</h3><p class="desc">${x.d}</p><p class="then">الشهر الأول ${x.first} ر.ع، بعدها ${x.p} ر.ع / شهر</p></div>`:`<div class="plan${x.hot?' hot':''}${x.soon?' soon':''}"><h3>${x.n}</h3><span class="first">الشهر الأول</span><div class="price"><s>${x.p}</s> ${x.first} <small>ر.ع</small></div><p class="then">بعدها ${x.p} ر.ع / شهر</p>${x.y?`<p class="yearly">أو <b>سنوي</b>: أول سنة <b>${x.yf} ر.ع</b> بدل <s>${x.y}</s>، وبعدها ${x.y} ر.ع بالسنة (شهرين مجانًا)</p>`:''}<p class="desc">${x.d}</p><ul>${x.f.map(i=>`<li>${i}</li>`).join('')}</ul>${x.soon?'<span class="btn b-ghost" aria-disabled="true">قريبًا</span>':'<a class="btn b-ghost" data-app="/signup" href="#contact">اختر الباقة</a>'}</div>`).join('');
 // faq
 const faqs=[
  ['هل الزبون يحتاج يحمّل تطبيق؟','لا. بمسحة وحدة بكاميرا جواله تنضاف البطاقة في Apple Wallet أو Google Wallet.'],

@@ -7,7 +7,7 @@ import { cookies } from "next/headers";
 import type { Prisma } from "@prisma/client";
 import { db } from "./db";
 import { createSession, destroySession, hashPassword, hashToken, requireMerchant, requireStamper, verifyPassword } from "./auth";
-import { CONSENT_VERSION, isHex, newCardToken, normalizeOmanPhone, slugify } from "./util";
+import { CONSENT_VERSION, isHex, latinDigits, newCardToken, normalizeOmanPhone, slugify } from "./util";
 import { STAMP_ICONS } from "./icons";
 import { lookOf } from "./card-look";
 import { allow } from "./rate-limit";
@@ -380,7 +380,7 @@ const RACE = "race" as const;
 
 /** Accepts a raw card token or a full card URL from the QR code. */
 function extractToken(raw: string) {
-  const s = String(raw ?? "").trim().slice(0, 300);
+  const s = latinDigits(String(raw ?? "").trim().slice(0, 300));
   const m = s.match(/\/c\/([A-Za-z0-9_-]{8,40})/);
   return m ? m[1] : s.replace(/[^A-Za-z0-9_-]/g, "").slice(0, 40);
 }
@@ -480,7 +480,7 @@ export async function searchCards(q: string): Promise<{ ok: false; error: ScanEr
   if (!isOpen(accessOf(m))) return { ok: false, error: "expired" };
   const p = m.program;
   const s = String(q ?? "").trim().slice(0, 60);
-  const digits = s.replace(/\D/g, "");
+  const digits = latinDigits(s).replace(/\D/g, "");
   if (!p || s.length < 2) return { ok: true, matches: [] };
   const or: Prisma.CustomerWhereInput[] = [{ name: { contains: s, mode: "insensitive" } }];
   if (digits.length >= 3) or.push({ phone: { endsWith: digits } });

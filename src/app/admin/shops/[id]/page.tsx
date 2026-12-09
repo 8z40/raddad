@@ -7,6 +7,7 @@ import { recordPayment, setSuspended } from "@/lib/admin-actions";
 import { accessOf, dealUsed, omr, priceFor } from "@/lib/billing";
 import { STATE_LABEL, dayAr } from "@/lib/admin";
 import { fmtDateIn, waLink } from "@/lib/i18n";
+import PendingButton from "@/components/PendingButton";
 
 const OK: Record<string, string> = {
   paid: "انسجّلت الدفعة وانمدّ الاشتراك.",
@@ -17,7 +18,7 @@ const ERR: Record<string, string> = {
   ref: "رقم المرجع هذا مستخدم قبل، فما انسجّلت الدفعة مرتين.",
   amount: "المبلغ مو صحيح. اكتبه بالريال، مثلًا 7 أو 1.5.",
   plan: "اختر الباقة.",
-  dup: "نفس الدفعة انسجّلت قبل أقل من دقيقتين، فما سجّلناها مرة ثانية. إذا هي فعلًا دفعة ثانية، اكتب رقم المرجع.",
+  dup: "فيه دفعة لهذا المحل انسجّلت قبل أقل من دقيقتين، فما سجّلنا هذي عشان ما تتكرر. إذا هي فعلًا دفعة ثانية، اكتب رقم المرجع.",
 };
 const ACTION: Record<string, string> = { payment: "سجّل دفعة", suspend: "أوقف المحل", resume: "رفع الإيقاف", lead: "طلب تواصل" };
 
@@ -117,7 +118,7 @@ export default async function AdminShop({ params, searchParams }: PageProps<"/ad
           <label>المبلغ بالريال (اختياري)<input name="amount" inputMode="decimal" dir="ltr" placeholder="اتركه فاضي = سعر الباقة" /></label>
           <label>رقم مرجع التحويل<input name="reference" dir="ltr" maxLength={80} placeholder="يمنع تسجيل نفس التحويل مرتين" /></label>
           <label>ملاحظة<input name="note" maxLength={200} /></label>
-          <button className="btn dark" type="submit">سجّل الدفعة</button>
+          <PendingButton className="btn dark" pendingText="جاري التسجيل…">سجّل الدفعة</PendingButton>
         </form>
 
         <form action={setSuspended} className="panel" style={{ display: "grid", gap: 12, alignContent: "start",
@@ -133,10 +134,10 @@ export default async function AdminShop({ params, searchParams }: PageProps<"/ad
               <label>السبب (يظهر لك بس)<input name="note" maxLength={200} /></label>
             </>
           )}
-          <button className={`btn ${m.suspendedAt ? "dark" : "ghost"}`} type="submit"
+          <PendingButton className={`btn ${m.suspendedAt ? "dark" : "ghost"}`} pendingText="لحظة…"
             style={m.suspendedAt ? undefined : { color: "var(--bad)", borderColor: "var(--bad)" }}>
             {m.suspendedAt ? "رفع الإيقاف" : "أوقف المحل"}
-          </button>
+          </PendingButton>
         </form>
       </section>
 

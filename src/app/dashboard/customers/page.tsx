@@ -2,6 +2,7 @@ import Link from "next/link";
 import { requireMerchant } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { DICT, custLang, fmtDateIn, waLink, type Lang } from "@/lib/i18n";
+import { latinDigits } from "@/lib/util";
 import { getT, titleOf } from "@/lib/lang";
 import { baseUrl } from "@/lib/url";
 import CopyLink from "@/components/CopyLink";
@@ -36,7 +37,7 @@ export default async function Customers({ searchParams }: PageProps<"/dashboard/
   const cards = await db.card.findMany({
     where: {
       merchantId: m.id,
-      ...(q ? { customer: { OR: [{ name: { contains: q, mode: "insensitive" } }, { phone: { contains: q.replace(/\D/g, "") || q } }] } } : {}),
+      ...(q ? { customer: { OR: [{ name: { contains: q, mode: "insensitive" } }, { phone: { contains: latinDigits(q).replace(/\D/g, "") || q } }] } } : {}),
     },
     include: { customer: true },
     orderBy: SORTS[sortKey],

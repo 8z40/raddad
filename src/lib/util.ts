@@ -1,8 +1,12 @@
 import { randomBytes } from "node:crypto";
 
+/** Arabic-Indic (٠-٩) and Persian (۰-۹) digits to 0-9: many phones in Oman type these by default. */
+export const latinDigits = (s: string) =>
+  s.replace(/[٠-٩]/g, (c) => String(c.charCodeAt(0) - 0x660)).replace(/[۰-۹]/g, (c) => String(c.charCodeAt(0) - 0x6f0));
+
 /** Omani mobile: 8 digits starting with 7 or 9. Returns +968XXXXXXXX or null. */
 export function normalizeOmanPhone(raw: string): string | null {
-  const d = raw.replace(/[^\d٠-٩]/g, "").replace(/[٠-٩]/g, (c) => String("٠١٢٣٤٥٦٧٨٩".indexOf(c)));
+  const d = latinDigits(raw).replace(/\D/g, "");
   const local = d.startsWith("00968") ? d.slice(5) : d.startsWith("968") && d.length === 11 ? d.slice(3) : d;
   return /^[79]\d{7}$/.test(local) ? `+968${local}` : null;
 }

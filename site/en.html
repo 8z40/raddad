@@ -160,6 +160,7 @@ header{position:sticky;top:0;z-index:9;background:var(--pri);color:#fff}
 .first{align-self:flex-start;background:var(--rose);color:var(--on);font-size:13px;font-weight:600;padding:2px 10px;border-radius:999px}
 .price s{font-size:20px;font-weight:500;color:var(--mute);margin-inline-start:6px}
 .then{font-size:14px;color:var(--mute);margin-top:-6px}
+.yearly{font-size:15px;line-height:1.6;background:var(--sf);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:2px 0 4px}.yearly b{font-weight:700}.yearly s{color:var(--mute)}
 .plan ul{list-style:none;padding:0;margin:0;display:grid;gap:8px;flex:1}
 .plan li::before{content:"✓";color:var(--ok);font-weight:700;margin-inline-end:8px}
 .plan .desc{color:var(--mute);font-size:15px}
@@ -465,11 +466,11 @@ $('qr').innerHTML=q+fin(0,0)+fin(14,0)+fin(0,14);
 draw();
 // plans
 const plans=[
- {n:'Raddad Loyalty',first:'1',p:'7',d:'Loyalty card and rewards',f:['Branded loyalty card','Unlimited customers','Customer notifications','Up to 3 branches'],hot:1},
+ {n:'Raddad Loyalty',first:'1',p:'7',y:'70',yf:'59',d:'Loyalty card and rewards',f:['Branded loyalty card','Unlimited customers','Customer notifications','Up to 3 branches'],hot:1},
  {n:'Raddad Menu',first:'4',p:'9',d:'Digital menu and orders',f:['Arabic and English QR menu','Unlimited items','Offers and discounts','Orders go to the till'],soon:1},
  {n:'Menu + Loyalty',first:'7',p:'14',d:'Best for cafés and restaurants',f:['Everything in Loyalty','Everything in Menu','Customer reports','Priority WhatsApp support'],soon:1}
 ];
-$('plans').innerHTML=plans.map(x=>x.soon?`<div class="plan soon mini"><h3>${x.n}</h3><p class="desc">${x.d}</p><p class="then">First month ${x.first} OMR, then ${x.p} OMR / month</p></div>`:`<div class="plan${x.hot?' hot':''}${x.soon?' soon':''}"><h3>${x.n}</h3><span class="first">First month</span><div class="price"><s>${x.p}</s> ${x.first} <small>OMR</small></div><p class="then">then ${x.p} OMR / month</p><p class="desc">${x.d}</p><ul>${x.f.map(i=>`<li>${i}</li>`).join('')}</ul>${x.soon?'<span class="btn b-ghost" aria-disabled="true">Coming soon</span>':'<a class="btn b-ghost" data-app="/signup" href="#contact">Choose plan</a>'}</div>`).join('');
+$('plans').innerHTML=plans.map(x=>x.soon?`<div class="plan soon mini"><h3>${x.n}</h3><p class="desc">${x.d}</p><p class="then">First month ${x.first} OMR, then ${x.p} OMR / month</p></div>`:`<div class="plan${x.hot?' hot':''}${x.soon?' soon':''}"><h3>${x.n}</h3><span class="first">First month</span><div class="price"><s>${x.p}</s> ${x.first} <small>OMR</small></div><p class="then">then ${x.p} OMR / month</p>${x.y?`<p class="yearly">Or <b>yearly</b>: first year <b>${x.yf} OMR</b> instead of <s>${x.y}</s>, then ${x.y} OMR a year (two months free)</p>`:''}<p class="desc">${x.d}</p><ul>${x.f.map(i=>`<li>${i}</li>`).join('')}</ul>${x.soon?'<span class="btn b-ghost" aria-disabled="true">Coming soon</span>':'<a class="btn b-ghost" data-app="/signup" href="#contact">Choose plan</a>'}</div>`).join('');
 // faq
 const faqs=[
  ['Does the customer need to download an app?','No. One scan with their camera adds the card to Apple Wallet or Google Wallet.'],

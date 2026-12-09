@@ -56,16 +56,16 @@ export default async function Dashboard({ searchParams }: PageProps<"/dashboard"
           </div>
         ) : (
           <div className="scroll">
-            <table className="tbl stack slim">
-              <thead><tr><th>{d.colCustomer}</th><th>{d.colAction}</th><th>{d.colBy}</th><th>{d.colTime}</th><th></th></tr></thead>
-              <tbody>
+            <table role="table" className="tbl stack slim">
+              <thead role="rowgroup"><tr role="row"><th role="columnheader">{d.colCustomer}</th><th role="columnheader">{d.colAction}</th><th role="columnheader">{d.colBy}</th><th role="columnheader">{d.colTime}</th><th role="columnheader"></th></tr></thead>
+              <tbody role="rowgroup">
                 {recent.map((ev) => (
-                  <tr key={ev.id} className={ev.voided ? "voided" : undefined}>
-                    <td className="lead-cell">{ev.card.customer.name}</td>
-                    <td data-label={d.colAction}>{ev.kind === "redeem" ? <span className="pill ok">{d.redeem}</span> : <span className="pill">{d.stamp}</span>}{ev.voided && d.voided}</td>
-                    <td data-label={d.colBy}>{ev.staff?.name ?? t.common.you}</td>
-                    <td className="num" data-label={d.colTime}>{fmtDateIn(ev.createdAt, lang)}</td>
-                    <td className="acts">
+                  <tr role="row" key={ev.id} className={ev.voided ? "voided" : undefined}>
+                    <td role="cell" className="lead-cell">{ev.card.customer.name}</td>
+                    <td role="cell" data-label={d.colAction}>{ev.kind === "redeem" ? <span className="pill ok">{d.redeem}</span> : <span className="pill">{d.stamp}</span>}{ev.voided && d.voided}</td>
+                    <td role="cell" data-label={d.colBy}>{ev.staff?.name ?? t.common.you}</td>
+                    <td role="cell" className="num" data-label={d.colTime}>{fmtDateIn(ev.createdAt, lang)}</td>
+                    <td role="cell" className="acts">
                       {ev.kind === "stamp" && latestPerCard.get(ev.cardId) === ev.id && (
                         <ConfirmUndo id={ev.id} label={d.undo} sure={d.undoSure(ev.card.customer.name)} yes={d.undoYes} no={t.scan.cancel} />
                       )}

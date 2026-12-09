@@ -89,6 +89,7 @@ export async function setSuspended(f: FormData) {
   const note = str(f, "note", 200) || null;
   const m = await db.merchant.findUnique({ where: { id }, select: { id: true } });
   if (!m) redirect("/admin");
+  if (on && f.get("sure") !== "1") redirect(shopUrl(id, "e=sure"));
   // The change and its log entry land together, or not at all.
   await db.$transaction([
     db.merchant.update({

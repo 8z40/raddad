@@ -119,26 +119,26 @@ export default async function AdminHome({ searchParams }: PageProps<"/admin">) {
       <section className="panel scroll" style={{ padding: 8 }}>
         <p className="small mute" style={{ padding: "6px 10px" }}>{shown.length} محل</p>
         {shown.length === 0 ? <p className="mute" style={{ padding: "6px 10px 14px" }}>ما في محلات تطابق البحث.</p> : (
-          <table className="tbl">
-            <thead><tr>
-              <th>المحل</th><th>صاحبه</th><th>التواصل</th><th>الحالة</th><th>ينتهي</th>
-              <th className="num">الزبائن</th><th>آخر ختم</th><th>سجّل</th>
+          <table role="table" className="tbl stack">
+            <thead role="rowgroup"><tr role="row">
+              <th role="columnheader">المحل</th><th role="columnheader">صاحبه</th><th role="columnheader">التواصل</th><th role="columnheader">الحالة</th><th role="columnheader">ينتهي</th>
+              <th role="columnheader" className="num">الزبائن</th><th role="columnheader">آخر ختم</th><th role="columnheader">سجّل</th>
             </tr></thead>
-            <tbody>
+            <tbody role="rowgroup">
               {shown.map((r) => {
                 const st = STATE_LABEL[r.access.state];
                 const soon = endingSoon(r) && r.access.state === "active" ? r.access.daysLeft : null;
                 const lastAt = last.get(r.id);
                 return (
-                  <tr key={r.id}>
-                    <td><Link href={`/admin/shops/${r.id}`} style={{ fontWeight: 700 }}>{r.shopName}</Link>{r.city && <div className="small mute">{r.city}</div>}</td>
-                    <td>{r.ownerName}</td>
-                    <td><div dir="ltr" style={{ textAlign: "end" }}>{r.email}</div>{r.phone && <div className="small mute" dir="ltr" style={{ textAlign: "end" }}>{r.phone}</div>}</td>
-                    <td><span className={`pill${st.ok && soon === null ? " ok" : ""}`}>{soon === null ? st.text : "ينتهي قريب"}</span></td>
-                    <td className="num">{r.paidUntil ? dayAr(r.paidUntil) : "—"}{soon !== null && <div className="small" style={{ color: "var(--gold-ink)", fontWeight: 700 }}>{soon <= 1 ? "اليوم" : soon === 2 ? "بعد يومين" : `بعد ${soon} أيام`}</div>}</td>
-                    <td className="num">{r._count.customers}</td>
-                    <td className="num">{lastAt ? dayAr(lastAt) : "—"}</td>
-                    <td className="num">{dayAr(r.createdAt)}</td>
+                  <tr role="row" key={r.id}>
+                    <td role="cell" className="lead-cell"><Link href={`/admin/shops/${r.id}`} style={{ fontWeight: 700 }}>{r.shopName}</Link>{r.city && <div className="small mute">{r.city}</div>}</td>
+                    <td role="cell" data-label="صاحبه">{r.ownerName}</td>
+                    <td role="cell" data-label="التواصل"><div style={{ display: "grid", gap: 2, minWidth: 0, overflowWrap: "anywhere" }}><div dir="ltr" style={{ textAlign: "end" }}>{r.email}</div>{r.phone && <div className="small mute" dir="ltr" style={{ textAlign: "end" }}>{r.phone}</div>}</div></td>
+                    <td role="cell" data-label="الحالة"><span className={`pill${st.ok && soon === null ? " ok" : ""}`}>{soon === null ? st.text : "ينتهي قريب"}</span></td>
+                    <td role="cell" className="num" data-label="ينتهي">{r.paidUntil ? dayAr(r.paidUntil) : "—"}{soon !== null && <div className="small" style={{ color: "var(--gold-ink)", fontWeight: 700 }}>{soon <= 1 ? "اليوم" : soon === 2 ? "بعد يومين" : `بعد ${soon} أيام`}</div>}</td>
+                    <td role="cell" className="num" data-label="الزبائن">{r._count.customers}</td>
+                    <td role="cell" className="num" data-label="آخر ختم">{lastAt ? dayAr(lastAt) : "—"}</td>
+                    <td role="cell" className="num" data-label="سجّل">{dayAr(r.createdAt)}</td>
                   </tr>
                 );
               })}

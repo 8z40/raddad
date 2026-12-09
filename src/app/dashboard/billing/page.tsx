@@ -82,16 +82,16 @@ export default async function Billing({ searchParams }: PageProps<"/dashboard/bi
       {payments.length > 0 && (
         <section className="panel scroll" style={{ padding: 8 }}>
           <h2 style={{ padding: "6px 10px" }}>{b.history}</h2>
-          <table className="tbl stack">
-            <thead><tr><th>{b.colDate}</th><th>{b.colPlan}</th><th className="num">{b.colAmount}</th><th>{b.colMethod}</th><th>{b.colUntil}</th></tr></thead>
-            <tbody>
+          <table role="table" className="tbl stack">
+            <thead role="rowgroup"><tr role="row"><th role="columnheader">{b.colDate}</th><th role="columnheader">{b.colPlan}</th><th role="columnheader" className="num">{b.colAmount}</th><th role="columnheader">{b.colMethod}</th><th role="columnheader">{b.colUntil}</th></tr></thead>
+            <tbody role="rowgroup">
               {payments.map((p) => (
-                <tr key={p.id}>
-                  <td className="num lead-cell">{fmtDateIn(p.createdAt, lang)}</td>
-                  <td data-label={b.colPlan}>{p.plan === "yearly" ? b.yearly : b.monthly}</td>
-                  <td className="num" data-label={b.colAmount}>{omr(p.amountBaisa)} {b.omr}</td>
-                  <td data-label={b.colMethod}>{b.methods[p.method] ?? p.method}</td>
-                  <td className="num" data-label={b.colUntil}>{dateOnly(p.paidUntil, t.locale)}</td>
+                <tr role="row" key={p.id}>
+                  <td role="cell" className="num lead-cell">{fmtDateIn(p.createdAt, lang)}</td>
+                  <td role="cell" data-label={b.colPlan}>{p.plan === "yearly" ? b.yearly : b.monthly}</td>
+                  <td role="cell" className="num" data-label={b.colAmount}>{omr(p.amountBaisa)} {b.omr}</td>
+                  <td role="cell" data-label={b.colMethod}>{b.methods[p.method] ?? p.method}</td>
+                  <td role="cell" className="num" data-label={b.colUntil}>{dateOnly(p.paidUntil, t.locale)}</td>
                 </tr>
               ))}
             </tbody>

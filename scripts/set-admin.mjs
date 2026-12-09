@@ -4,6 +4,7 @@
 //   node --env-file=.env scripts/set-admin.mjs --list                   -> who is admin
 // Run it on the server only. There is deliberately no way to do this from the website.
 import { PrismaClient } from "@prisma/client";
+import { userInfo } from "node:os";
 
 const db = new PrismaClient();
 const [arg, mode] = process.argv.slice(2);
@@ -16,7 +17,17 @@ try {
     console.log(admins.length ? admins.map((a) => `${a.email}  (${a.shopName})`).join("\n") : "no admins");
   } else {
     const on = mode !== "off";
-    const m = await db.merchant.updateMany({ where: { email: arg.trim().toLowerCase() }, data: { isPlatformAdmin: on } });
+    const email = arg.trim().toLowerCase();
+    // The change and its AdminLog entry land together (shown on /admin/log).
+    const m = await db.$transaction(async (tx) => {
+      const r = await tx.merchant.updateMany({ where: { email }, data: { isPlatformAdmin: on } });
+      if (r.count) {
+        const who = await tx.merchant.findUnique({ where: { email }, select: { id: true } });
+        await tx.adminLog.create({ data: { adminEmail: `script:${userInfo().username}`, action: on ? "admin-on" : "admin-off",
+          merchantId: who?.id ?? null, detail: `${email} · set-admin.mjs` } });
+      }
+      return r;
+    });
     if (!m.count) {
       console.error(`no account with the email ${arg}: sign up first, then run this again`);
       process.exitCode = 1;

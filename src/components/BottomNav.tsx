@@ -50,13 +50,6 @@ export default function BottomNav({ lang }: { lang: Lang }) {
 
   return (
     <nav className="tabbar" aria-label={t.label}>
-      {open && (
-        <div className="tabsheet" id="tab-more" ref={sheet}>
-          {MORE.map(([href, key]) => (
-            <Link key={href} href={href} aria-current={path === href ? "page" : undefined}>{t[key]}</Link>
-          ))}
-        </div>
-      )}
       {tab("/dashboard", "home", t.home)}
       {tab("/dashboard/customers", "customers", t.customers)}
       {tab("/dashboard/scan", "scan", t.tabScan, " scan")}
@@ -65,6 +58,13 @@ export default function BottomNav({ lang }: { lang: Lang }) {
         onClick={() => setOpen((o) => !o)}>
         <svg viewBox="0 0 24 24" aria-hidden="true">{ICONS.more}</svg><span>{t.more}</span>
       </button>
+      {open && (
+        <div className="tabsheet" id="tab-more" ref={sheet}>
+          {MORE.map(([href, key]) => (
+            <Link key={href} href={href} aria-current={path === href ? "page" : undefined}>{t[key]}</Link>
+          ))}
+        </div>
+      )}
     </nav>
   );
 }

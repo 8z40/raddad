@@ -5,7 +5,7 @@ import { db } from "@/lib/db";
 import { requireAdmin } from "@/lib/auth";
 import { recordPayment, setSuspended } from "@/lib/admin-actions";
 import { accessOf, dealUsed, omr, priceFor } from "@/lib/billing";
-import { STATE_LABEL, dayAr } from "@/lib/admin";
+import { ADMIN_ACTION, STATE_LABEL, dayAr } from "@/lib/admin";
 import { fmtDateIn, waLink } from "@/lib/i18n";
 import PendingButton from "@/components/PendingButton";
 
@@ -15,12 +15,12 @@ const OK: Record<string, string> = {
   resumed: "انرفع الإيقاف. المحل يرجع حسب اشتراكه.",
 };
 const ERR: Record<string, string> = {
+  sure: "ما انوقف المحل: علّم على «متأكد» أول.",
   ref: "رقم المرجع هذا مستخدم قبل، فما انسجّلت الدفعة مرتين.",
   amount: "المبلغ مو صحيح. اكتبه بالريال، مثلًا 7 أو 1.5.",
   plan: "اختر الباقة.",
   dup: "فيه دفعة لهذا المحل انسجّلت قبل أقل من دقيقتين، فما سجّلنا هذي عشان ما تتكرر. إذا هي فعلًا دفعة ثانية، اكتب رقم المرجع.",
 };
-const ACTION: Record<string, string> = { payment: "سجّل دفعة", suspend: "أوقف المحل", resume: "رفع الإيقاف", lead: "طلب تواصل" };
 
 export const generateMetadata = async (): Promise<Metadata> => {
   await requireAdmin();
@@ -132,6 +132,9 @@ export default async function AdminShop({ params, searchParams }: PageProps<"/ad
             <>
               <p className="small mute">يوقف الختم واشتراك الزبائن الجدد حتى لو دافع. بطاقات الزبائن ما تنحذف، وصاحب المحل يشوف رسالة إن حسابه موقوف.</p>
               <label>السبب (يظهر لك بس)<input name="note" maxLength={200} /></label>
+              <label style={{ display: "flex", gap: 10, alignItems: "center", fontWeight: 600 }}>
+                <input type="checkbox" name="sure" value="1" required style={{ width: 22, height: 22 }} />متأكد، أوقف هذا المحل
+              </label>
             </>
           )}
           <PendingButton className={`btn ${m.suspendedAt ? "dark" : "ghost"}`} pendingText="لحظة…"
@@ -144,17 +147,17 @@ export default async function AdminShop({ params, searchParams }: PageProps<"/ad
       <section className="panel scroll" style={{ padding: 8 }}>
         <h2 style={{ padding: "6px 10px" }}>المدفوعات</h2>
         {m.payments.length === 0 ? <p className="mute" style={{ padding: "6px 10px 14px" }}>ما في دفعات.</p> : (
-          <table className="tbl">
-            <thead><tr><th>التاريخ</th><th>الباقة</th><th className="num">المبلغ</th><th>المرجع</th><th>لين</th><th>ملاحظة</th></tr></thead>
-            <tbody>
+          <table role="table" className="tbl stack">
+            <thead role="rowgroup"><tr role="row"><th role="columnheader">التاريخ</th><th role="columnheader">الباقة</th><th role="columnheader" className="num">المبلغ</th><th role="columnheader">المرجع</th><th role="columnheader">لين</th><th role="columnheader">ملاحظة</th></tr></thead>
+            <tbody role="rowgroup">
               {m.payments.map((p) => (
-                <tr key={p.id}>
-                  <td className="num">{dayAr(p.createdAt)}</td>
-                  <td>{p.plan === "yearly" ? "سنوي" : "شهري"}</td>
-                  <td className="num">{omr(p.amountBaisa)} ر.ع</td>
-                  <td dir="ltr" style={{ textAlign: "end" }}>{p.reference ?? "—"}</td>
-                  <td className="num">{dayAr(p.paidUntil)}</td>
-                  <td className="small">{p.note ?? ""}</td>
+                <tr role="row" key={p.id}>
+                  <td role="cell" className="lead-cell num">{dayAr(p.createdAt)}</td>
+                  <td role="cell" data-label="الباقة">{p.plan === "yearly" ? "سنوي" : "شهري"}</td>
+                  <td role="cell" className="num" data-label="المبلغ">{omr(p.amountBaisa)} ر.ع</td>
+                  <td role="cell" data-label="المرجع"><span dir="ltr">{p.reference ?? "—"}</span></td>
+                  <td role="cell" className="num" data-label="لين">{dayAr(p.paidUntil)}</td>
+                  <td role="cell" className="small" data-label="ملاحظة">{p.note ?? ""}</td>
                 </tr>
               ))}
             </tbody>
@@ -165,15 +168,15 @@ export default async function AdminShop({ params, searchParams }: PageProps<"/ad
       <section className="panel scroll" style={{ padding: 8 }}>
         <h2 style={{ padding: "6px 10px" }}>سجل الإدارة</h2>
         {logs.length === 0 ? <p className="mute" style={{ padding: "6px 10px 14px" }}>ما في أي إجراء من الإدارة على هذا المحل.</p> : (
-          <table className="tbl">
-            <thead><tr><th>الوقت</th><th>الإجراء</th><th>مين</th><th>التفاصيل</th></tr></thead>
-            <tbody>
+          <table role="table" className="tbl stack">
+            <thead role="rowgroup"><tr role="row"><th role="columnheader">الوقت</th><th role="columnheader">الإجراء</th><th role="columnheader">مين</th><th role="columnheader">التفاصيل</th></tr></thead>
+            <tbody role="rowgroup">
               {logs.map((l) => (
-                <tr key={l.id}>
-                  <td className="num">{fmtDateIn(l.createdAt, "ar")}</td>
-                  <td>{ACTION[l.action] ?? l.action}</td>
-                  <td dir="ltr" className="small" style={{ textAlign: "end" }}>{l.adminEmail}</td>
-                  <td className="small">{l.detail ?? ""}</td>
+                <tr role="row" key={l.id}>
+                  <td role="cell" className="lead-cell num">{fmtDateIn(l.createdAt, "ar")}</td>
+                  <td role="cell" data-label="الإجراء">{ADMIN_ACTION[l.action] ?? l.action}</td>
+                  <td role="cell" className="small" data-label="مين"><span dir="ltr">{l.adminEmail}</span></td>
+                  <td role="cell" className="small" data-label="التفاصيل">{l.detail ?? ""}</td>
                 </tr>
               ))}
             </tbody>

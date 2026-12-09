@@ -204,7 +204,8 @@ footer{color:#dfe4cf}.flinks a{color:#f0f3e6}label{font-size:16px;gap:7px}::plac
 select{appearance:none;-webkit-appearance:none;cursor:pointer;padding-inline-end:44px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23B8862B' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E");background-repeat:no-repeat;background-size:16px;background-position:left 16px center}
 [dir=ltr] select{background-position:right 16px center}
 input,select{transition:border-color .2s,box-shadow .2s}input:hover,select:hover{border-color:light-dark(#cfc8af,#4a5638)}
-input:focus,select:focus{outline:none;border-color:var(--rose);box-shadow:0 0 0 4px rgba(217,164,65,.22)}
+[aria-invalid=true]{border-color:#b3261e!important}
+input:focus,select:focus{border-color:var(--rose);box-shadow:0 0 0 4px rgba(217,164,65,.22)}
 @supports (appearance:base-select){select{appearance:base-select;background-image:none;display:flex;align-items:center;padding-inline-end:16px}
 select::picker-icon{content:"";width:16px;height:16px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23B8862B' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E") center/contain no-repeat;transition:rotate .25s}select:open::picker-icon{rotate:180deg}
 ::picker(select){appearance:base-select;border:1px solid var(--line);border-radius:14px;padding:6px;margin-block:6px;background:var(--bg);box-shadow:0 24px 48px -20px rgba(0,0,0,.45);max-height:320px}
@@ -487,7 +488,8 @@ $('faqs').innerHTML=faqs.map((x,i)=>`<details${i===0?' open':''}><summary>${x[0]
 $('f').addEventListener('submit',e=>{
  e.preventDefault();
  const ok=$('ok');
- const miss=['fn','fp','fs','ft','fc'].filter(id=>!$(id).value.trim());
+ const ids=['fn','fp','fs','ft','fc'],miss=ids.filter(id=>!$(id).value.trim());
+ ids.forEach(id=>{const el=$(id);if(miss.includes(id)){el.setAttribute('aria-invalid','true');el.setAttribute('aria-describedby','ok');el.addEventListener('input',()=>{el.removeAttribute('aria-invalid');el.removeAttribute('aria-describedby')},{once:true});el.addEventListener('change',()=>{el.removeAttribute('aria-invalid');el.removeAttribute('aria-describedby')},{once:true})}else{el.removeAttribute('aria-invalid');el.removeAttribute('aria-describedby')}});
  ok.style.display='block';
  if(miss.length){ok.style.color='#b3261e';ok.textContent='كمّل الاسم ورقم الجوال واسم المحل، واختر نوع النشاط والولاية لو سمحت.';$(miss[0]).focus();return}
  const b=e.submitter||$('f').querySelector('[type=submit]'),n=$('fn').value.trim();

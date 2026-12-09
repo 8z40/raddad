@@ -5,6 +5,7 @@ import { useState } from "react";
 export default function CopyLink({ url, label, done: doneLabel, prompt }: { url: string; label: string; done: string; prompt: string }) {
   const [done, setDone] = useState(false);
   return (
+    <>
     <button
       type="button"
       className="btn ghost"
@@ -16,5 +17,7 @@ export default function CopyLink({ url, label, done: doneLabel, prompt }: { url:
     >
       {done ? doneLabel : label}
     </button>
+    <span className="sr-only" role="status">{done ? doneLabel : ""}</span>
+    </>
   );
 }

@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 import { db } from "@/lib/db";
 import { requireAdmin } from "@/lib/auth";
 import { recordPayment, setSuspended } from "@/lib/admin-actions";
-import { PLANS, accessOf, omr, priceFor, subscribedBefore } from "@/lib/billing";
+import { accessOf, dealUsed, omr, priceFor } from "@/lib/billing";
 import { STATE_LABEL, dayAr } from "@/lib/admin";
 import { fmtDateIn, waLink } from "@/lib/i18n";
 
@@ -49,7 +49,7 @@ export default async function AdminShop({ params, searchParams }: PageProps<"/ad
   ]);
   const access = accessOf(m);
   const st = STATE_LABEL[access.state];
-  const hasPaid = subscribedBefore(m, m.payments.length);
+  const monthlyUsed = dealUsed("monthly", m, m.payments), yearlyUsed = dealUsed("yearly", m, m.payments);
   const ok = typeof sp.ok === "string" ? OK[sp.ok] : undefined;
   const err = typeof sp.e === "string" ? ERR[sp.e] : undefined;
 
@@ -110,9 +110,9 @@ export default async function AdminShop({ params, searchParams }: PageProps<"/ad
           <fieldset className="choices">
             <legend className="seg-label">الباقة</legend>
             <label className="choice"><input type="radio" name="plan" value="monthly" defaultChecked />
-              <span>شهري<small>{omr(priceFor("monthly", hasPaid))} ر.ع{!hasPaid && " · الشهر الأول"}</small></span></label>
+              <span>شهري<small>{omr(priceFor("monthly", monthlyUsed))} ر.ع{!monthlyUsed && " · الشهر الأول"}</small></span></label>
             <label className="choice"><input type="radio" name="plan" value="yearly" />
-              <span>سنوي<small>{omr(PLANS.yearly.amountBaisa)} ر.ع · شهرين مجانًا</small></span></label>
+              <span>سنوي<small>{omr(priceFor("yearly", yearlyUsed))} ر.ع{yearlyUsed ? " · شهرين مجانًا" : " · أول سنة بخصم"}</small></span></label>
           </fieldset>
           <label>المبلغ بالريال (اختياري)<input name="amount" inputMode="decimal" dir="ltr" placeholder="اتركه فاضي = سعر الباقة" /></label>
           <label>رقم مرجع التحويل<input name="reference" dir="ltr" maxLength={80} placeholder="يمنع تسجيل نفس التحويل مرتين" /></label>

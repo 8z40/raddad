@@ -2,7 +2,8 @@
 //
 // There is no free trial. A new shop can set up its card and print its poster right away, but
 // stamping and new customer sign-ups start once the first month is paid. The first month of the
-// monthly plan is discounted (FIRST_MONTH), then the regular price applies.
+// monthly plan is discounted for shops never subscribed, and a shop's first yearly subscription is
+// discounted too (even if it was on the monthly plan before); renewals pay the regular price.
 // Amounts are in baisa (1 OMR = 1000 baisa). Prices mirror the marketing site; change both together.
 //
 // The payment gateway (not chosen yet) will plug in like this:
@@ -18,7 +19,7 @@ export const WARN_DAYS = 7; // show the "subscription ends soon" bar from this m
 
 export const PLANS = {
   monthly: { months: 1, amountBaisa: 7_000, firstBaisa: 1_000 },
-  yearly: { months: 12, amountBaisa: 70_000, firstBaisa: 70_000 }, // two months free
+  yearly: { months: 12, amountBaisa: 70_000, firstBaisa: 59_000 }, // two months free; first year 59
 } as const;
 export type PlanKey = keyof typeof PLANS;
 export const isPlan = (v: unknown): v is PlanKey => v === "monthly" || v === "yearly";
@@ -28,8 +29,15 @@ export const isPlan = (v: unknown): v is PlanKey => v === "monthly" || v === "ye
  *  when it comes back after its subscription ended. */
 export const subscribedBefore = (m: { paidUntil: Date | null }, paymentCount: number) => paymentCount > 0 || m.paidUntil !== null;
 
-/** What the shop pays for this plan now: pass subscribedBefore() as hasPaid. */
-export const priceFor = (plan: PlanKey, hasPaid: boolean) => (hasPaid ? PLANS[plan].amountBaisa : PLANS[plan].firstBaisa);
+/** Has this shop already had the first-time price of this plan?
+ *  monthly: any subscription before (see subscribedBefore).
+ *  yearly: any yearly payment before, or the team set it on the yearly plan by hand. A shop that only
+ *  paid monthly still gets its first year at the discount. */
+export const dealUsed = (plan: PlanKey, m: { paidUntil: Date | null; plan: string | null }, payments: { plan: string }[]) =>
+  plan === "monthly" ? subscribedBefore(m, payments.length) : m.plan === "yearly" || payments.some((p) => p.plan === "yearly");
+
+/** What the shop pays for this plan now: pass dealUsed() for the same plan. */
+export const priceFor = (plan: PlanKey, used: boolean) => (used ? PLANS[plan].amountBaisa : PLANS[plan].firstBaisa);
 
 export const omr = (baisa: number) => (baisa / 1000).toFixed(baisa % 1000 ? 3 : 0);
 

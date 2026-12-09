@@ -1,7 +1,7 @@
 import { requireMerchant } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { startCheckout } from "@/lib/actions";
-import { PLANS, WARN_DAYS, accessOf, omr, priceFor, subscribedBefore, type PlanKey } from "@/lib/billing";
+import { PLANS, WARN_DAYS, accessOf, dealUsed, omr, priceFor, type PlanKey } from "@/lib/billing";
 import { fmtDateIn, waLink } from "@/lib/i18n";
 import { SUPPORT_WHATSAPP } from "@/lib/support";
 import { getT, titleOf } from "@/lib/lang";
@@ -18,7 +18,10 @@ export default async function Billing({ searchParams }: PageProps<"/dashboard/bi
   const sp = await searchParams;
   const access = accessOf(m);
   const payments = await db.payment.findMany({ where: { merchantId: m.id }, orderBy: { createdAt: "desc" }, take: 24 });
-  const hasPaid = subscribedBefore(m, payments.length);
+  const yearlyDeal = !dealUsed("yearly", m, payments);
+  // A shop on the monthly plan that hasn't had its first yearly discount: tell it, or it won't know.
+  const nudge = yearlyDeal && m.plan === "monthly" && (access.state === "active" || access.state === "expired")
+    ? PLANS.monthly.amountBaisa * 12 - PLANS.yearly.firstBaisa : 0;
 
   const status =
     access.state === "trial" ? <p className="alert ok">{b.trial(access.daysLeft)}</p>
@@ -48,22 +51,25 @@ export default async function Billing({ searchParams }: PageProps<"/dashboard/bi
         </a>
       </section>
 
+      {nudge > 0 && (
+        <p className="alert ok" role="status"><b>{b.switchYearly(omr(nudge))}</b> {b.switchHint(omr(PLANS.yearly.firstBaisa), omr(PLANS.yearly.amountBaisa))}</p>
+      )}
       <section className="plans">
         {(Object.keys(PLANS) as PlanKey[]).map((k) => {
-          const now = priceFor(k, hasPaid), regular = PLANS[k].amountBaisa;
+          const now = priceFor(k, dealUsed(k, m, payments)), regular = PLANS[k].amountBaisa;
           const deal = now < regular;
           return (
             <form key={k} action={startCheckout} className={`plan${k === "yearly" ? " best" : ""}${sp.plan === k ? " picked" : ""}`}>
               <input type="hidden" name="plan" value={k} />
               <div className="plan-h">
                 <h2>{b[k]}</h2>
-                {k === "yearly" ? <span className="plan-tag gold">{b.yearlyNote}</span> : deal ? <span className="plan-tag">{b.firstMonth}</span> : null}
+                {k === "yearly" ? <span className="plan-tag gold">{deal ? b.firstYear : b.yearlyNote}</span> : deal ? <span className="plan-tag">{b.firstMonth}</span> : null}
               </div>
               <p className="plan-sub">{k === "monthly" ? b.monthlySub : b.yearlySub}</p>
               <div className="plan-price">
                 <p><b>{omr(now)}</b> <span>{b.omr}</span>{deal && <s>{omr(regular)}</s>}
                   <span className="per">{k === "monthly" ? (deal ? "" : b.perMonth.replace(/^.*?\//, "/")) : b.perYear.replace(/^.*?\//, "/")}</span></p>
-                <p className="plan-note">{deal ? b.thenPrice(omr(regular)) : k === "yearly" ? b.perMonthEq((regular / 12 / 1000).toFixed(2)) : " "}</p>
+                <p className="plan-note">{k === "yearly" ? `${b.perMonthEq((now / 12 / 1000).toFixed(2))}${deal ? ` · ${b.thenYear(omr(regular))}` : ""}` : deal ? b.thenPrice(omr(regular)) : " "}</p>
               </div>
               <ul className="plan-feat">{b.features.map((f) => <li key={f}>{f}</li>)}</ul>
               <button className={`btn block ${k === "yearly" ? "" : "dark"}`} type="submit">{b.pay}</button>

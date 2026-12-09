@@ -42,10 +42,10 @@ export default function LoyaltyCard({ lang, shopName, logoUrl, subtitle, color, 
               key={i}
               className={`st${on ? " on" : ""}${last ? " gift" : ""}`}
               style={{
-                // Minimal cards are light: filled stamps take the card colour instead of the accent.
-                ...(look.style === "minimal"
-                  ? (on ? { background: last ? accent : color, color: last ? color : "#fff" } : last ? { borderColor: color, color } : null)
-                  : (on ? { background: last ? "#fff" : accent, color: last ? color : "#1d2414" } : last ? { borderColor: accent, color: accent } : null)),
+                // Stamps always take the stamp colour; on the light minimal card the filled gift is the card colour, not white.
+                ...(on
+                  ? { background: last ? (look.style === "minimal" ? color : "#fff") : accent, color: last ? (look.style === "minimal" ? "#fff" : color) : "#1d2414" }
+                  : last ? { borderColor: accent, color: accent } : null),
                 ["--tilt" as string]: `${tilt}deg`,
               }}
             >

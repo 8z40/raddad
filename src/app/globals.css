@@ -334,21 +334,22 @@ select:hover, input:hover, textarea:hover { border-color: #cfc8af; }
 .lcard.s-luxe .foot .rw b { font-size: 19px; }
 .lcard.s-luxe .qr { border-radius: 8px; box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 60%, transparent); }
 
-/* Minimal: a light card; the shop colour becomes the ink */
-.lcard.s-minimal { background-color: #FBF8F1 !important; color: var(--card); --pat: color-mix(in srgb, var(--card) 13%, transparent);
+/* Minimal: a light card tinted by the card colour; text in a deep shade of it, stamps in the stamp colour */
+.lcard.s-minimal { --ink: color-mix(in srgb, var(--card) 62%, #111); background-color: color-mix(in srgb, var(--card) 13%, #FBF8F1) !important;
+  color: var(--ink); --pat: color-mix(in srgb, var(--card) 22%, transparent);
   background-image: none; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--card) 14%, transparent), 0 1px 2px rgba(29, 36, 20, .08), 0 16px 32px -18px rgba(29, 36, 20, .35); }
-.lcard.s-minimal .mark { background: var(--card); color: #fff !important; }
+.lcard.s-minimal .mark { background: var(--ink); color: #fff !important; }
 .lcard.s-minimal .name small, .lcard.s-minimal .count { opacity: .7; }
 .lcard.s-minimal .prog { background: color-mix(in srgb, var(--card) 10%, transparent); }
-.lcard.s-minimal .prog i { background: var(--card); }
+.lcard.s-minimal .prog i { background: var(--accent); }
 .lcard.s-minimal .grid { background: color-mix(in srgb, var(--card) 4%, transparent); }
-.lcard.s-minimal .st { border: 1.5px dashed color-mix(in srgb, var(--card) 30%, transparent); }
-.lcard.s-minimal .st .n { color: color-mix(in srgb, var(--card) 45%, transparent); }
-.lcard.s-minimal .st.on { border: 1.5px solid var(--card); }
-.lcard.s-minimal .st.on::before { border-color: #fff; opacity: .35; }
+.lcard.s-minimal .st { border: 1.5px dashed color-mix(in srgb, var(--ink) 30%, transparent); }
+.lcard.s-minimal .st .n { color: color-mix(in srgb, var(--ink) 50%, transparent); }
+.lcard.s-minimal .st.on { border: 1.5px solid color-mix(in srgb, var(--accent) 70%, #000); }
+.lcard.s-minimal .st.on::before { border-color: currentColor; opacity: .3; }
 .lcard.s-minimal .st.gift:not(.on) { background: transparent; }
 .lcard.s-minimal .foot { border-top: 1.5px dashed color-mix(in srgb, var(--card) 18%, transparent); }
-.lcard.s-minimal .foot .rw-l svg { color: var(--card); }
+.lcard.s-minimal .foot .rw-l svg { color: var(--ink); }
 .lcard.s-minimal .qr { box-shadow: 0 0 0 1px color-mix(in srgb, var(--card) 15%, transparent); }
 
 /* Bold: deeper colour, a big count, rounder blocks */

@@ -383,7 +383,16 @@ function extractToken(raw: string) {
 async function loadCard(merchantId: string, raw: string) {
   const token = extractToken(raw);
   if (!token) return null;
-  return db.card.findFirst({ where: { token, merchantId }, include: { customer: true } });
+  const card = await db.card.findFirst({ where: { token, merchantId }, include: { customer: true } });
+  if (card || token.length < 8 || token.length >= 16) return card;
+  // The member code shown in Google Wallet is the first 8 characters of the card code: accept it when typed,
+  // only among this shop's cards, ignoring upper/lower case, and only if it matches exactly one card.
+  const found = await db.card.findMany({
+    where: { merchantId, token: { startsWith: token, mode: "insensitive" } },
+    include: { customer: true },
+    take: 2,
+  });
+  return found.length === 1 ? found[0] : null;
 }
 
 function summarize(card: { token: string; stamps: number; lastStampAt: Date | null; customer: { name: string } },

@@ -238,7 +238,7 @@ section[id]{scroll-margin-top:72px}
 @media(max-width:760px) and (prefers-reduced-motion:no-preference){header.open .nav nav{animation:menuIn .25s cubic-bezier(.16,1,.3,1)}}
 @keyframes menuIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
 </style>
-<link rel="stylesheet" href="assets/motion.css?v=2">
+<link rel="stylesheet" href="assets/motion.css?v=3">
 <script>document.documentElement.classList.add("js")</script>
 </head>
 <body>
@@ -266,7 +266,7 @@ section[id]{scroll-margin-top:72px}
   <a class="lang" href="en.html" lang="en" hreflang="en" aria-label="English"><span class="full">English</span><span class="short" aria-hidden="true">EN</span></a>
   <a class="login" data-app="/login" href="#contact">دخول التجار</a>
   <a class="btn b-rose" data-app="/signup" href="#contact">اشترك الحين</a>
-  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mnav" aria-label="القائمة"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="bars" d="M4 7h16M4 12h16M4 17h16"/><path class="x" d="M6 6l12 12M18 6 6 18"/></svg></button>
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mnav" aria-label="القائمة"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="l1" d="M4 7h16"/><path class="l2" d="M4 12h16"/><path class="l3" d="M4 17h16"/></svg></button>
  </div>
 </header>
 <script>
@@ -498,6 +498,6 @@ $('f').addEventListener('submit',e=>{
 {const h=location.hostname,APP=(h==='localhost'||h==='127.0.0.1'||location.protocol==='file:')?'http://localhost:3000':'https://app.raddad.om';
 document.querySelectorAll('[data-app]').forEach(a=>a.href=APP+a.dataset.app);}
 </script>
-<script src="assets/motion.js?v=2"></script>
+<script src="assets/motion.js?v=3"></script>
 </body>
 </html>

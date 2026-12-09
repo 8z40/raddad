@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { IBM_Plex_Sans_Arabic } from "next/font/google";
 import { getT } from "@/lib/lang";
 import "./globals.css";
+import Motion from "@/components/Motion";
 
 const ar = IBM_Plex_Sans_Arabic({
   variable: "--font-ar",
@@ -21,7 +22,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   const { lang, t } = await getT();
   return (
     <html lang={lang} dir={t.dir} className={ar.variable}>
-      <body>{children}</body>
+      <body>{children}<Motion /></body>
     </html>
   );
 }

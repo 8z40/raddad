@@ -1,4 +1,5 @@
 import Link from "next/link";
+import CountUp from "@/components/CountUp";
 import type { Metadata } from "next";
 import { db } from "@/lib/db";
 import { requireAdmin } from "@/lib/auth";
@@ -60,15 +61,15 @@ export default async function AdminHome({ searchParams }: PageProps<"/admin">) {
       </div>
 
       <section className="stats" aria-label="أرقام المنصة">
-        <div className="stat"><b>{shops.length}</b><span>محل مسجّل ({newShops} جديد)</span></div>
-        <div className="stat"><b>{count("active") + count("trial")}</b><span>مشترك فعّال</span></div>
+        <div className="stat"><b><CountUp value={shops.length} /></b><span>محل مسجّل ({newShops} جديد)</span></div>
+        <div className="stat"><b><CountUp value={count("active") + count("trial")} /></b><span>مشترك فعّال</span></div>
         <Link className="stat" href="/admin?s=soon" style={{ textDecoration: "none", borderColor: soonCount ? "var(--gold)" : undefined }}>
-          <b style={{ color: soonCount ? "var(--gold-ink)" : undefined }}>{soonCount}</b><span>ينتهي خلال {WARN_DAYS} أيام</span></Link>
-        <div className="stat"><b>{count("unpaid")}</b><span>ما دفع للحين</span></div>
-        <div className="stat"><b>{count("expired")}</b><span>اشتراك منتهي</span></div>
-        <div className="stat"><b>{count("suspended")}</b><span>موقوف</span></div>
-        <div className="stat"><b>{customers}</b><span>زبون في كل المحلات</span></div>
-        <div className="stat"><b>{stamps30}</b><span>ختم آخر ٣٠ يوم</span></div>
+          <b style={{ color: soonCount ? "var(--gold-ink)" : undefined }}><CountUp value={soonCount} /></b><span>ينتهي خلال {WARN_DAYS} أيام</span></Link>
+        <div className="stat"><b><CountUp value={count("unpaid")} /></b><span>ما دفع للحين</span></div>
+        <div className="stat"><b><CountUp value={count("expired")} /></b><span>اشتراك منتهي</span></div>
+        <div className="stat"><b><CountUp value={count("suspended")} /></b><span>موقوف</span></div>
+        <div className="stat"><b><CountUp value={customers} /></b><span>زبون في كل المحلات</span></div>
+        <div className="stat"><b><CountUp value={stamps30} /></b><span>ختم آخر ٣٠ يوم</span></div>
         <div className="stat"><b>{omr(revenue30._sum.amountBaisa ?? 0)}</b><span>ر.ع آخر ٣٠ يوم (الكل {omr(revenue._sum.amountBaisa ?? 0)})</span></div>
       </section>
 

@@ -60,7 +60,7 @@ export default async function Dashboard({ searchParams }: PageProps<"/dashboard"
               <thead><tr><th>{d.colCustomer}</th><th>{d.colAction}</th><th>{d.colBy}</th><th>{d.colTime}</th><th></th></tr></thead>
               <tbody>
                 {recent.map((ev) => (
-                  <tr key={ev.id} style={ev.voided ? { opacity: .5, textDecoration: "line-through" } : undefined}>
+                  <tr key={ev.id} className={ev.voided ? "voided" : undefined}>
                     <td>{ev.card.customer.name}</td>
                     <td>{ev.kind === "redeem" ? <span className="pill ok">{d.redeem}</span> : <span className="pill">{d.stamp}</span>}{ev.voided && d.voided}</td>
                     <td>{ev.staff?.name ?? t.common.you}</td>

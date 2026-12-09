@@ -46,7 +46,7 @@ export default async function Leads({ searchParams }: PageProps<"/admin/leads">)
 
       <section className="panel scroll" style={{ padding: 8 }}>
         {leads.length === 0 ? <p className="mute" style={{ padding: "6px 10px 14px" }}>{filter === "new" ? "ما في طلبات جديدة." : "ما في طلبات."}</p> : (
-          <table className="tbl">
+          <table className="tbl" data-leave>
             <thead><tr><th>الاسم</th><th>المحل</th><th>الجوال</th><th>وصل</th><th></th></tr></thead>
             <tbody>
               {leads.map((l) => (
@@ -54,8 +54,11 @@ export default async function Leads({ searchParams }: PageProps<"/admin/leads">)
                   <td style={{ fontWeight: 700 }}>{l.name}{l.lang === "en" && <div className="small mute">من الصفحة الإنجليزية</div>}</td>
                   <td>{l.shopName}<div className="small mute">{[l.kind, l.city].filter(Boolean).join(" · ")}</div></td>
                   <td>
-                    <a dir="ltr" href={`tel:${l.phone}`}>{l.phone}</a>
-                    <div className="small"><a href={`https://wa.me/${waNumber(l.phone)}`} target="_blank" rel="noopener noreferrer">واتساب</a></div>
+                    <div dir="ltr" style={{ fontWeight: 600 }}>{l.phone}</div>
+                    <div className="xbtns">
+                      <a className="xbtn" href={`tel:${l.phone}`} aria-label={`اتصل على ${l.phone}`}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2" /></svg><span>اتصل</span></a>
+                      <a className="xbtn wa" href={`https://wa.me/${waNumber(l.phone)}`} target="_blank" rel="noopener noreferrer" aria-label="واتساب"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 20.5l1.3-4.2A8.5 8.5 0 1 1 8 19.4zM9 8.5c0 3.5 3 6.5 6.5 6.5l1-1.6-2-1-1 1a5 5 0 0 1-2.4-2.4l1-1-1-2z" /></svg><span>واتساب</span></a>
+                    </div>
                   </td>
                   <td className="num">{when(l.createdAt)}{l.handledAt && <div className="small mute">تواصلنا {when(l.handledAt)}</div>}</td>
                   <td>

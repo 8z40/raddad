@@ -195,7 +195,7 @@ select:hover, input:hover, textarea:hover { border-color: #cfc8af; }
   /* the entrance animation gives each block its own layer: keep the header (and its drop-down menus) above the content below */
   position: relative; z-index: 5; }
 @media (max-width: 820px) {
-  .shell { grid-template-columns: minmax(0, 1fr); }
+  .shell { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; } /* the top bar keeps its own height on short pages */
   .side { position: sticky; height: auto; flex-direction: row; flex-wrap: wrap; align-items: center; padding: 10px 14px; gap: 8px; z-index: 5; }
   .side .brand { margin: 0; font-size: 18px; }
   .side nav { display: flex; flex-wrap: wrap; gap: 2px; order: 3; width: 100%; overflow-x: auto; }
@@ -357,6 +357,61 @@ textarea { line-height: 1.7; }
 .side nav a { font-size: 17px; } .side .who { font-size: 16px; }
 .alert, .subbar { font-size: 17px; }
 @media (max-width: 820px) { .side nav a { font-size: 15.5px; } }
+
+/* ---- microinteractions (2026-12-09) ---- */
+:root { --spring: cubic-bezier(.34, 1.56, .64, 1); }
+/* 01 button press: shrink a little, spring back */
+.btn:not(:disabled):active { transform: scale(.96); transition: transform .08s ease-out; }
+.btn { transition: transform .45s var(--spring), box-shadow .22s var(--ease), background-color .22s, color .22s, border-color .22s; }
+
+/* 02 tab indicator: one highlight slides between choices (placed by components/Motion.tsx) */
+.seg.slide, .side nav.slide { position: relative; }
+.slide-ind { position: absolute; top: 0; left: 0; z-index: 0; pointer-events: none; border-radius: 10px;
+  transition: transform .45s var(--spring), width .45s var(--spring), height .45s var(--spring), opacity .2s; }
+.seg.slide > .slide-ind { background: #fff; box-shadow: 0 1px 2px rgba(29, 36, 20, .12), 0 6px 14px -8px rgba(29, 36, 20, .35); }
+.seg.slide > label, .seg.slide > a { position: relative; z-index: 1; }
+.seg.slide > label:has(:checked), .seg.slide > a[aria-current="true"] { background: transparent; box-shadow: none; }
+.side nav.slide > .slide-ind { background: var(--olive2); }
+.side nav.slide > .slide-ind::before { content: ""; position: absolute; inset-block: 8px; inset-inline-start: 0; width: 3px; border-radius: 3px; background: var(--gold); }
+.side nav.slide > a { z-index: 1; }
+.side nav.slide > a:not(.scanlink)[aria-current="page"] { background: transparent; }
+.side nav.slide > a:not(.scanlink)::before { display: none; }
+
+/* 03 number counter: digits keep their width while counting (components/CountUp.tsx) */
+.stat b, .num { font-variant-numeric: tabular-nums; }
+
+/* 04 expanding: <details> grow from where they are instead of jumping open */
+:root { interpolate-size: allow-keywords; }
+details::details-content { block-size: 0; overflow: hidden; opacity: 0;
+  transition: block-size .4s var(--ease-out), opacity .3s, content-visibility .4s allow-discrete; }
+details[open]::details-content { block-size: auto; opacity: 1; }
+summary { transition: color .2s; }
+
+/* 08 expanding buttons: an icon that shows its label on hover or keyboard focus */
+.xbtns { display: flex; gap: 6px; margin-top: 6px; }
+.xbtn { display: inline-flex; align-items: center; gap: 0; height: 38px; padding: 0 9px; border-radius: 999px; border: 1.5px solid var(--line);
+  background: #fff; color: var(--olive); text-decoration: none; font-size: 15px; font-weight: 600; overflow: hidden;
+  transition: gap .35s var(--spring), border-color .2s, background-color .2s, transform .45s var(--spring); }
+.xbtn svg { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.xbtn span { max-width: 0; opacity: 0; white-space: nowrap; transition: max-width .35s var(--spring), opacity .2s; }
+.xbtn:hover, .xbtn:focus-visible { gap: 8px; border-color: var(--olive); }
+.xbtn:hover span, .xbtn:focus-visible span { max-width: 90px; opacity: 1; }
+.xbtn:active { transform: scale(.94); transition-duration: .08s; }
+.xbtn.wa { color: #1f7a4d; }
+@media (hover: none) { .xbtn { gap: 8px; } .xbtn span { max-width: 90px; opacity: 1; } }
+
+/* 10 sorting: rows glide to their new place (Motion.tsx); after the entrance they stay put */
+.tbl[data-settled] tbody tr { animation: none; }
+
+/* 13 animated undo: a cancelled stamp fades and gets struck through instead of switching at once; a row leaving its list slides away */
+.tbl tbody tr > td { transition: opacity .45s var(--ease); }
+.tbl tbody tr.voided > td { opacity: .5; }
+.tbl tbody tr.voided > td:first-child { background: linear-gradient(currentColor, currentColor) 0 55% / 100% 1.5px no-repeat; animation: strike .5s var(--ease-out) both; }
+@keyframes strike { from { background-size: 0 1.5px; } }
+.tbl tbody tr.leaving { animation: leave .4s var(--ease) forwards !important; pointer-events: none; }
+@keyframes leave { to { opacity: 0; transform: translateX(40px); } }
+[dir="rtl"] .tbl tbody tr.leaving { animation-name: leave-rtl !important; }
+@keyframes leave-rtl { to { opacity: 0; transform: translateX(-40px); } }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }

@@ -73,6 +73,58 @@
     hero.addEventListener("pointerleave", () => { tx = 0; ty = 0; phone.style.setProperty("--glare", "0"); kick(); });
   }
 
+  // ---- microinteractions (2026-12-09) ----
+  // 02 tab indicator: one highlight slides between the shop-type chips; CSS transitions retarget if clicked again mid-way
+  const chips = document.getElementById("chips");
+  if (chips) {
+    const ind = document.createElement("span");
+    ind.className = "slide-ind"; ind.setAttribute("aria-hidden", "true");
+    chips.prepend(ind); chips.classList.add("slide");
+    let placed = false;
+    const place = () => {
+      const on = chips.querySelector('.chip[aria-pressed="true"]');
+      if (!on) return;
+      if (!placed) ind.style.transition = "none";
+      ind.style.transform = `translate(${on.offsetLeft}px, ${on.offsetTop}px)`;
+      ind.style.width = `${on.offsetWidth}px`; ind.style.height = `${on.offsetHeight}px`;
+      if (!placed) { void ind.offsetWidth; ind.style.transition = ""; placed = true; }
+    };
+    new MutationObserver(place).observe(chips, { subtree: true, attributes: true, attributeFilter: ["aria-pressed"] });
+    addEventListener("resize", place);
+    document.fonts?.ready.then(place);
+    place();
+  }
+
+  // 03 number counter: the demo card's visit count rolls each time it changes
+  const cnt = document.getElementById("cnt");
+  if (cnt) new MutationObserver(() => { cnt.classList.remove("tick"); void cnt.offsetWidth; cnt.classList.add("tick"); })
+    .observe(cnt, { childList: true, characterData: true, subtree: true });
+
+  const finePointer = matchMedia("(hover: hover) and (pointer: fine)").matches;
+  if (finePointer) {
+    // 05 magnetic button: the main call to action leans up to 10px toward the mouse
+    const mag = document.querySelector(".hero .ctas .b-rose");
+    if (mag) {
+      const zone = mag.parentElement;
+      zone.addEventListener("pointermove", (ev) => {
+        const r = mag.getBoundingClientRect();
+        const dx = ev.clientX - (r.left + r.width / 2), dy = ev.clientY - (r.top + r.height / 2);
+        const d = Math.hypot(dx, dy), reach = Math.max(r.width, r.height);
+        const k = d > reach ? 0 : (1 - d / reach) * 10 / Math.max(d, 1);
+        mag.style.translate = `${(dx * k).toFixed(1)}px ${(dy * k).toFixed(1)}px`;
+      });
+      zone.addEventListener("pointerleave", () => { mag.style.translate = "0 0"; });
+    }
+    // 06 spotlight: the light sits exactly under the mouse on cards
+    document.addEventListener("pointermove", (ev) => {
+      const card = ev.target.closest?.(".type, .plan, .step");
+      if (!card) return;
+      const r = card.getBoundingClientRect();
+      card.style.setProperty("--mx", `${ev.clientX - r.left}px`);
+      card.style.setProperty("--my", `${ev.clientY - r.top}px`);
+    }, { passive: true });
+  }
+
   // ripple from the click point
   document.addEventListener("pointerdown", (ev) => {
     const btn = ev.target.closest(".btn");

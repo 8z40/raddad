@@ -69,11 +69,11 @@ export default async function Customers({ searchParams }: PageProps<"/dashboard/
         </div>
       ) : (
         <div className="panel scroll" style={{ padding: 8 }}>
-          <table className="tbl">
+          <table className="tbl" data-flip>
             <thead><tr><th>{c.colName}</th><th>{c.colPhone}</th><th className="num">{c.colStamps}</th><th className="num">{c.colVisits}</th><th className="num">{c.colRedeemed}</th><th>{c.colLast}</th><th></th></tr></thead>
             <tbody>
               {cards.map((card) => (
-                <tr key={card.id}>
+                <tr key={card.id} data-k={card.id}>
                   <td>{card.customer.name} {card.stamps >= required && <span className="pill ok">{c.ready}</span>}</td>
                   <td className="num" dir="ltr">{card.customer.phone}</td>
                   <td className="num">{card.stamps}/{required}</td>

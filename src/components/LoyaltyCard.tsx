@@ -17,13 +17,23 @@ type Props = {
   look?: CardLook;
 };
 
+/** True for a light card colour, where white text would be hard to read. */
+function isLight(hex: string) {
+  const m = /^#?([0-9a-f]{6})$/i.exec(hex.trim());
+  if (!m) return false;
+  const n = parseInt(m[1], 16);
+  const lin = (c: number) => { const v = c / 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
+  const L = 0.2126 * lin(n >> 16) + 0.7152 * lin((n >> 8) & 255) + 0.0722 * lin(n & 255);
+  return L > 0.3; // white on it would be under ~3:1
+}
+
 /** The customer's stamp card, as it looks on the web card page and in the preview. */
 export default function LoyaltyCard({ lang, shopName, logoUrl, subtitle, color, accent, icon, required, stamps, reward, qrSvg, look = DEFAULT_LOOK }: Props) {
   const t = DICT[lang].cust.card;
   const cols = required <= 6 ? 3 : required <= 12 ? 4 : 5;
   const done = Math.min(stamps, required);
   return (
-    <div className={`lcard s-${look.style} p-${look.pattern} sh-${look.shape} f-${look.font}`}
+    <div className={`lcard s-${look.style} p-${look.pattern} sh-${look.shape} f-${look.font}${isLight(color) ? " on-light" : ""}`}
       style={{ backgroundColor: color, ["--card" as string]: color, ["--accent" as string]: accent }}>
       <div className="top">
         <div className="mark" style={{ color }}>{logoUrl ? <img src={logoUrl} alt="" /> : shopName.trim().charAt(0) || "ر"}</div>

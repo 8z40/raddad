@@ -18,7 +18,7 @@ export default async function Dashboard({ searchParams }: PageProps<"/dashboard"
     db.customer.count({ where: { merchantId: m.id } }),
     db.customer.count({ where: { merchantId: m.id, createdAt: { gte: since } } }),
     db.stamp.count({ where: { merchantId: m.id, kind: "stamp", voided: false, createdAt: { gte: since } } }),
-    db.stamp.count({ where: { merchantId: m.id, kind: "redeem", createdAt: { gte: since } } }),
+    db.stamp.count({ where: { merchantId: m.id, kind: "redeem", voided: false, createdAt: { gte: since } } }),
     db.card.count({ where: { merchantId: m.id, stamps: { gte: m.program?.visitsRequired ?? 8 } } }),
     db.stamp.findMany({
       where: { merchantId: m.id },

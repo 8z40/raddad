@@ -2,7 +2,8 @@ import { requireMerchant } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { startCheckout } from "@/lib/actions";
 import { PLANS, WARN_DAYS, accessOf, omr, priceFor, type PlanKey } from "@/lib/billing";
-import { fmtDateIn } from "@/lib/i18n";
+import { fmtDateIn, waLink } from "@/lib/i18n";
+import { SUPPORT_WHATSAPP } from "@/lib/support";
 import { getT, titleOf } from "@/lib/lang";
 
 export const generateMetadata = () => titleOf("billing");
@@ -39,6 +40,13 @@ export default async function Billing({ searchParams }: PageProps<"/dashboard/bi
           <p>{b.soon}</p>
         </section>
       )}
+      {/* Online payment isn't live yet: the team activates subscriptions by bank transfer, so the way to reach them is always here. */}
+      <section className="panel" style={{ display: "flex", flexWrap: "wrap", gap: 12, alignItems: "center", justifyContent: "space-between" }}>
+        <p style={{ margin: 0 }}>{b.contact}</p>
+        <a className="btn dark" href={waLink(b.contactMsg(m.shopName), SUPPORT_WHATSAPP)} target="_blank" rel="noopener noreferrer">
+          {b.contactBtn} <span dir="ltr">{SUPPORT_WHATSAPP}</span>
+        </a>
+      </section>
 
       <section className="plans">
         {(Object.keys(PLANS) as PlanKey[]).map((k) => {

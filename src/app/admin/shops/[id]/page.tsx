@@ -40,7 +40,7 @@ export default async function AdminShop({ params, searchParams }: PageProps<"/ad
   const [stamps, stamps30, redeems, lastStamp] = await Promise.all([
     db.stamp.count({ where: { merchantId: m.id, kind: "stamp", voided: false } }),
     db.stamp.count({ where: { merchantId: m.id, kind: "stamp", voided: false, createdAt: { gte: since } } }),
-    db.stamp.count({ where: { merchantId: m.id, kind: "redeem" } }),
+    db.stamp.count({ where: { merchantId: m.id, kind: "redeem", voided: false } }),
     db.stamp.findFirst({ where: { merchantId: m.id }, orderBy: { createdAt: "desc" }, select: { createdAt: true } }),
   ]);
   const access = accessOf(m);

@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import jsQR from "jsqr";
-import { addStamp, lookupCard, redeemReward, type ScanResult } from "@/lib/actions";
+import { addStamp, lookupCard, redeemReward, searchCards, undoScan, type CardMatch, type ScanResult } from "@/lib/actions";
 import { DICT, type Lang } from "@/lib/i18n";
 
 type BarcodeDetectorLike = { detect: (src: CanvasImageSource) => Promise<{ rawValue: string }[]> };
@@ -16,6 +16,8 @@ export default function Scanner({ lang }: { lang: Lang }) {
   const [camErr, setCamErr] = useState("");
   const [code, setCode] = useState("");
   const [res, setRes] = useState<ScanResult | null>(null);
+  const [matches, setMatches] = useState<CardMatch[] | null>(null); // several customers matched a typed name/number
+  const [confirming, setConfirming] = useState(false); // redeem asks once before it resets the card
   const [pending, start] = useTransition();
   const busy = useRef(false);
 
@@ -25,10 +27,19 @@ export default function Scanner({ lang }: { lang: Lang }) {
     setCamOn(false);
   }, []);
 
+  // A card code or link first; if no card has it, the same text is tried as a customer name or phone digits.
   const lookup = useCallback((raw: string) => {
     if (!raw.trim()) return;
-    setCode(raw);
-    start(async () => setRes(await lookupCard(raw)));
+    setCode(raw); setMatches(null); setConfirming(false);
+    start(async () => {
+      const r = await lookupCard(raw);
+      if (!r.ok && r.error === "notYours") {
+        const s = await searchCards(raw);
+        if (s.ok && s.matches.length === 1) { setCode(s.matches[0].token); setRes(await lookupCard(s.matches[0].token)); return; }
+        if (s.ok && s.matches.length > 1) { setMatches(s.matches); setRes(null); return; }
+      }
+      setRes(r);
+    });
   }, []);
 
   // Read frames until a QR is found.
@@ -78,8 +89,9 @@ export default function Scanner({ lang }: { lang: Lang }) {
     }
   }
 
-  const act = (fn: (raw: string) => Promise<ScanResult>) => start(async () => setRes(await fn(code)));
-  const reset = () => { setRes(null); setCode(""); };
+  const act = (fn: (raw: string) => Promise<ScanResult>) => { setConfirming(false); start(async () => setRes(await fn(code))); };
+  const undo = (id: string) => start(async () => setRes(await undoScan(id)));
+  const reset = () => { setRes(null); setCode(""); setMatches(null); setConfirming(false); };
   const ok = res && res.ok ? res : null;
 
   return (
@@ -98,7 +110,7 @@ export default function Scanner({ lang }: { lang: Lang }) {
         <form onSubmit={(e) => { e.preventDefault(); lookup(code); }} style={{ display: "flex", gap: 8 }}>
           <label style={{ flex: 1 }}>
             <span className="small mute">{t.orType}</span>
-            <input value={code} onChange={(e) => setCode(e.target.value)} dir="ltr" placeholder={t.codePh} />
+            <input value={code} onChange={(e) => setCode(e.target.value)} dir="auto" placeholder={t.codePh} />
           </label>
           <button className="btn dark" type="submit" style={{ alignSelf: "end" }} disabled={pending}>{t.find}</button>
         </form>
@@ -106,10 +118,23 @@ export default function Scanner({ lang }: { lang: Lang }) {
 
       <section className="panel" aria-live="polite" style={{ display: "grid", gap: 14, minHeight: 260, alignContent: "start" }}>
         {pending && <p className="mute">{t.wait}</p>}
-        {!pending && !res && <p className="mute">{t.idle}</p>}
+        {!pending && !res && !matches && <p className="mute">{t.idle}</p>}
+        {!pending && !res && matches && (
+          <>
+            <p className="mute">{t.pick}</p>
+            <div style={{ display: "grid", gap: 8 }}>
+              {matches.map((c) => (
+                <button key={c.token} type="button" className="btn ghost block" style={{ justifyContent: "space-between", fontSize: 17 }} onClick={() => lookup(c.token)}>
+                  <span>{c.name} <span className="mute small" dir="ltr">••{c.phoneEnd}</span></span>
+                  <span className="mute small" dir="ltr">{c.stamps} / {c.required}</span>
+                </button>
+              ))}
+            </div>
+          </>
+        )}
         {!pending && res && !res.ok && (
           <>
-            <p className="alert bad" role="alert">{res.error === "cooldown" ? t.cooldown(res.minutes ?? 1) : t.errors[res.error]}</p>
+            <p className="alert bad" role="alert">{res.error === "cooldown" ? t.cooldown(res.minutes ?? 1) : res.error === "notYours" && !/^[A-Za-z0-9_-]{8,}$|\/c\//.test(code.trim()) ? t.none : t.errors[res.error]}</p>
             <button className="btn ghost" type="button" onClick={reset}>{t.another}</button>
           </>
         )}
@@ -117,6 +142,7 @@ export default function Scanner({ lang }: { lang: Lang }) {
           <>
             {ok.action === "stamped" && <p className="alert ok">{t.stamped}</p>}
             {ok.action === "redeemed" && <p className="alert ok">{t.redeemed}</p>}
+            {ok.action === "undone" && <p className="alert ok">{t.undone}</p>}
             <h2>{ok.customer}</h2>
             <p style={{ fontSize: 40, fontWeight: 700, lineHeight: 1, fontVariantNumeric: "tabular-nums" }}>
               {ok.stamps}<span className="mute" style={{ fontSize: 22 }}> / {ok.required}</span>
@@ -127,14 +153,28 @@ export default function Scanner({ lang }: { lang: Lang }) {
             {ok.rewardReady ? (
               <>
                 <p className="alert ok">{t.full(ok.reward)}</p>
-                {ok.action !== "redeemed" && <button className="btn dark block big" type="button" onClick={() => act(redeemReward)}>{t.redeem}</button>}
+                {ok.action !== "redeemed" && (confirming ? (
+                  <div className="panel" style={{ display: "grid", gap: 10, borderColor: "var(--gold)" }}>
+                    <p style={{ fontWeight: 600 }}>{t.confirmRedeem(ok.reward, ok.customer)}</p>
+                    <div className="row2">
+                      <button className="btn dark block" type="button" onClick={() => act(redeemReward)}>{t.yesRedeem}</button>
+                      <button className="btn ghost block" type="button" onClick={() => setConfirming(false)}>{t.cancel}</button>
+                    </div>
+                  </div>
+                ) : <button className="btn dark block big" type="button" onClick={() => setConfirming(true)}>{t.redeem}</button>)}
               </>
-            ) : ok.action === "lookup" ? (
+            ) : ok.action === "lookup" || ok.action === "undone" ? (
               ok.cooldownLeftMin > 0
                 ? <p className="alert bad">{t.cooldown(ok.cooldownLeftMin)}</p>
                 : <button className="btn block big" type="button" onClick={() => act(addStamp)}>{t.stamp}</button>
             ) : (
               <p className="mute">{t.left(ok.required - ok.stamps, ok.reward)}</p>
+            )}
+            {(ok.action === "stamped" || ok.action === "redeemed") && ok.lastEventId && (
+              <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
+                <button className="btn ghost" type="button" onClick={() => undo(ok.lastEventId!)}>↶ {t.undo}</button>
+                <span className="mute small">{t.undoHint}</span>
+              </div>
             )}
             <button className="btn ghost block" type="button" onClick={() => { reset(); startCam(); }}>{t.next}</button>
           </>

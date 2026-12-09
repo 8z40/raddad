@@ -46,6 +46,10 @@ export default async function CardView({ params, searchParams }: PageProps<"/c/[
           icon={p.stampIcon} required={p.visitsRequired} stamps={card.stamps} reward={p.reward} qrSvg={svg} look={lookOf(p)} />
         <h1 style={{ fontSize: 24 }}>{ready ? c.ready(p.reward) : c.left(left)}</h1>
         <p className="mute small">{ready ? c.readyHint : c.scanHint}</p>
+        {/* the same 8-character member code as in Google Wallet: staff can type it when the QR won't scan */}
+        <p className="small" style={{ margin: 0 }}>
+          {c.memberCode} <b dir="ltr" style={{ fontFamily: "ui-monospace, monospace", fontSize: 17, letterSpacing: ".08em" }}>{card.token.slice(0, 8)}</b>
+        </p>
 
         <div style={{ display: "grid", gap: 10, width: "100%" }}>
           {wallet.apple

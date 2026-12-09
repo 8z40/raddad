@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { after } from "next/server";
 import { cookies } from "next/headers";
+import type { Prisma } from "@prisma/client";
 import { db } from "./db";
 import { createSession, destroySession, hashPassword, hashToken, requireMerchant, requireStamper, verifyPassword } from "./auth";
 import { CONSENT_VERSION, isHex, newCardToken, normalizeOmanPhone, slugify } from "./util";
@@ -361,7 +362,7 @@ export type ScanResult =
   | { ok: false; error: ScanError; minutes?: number }
   | {
       ok: true;
-      action: "stamped" | "redeemed" | "lookup";
+      action: "stamped" | "redeemed" | "lookup" | "undone";
       cardToken: string;
       customer: string;
       stamps: number;
@@ -373,7 +374,7 @@ export type ScanResult =
     };
 
 /** The scanner shows these in the dashboard language. */
-export type ScanError = "notYours" | "full" | "notFull" | "race" | "cooldown" | "expired";
+export type ScanError = "notYours" | "full" | "notFull" | "race" | "cooldown" | "expired" | "undoGone";
 const NOT_YOURS = "notYours" as const;
 const RACE = "race" as const;
 
@@ -468,6 +469,69 @@ export async function redeemReward(raw: string): Promise<ScanResult> {
   await pushWallet(card.id);
   revalidatePath("/dashboard", "layout");
   return { ok: true, action: "redeemed", lastEventId: evId, ...summarize({ ...card, stamps: 0 }, p) };
+}
+
+/** A customer found by name or phone in the scanner (when the card's code isn't at hand). */
+export type CardMatch = { token: string; name: string; phoneEnd: string; stamps: number; required: number };
+
+/** Search this shop's cards by part of the customer's name or the last digits of their phone. */
+export async function searchCards(q: string): Promise<{ ok: false; error: ScanError } | { ok: true; matches: CardMatch[] }> {
+  const { merchant: m } = await requireStamper();
+  if (!isOpen(accessOf(m))) return { ok: false, error: "expired" };
+  const p = m.program;
+  const s = String(q ?? "").trim().slice(0, 60);
+  const digits = s.replace(/\D/g, "");
+  if (!p || s.length < 2) return { ok: true, matches: [] };
+  const or: Prisma.CustomerWhereInput[] = [{ name: { contains: s, mode: "insensitive" } }];
+  if (digits.length >= 3) or.push({ phone: { endsWith: digits } });
+  const cards = await db.card.findMany({
+    where: { merchantId: m.id, customer: { OR: or } },
+    include: { customer: true },
+    orderBy: { lastStampAt: { sort: "desc", nulls: "last" } },
+    take: 8,
+  });
+  return {
+    ok: true,
+    matches: cards.map((c) => ({
+      token: c.token, name: c.customer.name, phoneEnd: c.customer.phone.replace(/\D/g, "").slice(-4),
+      stamps: c.stamps, required: p.visitsRequired,
+    })),
+  };
+}
+
+const UNDO_MINUTES = 15;
+
+/** Undo from the scan screen: the stamp or redemption just made, by the same person, within 15 minutes,
+ *  and only while it is still the card's latest event. Safe against double taps. */
+export async function undoScan(eventId: string): Promise<ScanResult> {
+  const { merchant: m, staff } = await requireStamper();
+  const p = m.program;
+  if (!p) return { ok: false, error: NOT_YOURS };
+  const id = String(eventId ?? "").slice(0, 40);
+  const card = await db.$transaction(async (tx) => {
+    const ev = await tx.stamp.findFirst({
+      where: { id, merchantId: m.id, voided: false, staffId: staff?.id ?? null, createdAt: { gt: new Date(Date.now() - UNDO_MINUTES * 60000) } },
+    });
+    if (!ev) return null;
+    const latest = await tx.stamp.findFirst({ where: { cardId: ev.cardId, voided: false }, orderBy: { createdAt: "desc" } });
+    if (latest?.id !== ev.id) return null;
+    if ((await tx.stamp.updateMany({ where: { id: ev.id, voided: false }, data: { voided: true } })).count !== 1) return null;
+    if (ev.kind === "stamp") {
+      const prev = await tx.stamp.findFirst({ where: { cardId: ev.cardId, kind: "stamp", voided: false }, orderBy: { createdAt: "desc" } });
+      await tx.card.updateMany({
+        where: { id: ev.cardId, stamps: { gt: 0 } },
+        data: { stamps: { decrement: 1 }, totalVisits: { decrement: 1 }, lastStampAt: prev?.createdAt ?? null },
+      });
+    } else {
+      // a redemption always happens on a full card, so undoing it fills the card again
+      await tx.card.updateMany({ where: { id: ev.cardId, stamps: 0 }, data: { stamps: p.visitsRequired, rewardsRedeemed: { decrement: 1 } } });
+    }
+    return tx.card.findUnique({ where: { id: ev.cardId }, include: { customer: true } });
+  });
+  if (!card) return { ok: false, error: "undoGone" };
+  await pushWallet(card.id);
+  revalidatePath("/dashboard", "layout");
+  return { ok: true, action: "undone", ...summarize(card, p) };
 }
 
 /** After the response is sent, update the customer's saved wallet card with the new stamp count.

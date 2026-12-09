@@ -78,6 +78,12 @@ model Program {
   visitsRequired  Int      @default(8)
   reward          String   @default("هدية مجانية")
   stampIcon       String   @default("star")
+  // Card look (components/LoyaltyCard.tsx): style "classic" | "luxe" | "minimal" | "bold",
+  // pattern "none" | "dots" | "lines" | "omani" | "waves", stampShape "circle" | "square", cardFont "modern" | "naskh" | "kufi"
+  cardStyle       String   @default("classic")
+  pattern         String   @default("dots")
+  stampShape      String   @default("circle")
+  cardFont        String   @default("modern")
   cooldownMinutes Int      @default(240)
   terms           String?
   cardLang        String   @default("ar") // customer pages: "ar" | "en" | "both" (customer picks)

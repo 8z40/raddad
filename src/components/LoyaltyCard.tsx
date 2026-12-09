@@ -1,5 +1,6 @@
 import { GiftIcon, Icon } from "@/lib/icons";
 import { DICT, type Lang } from "@/lib/i18n";
+import { DEFAULT_LOOK, type CardLook } from "@/lib/card-look";
 
 type Props = {
   lang: Lang;
@@ -13,15 +14,17 @@ type Props = {
   stamps: number;
   reward: string;
   qrSvg?: string; // trusted SVG generated server-side from our own URL
+  look?: CardLook;
 };
 
 /** The customer's stamp card, as it looks on the web card page and in the preview. */
-export default function LoyaltyCard({ lang, shopName, logoUrl, subtitle, color, accent, icon, required, stamps, reward, qrSvg }: Props) {
+export default function LoyaltyCard({ lang, shopName, logoUrl, subtitle, color, accent, icon, required, stamps, reward, qrSvg, look = DEFAULT_LOOK }: Props) {
   const t = DICT[lang].cust.card;
   const cols = required <= 6 ? 3 : required <= 12 ? 4 : 5;
   const done = Math.min(stamps, required);
   return (
-    <div className="lcard" style={{ backgroundColor: color, ["--accent" as string]: accent }}>
+    <div className={`lcard s-${look.style} p-${look.pattern} sh-${look.shape} f-${look.font}`}
+      style={{ backgroundColor: color, ["--card" as string]: color, ["--accent" as string]: accent }}>
       <div className="top">
         <div className="mark" style={{ color }}>{logoUrl ? <img src={logoUrl} alt="" /> : shopName.trim().charAt(0) || "ر"}</div>
         <div className="name">{shopName}<small>{subtitle ?? t.subtitle}</small></div>
@@ -39,7 +42,10 @@ export default function LoyaltyCard({ lang, shopName, logoUrl, subtitle, color, 
               key={i}
               className={`st${on ? " on" : ""}${last ? " gift" : ""}`}
               style={{
-                ...(on ? { background: last ? "#fff" : accent, color: last ? color : "#1d2414" } : last ? { borderColor: accent, color: accent } : null),
+                // Minimal cards are light: filled stamps take the card colour instead of the accent.
+                ...(look.style === "minimal"
+                  ? (on ? { background: last ? accent : color, color: last ? color : "#fff" } : last ? { borderColor: color, color } : null)
+                  : (on ? { background: last ? "#fff" : accent, color: last ? color : "#1d2414" } : last ? { borderColor: accent, color: accent } : null)),
                 ["--tilt" as string]: `${tilt}deg`,
               }}
             >

@@ -4,10 +4,12 @@ import LoyaltyCard from "./LoyaltyCard";
 import { STAMP_ICONS, Icon } from "@/lib/icons";
 import { saveProgram } from "@/lib/actions";
 import { CARD_LANGS, DICT, custLang, type Lang } from "@/lib/i18n";
+import { CARD_FONTS, CARD_PATTERNS, CARD_STYLES, STAMP_SHAPES, lookOf } from "@/lib/card-look";
 
 type Init = {
   shopName: string; color: string; accent: string; visitsRequired: number;
   reward: string; stampIcon: string; cooldownMinutes: number; terms: string; cardLang: string;
+  cardStyle: string; pattern: string; stampShape: string; cardFont: string;
 };
 
 const COOLDOWNS = [0, 60, 240, 720, 1440];
@@ -17,7 +19,28 @@ const PRESETS: [string, string][] = [
   ["#5B1F2E", "#E9B872"],
   ["#1d2414", "#ffffff"],
   ["#7A4E2D", "#F3D9A4"],
+  ["#14213D", "#E5C07B"],
+  ["#0F4C3A", "#E8D8A8"],
+  ["#C9B79C", "#5A3E2B"],
+  ["#262626", "#C08457"],
+  ["#8E5A5A", "#F6E3D4"],
 ];
+
+/** A row of pill choices posted as one radio group. */
+function Pills({ name, label, options, labels, value, onPick }: {
+  name: string; label: string; options: readonly string[]; labels: Record<string, string>; value: string; onPick: (v: string) => void;
+}) {
+  return (
+    <fieldset style={{ border: 0, padding: 0, margin: 0 }}>
+      <legend className="seg-label">{label}</legend>
+      <div className="seg">
+        {options.map((o) => (
+          <label key={o}><input type="radio" name={name} value={o} checked={value === o} onChange={() => onPick(o)} />{labels[o] ?? o}</label>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
 
 export default function CardEditor({ init, lang, logoUrl = null }: { init: Init; lang: Lang; logoUrl?: string | null }) {
   const t = DICT[lang].card;
@@ -42,6 +65,24 @@ export default function CardEditor({ init, lang, logoUrl = null }: { init: Init;
         </div>
 
         <label>{t.reward}<input name="reward" dir="auto" value={v.reward} maxLength={60} placeholder={t.rewardPh} onChange={(e) => set("reward", e.target.value)} required /></label>
+
+        <fieldset style={{ border: 0, padding: 0, margin: 0, display: "grid", gap: 12 }}>
+          <legend className="seg-label" style={{ fontSize: 18, fontWeight: 700 }}>{t.look}</legend>
+          <div className="choices" style={{ gridTemplateColumns: "repeat(auto-fill,minmax(min(100%,150px),1fr))" }}>
+            {CARD_STYLES.map((s) => (
+              <label key={s} className="choice" style={{ flexDirection: "column", alignItems: "flex-start", gap: 2 }}>
+                <input type="radio" name="cardStyle" value={s} checked={v.cardStyle === s} onChange={() => set("cardStyle", s)} />
+                <span>{t.styles[s]}</span>
+                <small className="mute" style={{ fontWeight: 400, fontSize: 13 }}>{t.styleHints[s]}</small>
+              </label>
+            ))}
+          </div>
+          <Pills name="pattern" label={t.pattern} options={CARD_PATTERNS} labels={t.patterns} value={v.pattern} onPick={(x) => set("pattern", x)} />
+          <div className="row2">
+            <Pills name="stampShape" label={t.shape} options={STAMP_SHAPES} labels={t.shapes} value={v.stampShape} onPick={(x) => set("stampShape", x)} />
+            <Pills name="cardFont" label={t.font} options={CARD_FONTS} labels={t.fonts} value={v.cardFont} onPick={(x) => set("cardFont", x)} />
+          </div>
+        </fieldset>
 
         <fieldset style={{ border: 0, padding: 0, margin: 0, display: "grid", gap: 8 }}>
           <legend className="seg-label">{t.icon}</legend>
@@ -93,7 +134,7 @@ export default function CardEditor({ init, lang, logoUrl = null }: { init: Init;
           const cl = custLang(v.cardLang); // "both" previews the Arabic side
           return (
             <div lang={cl} dir={DICT[cl].dir} style={{ width: "100%", display: "grid", justifyItems: "center" }}>
-              <LoyaltyCard lang={cl} logoUrl={logoUrl} shopName={v.shopName || t.shopPh} color={v.color} accent={v.accent} icon={v.stampIcon}
+              <LoyaltyCard lang={cl} look={lookOf(v)} logoUrl={logoUrl} shopName={v.shopName || t.shopPh} color={v.color} accent={v.accent} icon={v.stampIcon}
                 required={v.visitsRequired} stamps={Math.min(3, v.visitsRequired - 1)} reward={v.reward || t.reward} />
             </div>
           );

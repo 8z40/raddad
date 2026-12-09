@@ -6,6 +6,7 @@ import { joinCard } from "@/lib/actions";
 import { DICT, custLang, pick } from "@/lib/i18n";
 import LoyaltyCard from "@/components/LoyaltyCard";
 import { logoPath } from "@/lib/logo";
+import { lookOf } from "@/lib/card-look";
 import CustLangSwitch from "@/components/CustLangSwitch";
 import { accessOf, isOpen } from "@/lib/billing";
 
@@ -48,7 +49,7 @@ export default async function Join({ params, searchParams }: PageProps<"/j/[slug
         <input type="hidden" name="l" value={lang} />
         <div style={{ display: "grid", justifyItems: "center" }}>
           <LoyaltyCard lang={lang} logoUrl={logoPath(shop)} shopName={shop.shopName} color={p.color} accent={p.accent} icon={p.stampIcon}
-            required={p.visitsRequired} stamps={0} reward={p.reward} />
+            required={p.visitsRequired} stamps={0} reward={p.reward} look={lookOf(p)} />
         </div>
         <div>
           <h1>{c.cardOf(shop.shopName)}</h1>

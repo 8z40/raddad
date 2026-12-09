@@ -7,6 +7,7 @@ import { wallet } from "@/lib/wallet";
 import { DICT, custLang, pick } from "@/lib/i18n";
 import LoyaltyCard from "@/components/LoyaltyCard";
 import { logoPath } from "@/lib/logo";
+import { lookOf } from "@/lib/card-look";
 import CustLangSwitch from "@/components/CustLangSwitch";
 import { deleteMyCard, setMarketing } from "@/lib/actions";
 
@@ -42,7 +43,7 @@ export default async function CardView({ params, searchParams }: PageProps<"/c/[
       <div className="box" style={{ justifyItems: "center", textAlign: "center" }}>
         {sp.new && <p className="alert ok" style={{ width: "100%" }}>{c.welcome(firstName)}</p>}
         <LoyaltyCard lang={lang} logoUrl={logoPath(card.merchant)} shopName={card.merchant.shopName} subtitle={firstName} color={p.color} accent={p.accent}
-          icon={p.stampIcon} required={p.visitsRequired} stamps={card.stamps} reward={p.reward} qrSvg={svg} />
+          icon={p.stampIcon} required={p.visitsRequired} stamps={card.stamps} reward={p.reward} qrSvg={svg} look={lookOf(p)} />
         <h1 style={{ fontSize: 24 }}>{ready ? c.ready(p.reward) : c.left(left)}</h1>
         <p className="mute small">{ready ? c.readyHint : c.scanHint}</p>
 

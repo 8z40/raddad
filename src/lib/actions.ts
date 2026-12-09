@@ -8,6 +8,7 @@ import { db } from "./db";
 import { createSession, destroySession, hashPassword, hashToken, requireMerchant, requireStamper, verifyPassword } from "./auth";
 import { CONSENT_VERSION, isHex, newCardToken, normalizeOmanPhone, slugify } from "./util";
 import { STAMP_ICONS } from "./icons";
+import { lookOf } from "./card-look";
 import { allow } from "./rate-limit";
 import { sendMail } from "./mail";
 import { baseUrl } from "./url";
@@ -235,6 +236,8 @@ export async function saveProgram(f: FormData) {
     terms: str(f, "terms", 300) || null,
     cardLang: isCardLang(f.get("cardLang")) ? String(f.get("cardLang")) : "ar",
   };
+  const look = lookOf({ cardStyle: f.get("cardStyle"), pattern: f.get("pattern"), stampShape: f.get("stampShape"), cardFont: f.get("cardFont") });
+  Object.assign(data, { cardStyle: look.style, pattern: look.pattern, stampShape: look.shape, cardFont: look.font });
   const shopName = str(f, "shopName", 60);
   await db.$transaction([
     db.program.upsert({ where: { merchantId: m.id }, update: data, create: { ...data, merchantId: m.id } }),

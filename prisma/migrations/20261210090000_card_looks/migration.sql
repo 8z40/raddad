@@ -1,0 +1,4 @@
+ALTER TABLE "Program" ADD COLUMN "cardStyle" TEXT NOT NULL DEFAULT 'classic',
+ADD COLUMN "pattern" TEXT NOT NULL DEFAULT 'dots',
+ADD COLUMN "stampShape" TEXT NOT NULL DEFAULT 'circle',
+ADD COLUMN "cardFont" TEXT NOT NULL DEFAULT 'modern';

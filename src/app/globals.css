@@ -294,6 +294,80 @@ select:hover, input:hover, textarea:hover { border-color: #cfc8af; }
 .lcard .qr { margin-inline-start: auto; flex: none; background: #fff; border-radius: 12px; padding: 7px; width: 92px; height: 92px;
   box-shadow: 0 0 0 3px rgba(255, 255, 255, .14), 0 8px 18px -8px rgba(0, 0, 0, .5); }
 .lcard .qr svg, .lcard .qr img { width: 100%; height: 100%; display: block; }
+/* ---------- card looks (lib/card-look.ts): style, pattern, stamp shape, typeface ---------- */
+.lcard { --pat: rgba(255, 255, 255, .16); --fade: linear-gradient(170deg, #000, transparent 58%); }
+.lcard.p-none::before { display: none; }
+.lcard.p-dots::before { background-image: radial-gradient(var(--pat) 1px, transparent 1.3px); background-size: 14px 14px; }
+.lcard.p-lines::before { opacity: .7; background-image: repeating-linear-gradient(135deg, var(--pat) 0 1px, transparent 1px 11px); background-size: auto; }
+.lcard.p-omani::before, .lcard.p-waves::before { opacity: .75; background: var(--pat);
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2740%27 height=%2740%27 viewBox=%270 0 40 40%27%3E%3Cg fill=%27none%27 stroke=%27%23000%27 stroke-width=%271%27%3E%3Cpath d=%27M20 6l4.1 9.9L34 20l-9.9 4.1L20 34l-4.1-9.9L6 20l9.9-4.1z%27/%3E%3Cpath d=%27M10.1 10.1h19.8v19.8H10.1z%27/%3E%3Cpath d=%27M0 0l6 6M40 0l-6 6M0 40l6-6M40 40l-6-6%27/%3E%3C/g%3E%3C/svg%3E"), var(--fade); mask-image: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2740%27 height=%2740%27 viewBox=%270 0 40 40%27%3E%3Cg fill=%27none%27 stroke=%27%23000%27 stroke-width=%271%27%3E%3Cpath d=%27M20 6l4.1 9.9L34 20l-9.9 4.1L20 34l-4.1-9.9L6 20l9.9-4.1z%27/%3E%3Cpath d=%27M10.1 10.1h19.8v19.8H10.1z%27/%3E%3Cpath d=%27M0 0l6 6M40 0l-6 6M0 40l6-6M40 40l-6-6%27/%3E%3C/g%3E%3C/svg%3E"), var(--fade);
+  -webkit-mask-size: 40px 40px, 100% 100%; mask-size: 40px 40px, 100% 100%;
+  -webkit-mask-composite: source-in; mask-composite: intersect; }
+.lcard.p-waves::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2748%27 height=%2716%27 viewBox=%270 0 48 16%27%3E%3Cpath d=%27M0 8c6 0 6-6 12-6s6 6 12 6 6-6 12-6 6 6 12 6%27 fill=%27none%27 stroke=%27%23000%27 stroke-width=%271.2%27/%3E%3C/svg%3E"), var(--fade); mask-image: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2748%27 height=%2716%27 viewBox=%270 0 48 16%27%3E%3Cpath d=%27M0 8c6 0 6-6 12-6s6 6 12 6 6-6 12-6 6 6 12 6%27 fill=%27none%27 stroke=%27%23000%27 stroke-width=%271.2%27/%3E%3C/svg%3E"), var(--fade);
+  -webkit-mask-size: 48px 16px, 100% 100%; mask-size: 48px 16px, 100% 100%; }
+
+.lcard.sh-square .st, .lcard.sh-square .st.on::before { border-radius: 28%; }
+
+.lcard.f-naskh { font-family: var(--font-naskh), var(--font-ar), serif; }
+.lcard.f-kufi { font-family: var(--font-kufi), var(--font-ar), sans-serif; }
+.lcard.f-naskh .name, .lcard.f-kufi .name { font-weight: 700; letter-spacing: 0; }
+
+/* Luxe: a thin accent frame inside the edge, finer lines, quieter stamps */
+.lcard.s-luxe { border-radius: 20px;
+  background-image: radial-gradient(130% 80% at 85% -10%, rgba(255, 255, 255, .16), transparent 55%),
+    linear-gradient(180deg, rgba(0, 0, 0, 0), rgba(0, 0, 0, .28)); }
+.lcard.s-luxe::after { content: ""; position: absolute; inset: 9px; border-radius: 13px; pointer-events: none;
+  border: 1px solid color-mix(in srgb, var(--accent) 65%, transparent);
+  box-shadow: inset 0 0 0 3px color-mix(in srgb, var(--card) 100%, transparent), inset 0 0 0 4px color-mix(in srgb, var(--accent) 25%, transparent); }
+.lcard.s-luxe .top { padding: 26px 26px 14px; }
+.lcard.s-luxe .mark { border-radius: 50%; box-shadow: 0 0 0 1px var(--card), 0 0 0 2.5px color-mix(in srgb, var(--accent) 80%, transparent); }
+.lcard.s-luxe .name { font-size: 19px; }
+.lcard.s-luxe .name small { letter-spacing: .02em; color: color-mix(in srgb, var(--accent) 85%, #fff); opacity: 1; }
+.lcard.s-luxe .count b { color: var(--accent); }
+.lcard.s-luxe .prog { height: 1px; margin: 0 26px 16px; background: color-mix(in srgb, var(--accent) 22%, transparent); }
+.lcard.s-luxe .grid { background: none; padding: 8px 26px 20px; gap: 14px; }
+.lcard.s-luxe .st { border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent); }
+.lcard.s-luxe .st .n { color: color-mix(in srgb, var(--accent) 55%, transparent); font-weight: 500; }
+.lcard.s-luxe .st.on { border: 1px solid var(--accent); rotate: 0deg; box-shadow: inset 0 0 0 3px var(--accent), inset 0 0 0 4px rgba(0, 0, 0, .18); }
+.lcard.s-luxe .st.on::before { display: none; }
+.lcard.s-luxe .foot { padding: 16px 26px 26px; border-top: 1px solid color-mix(in srgb, var(--accent) 22%, transparent); margin: 0 0; }
+.lcard.s-luxe .foot .rw b { font-size: 19px; }
+.lcard.s-luxe .qr { border-radius: 8px; box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 60%, transparent); }
+
+/* Minimal: a light card; the shop colour becomes the ink */
+.lcard.s-minimal { background-color: #FBF8F1 !important; color: var(--card); --pat: color-mix(in srgb, var(--card) 13%, transparent);
+  background-image: none; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--card) 14%, transparent), 0 1px 2px rgba(29, 36, 20, .08), 0 16px 32px -18px rgba(29, 36, 20, .35); }
+.lcard.s-minimal .mark { background: var(--card); color: #fff !important; }
+.lcard.s-minimal .name small, .lcard.s-minimal .count { opacity: .7; }
+.lcard.s-minimal .prog { background: color-mix(in srgb, var(--card) 10%, transparent); }
+.lcard.s-minimal .prog i { background: var(--card); }
+.lcard.s-minimal .grid { background: color-mix(in srgb, var(--card) 4%, transparent); }
+.lcard.s-minimal .st { border: 1.5px dashed color-mix(in srgb, var(--card) 30%, transparent); }
+.lcard.s-minimal .st .n { color: color-mix(in srgb, var(--card) 45%, transparent); }
+.lcard.s-minimal .st.on { border: 1.5px solid var(--card); }
+.lcard.s-minimal .st.on::before { border-color: #fff; opacity: .35; }
+.lcard.s-minimal .st.gift:not(.on) { background: transparent; }
+.lcard.s-minimal .foot { border-top: 1.5px dashed color-mix(in srgb, var(--card) 18%, transparent); }
+.lcard.s-minimal .foot .rw-l svg { color: var(--card); }
+.lcard.s-minimal .qr { box-shadow: 0 0 0 1px color-mix(in srgb, var(--card) 15%, transparent); }
+
+/* Bold: deeper colour, a big count, rounder blocks */
+.lcard.s-bold { border-radius: 26px;
+  background-image: radial-gradient(90% 70% at 100% 0%, color-mix(in srgb, var(--accent) 38%, transparent), transparent 62%),
+    linear-gradient(150deg, rgba(255, 255, 255, .06), rgba(0, 0, 0, .34)); }
+.lcard.s-bold .top { padding: 20px 20px 10px; align-items: flex-start; }
+.lcard.s-bold .name { font-size: 21px; font-weight: 700; }
+.lcard.s-bold .count { font-size: 12px; }
+.lcard.s-bold .count b { font-size: 44px; line-height: 1; color: var(--accent); letter-spacing: -.02em; }
+.lcard.s-bold .count b span { font-size: 18px; color: #fff; }
+.lcard.s-bold .prog { height: 6px; margin: 4px 20px 16px; border-radius: 6px; background: rgba(255, 255, 255, .14); }
+.lcard.s-bold .grid { margin: 0 12px; border-radius: 18px; background: rgba(255, 255, 255, .09); padding: 16px; }
+.lcard.s-bold .st { border: 2px solid rgba(255, 255, 255, .22); }
+.lcard.s-bold .st.on { border-color: transparent; rotate: 0deg; }
+.lcard.s-bold .st.on::before { display: none; }
+.lcard.s-bold .foot { border-top: 0; padding-top: 18px; }
+.lcard.s-bold .foot .rw b { font-size: 20px; }
+
 
 /* print poster */
 @media print {

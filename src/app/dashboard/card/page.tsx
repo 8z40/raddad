@@ -37,6 +37,10 @@ export default async function CardPage({ searchParams }: PageProps<"/dashboard/c
         cooldownMinutes: p?.cooldownMinutes ?? 240,
         terms: p?.terms ?? "",
         cardLang: p?.cardLang ?? "ar",
+        cardStyle: p?.cardStyle ?? "classic",
+        pattern: p?.pattern ?? "dots",
+        stampShape: p?.stampShape ?? "circle",
+        cardFont: p?.cardFont ?? "modern",
       }} />
     </>
   );

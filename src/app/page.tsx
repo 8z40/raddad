@@ -12,7 +12,7 @@ export default async function Home() {
     <main className="auth">
       <LangSwitch className="langswitch corner" />
       <div className="box">
-        <span className="brand"><i>{t.brandMark}</i>{t.brand}</span>
+        <span className="brand"><i aria-hidden="true">{t.brandMark}</i>{t.brand}</span>
         <h1>{t.home.title}</h1>
         <p className="mute">{t.home.lead}</p>
         <Link className="btn block" href="/signup">{t.home.signup}</Link>

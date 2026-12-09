@@ -17,7 +17,7 @@ export default async function Signup({ searchParams }: PageProps<"/signup">) {
     <main className="auth">
       <LangSwitch className="langswitch corner" />
       <form className="box form" action={signup}>
-        <Link className="brand" href="/"><i>{t.brandMark}</i>{t.brand}</Link>
+        <Link className="brand" href="/"><i aria-hidden="true">{t.brandMark}</i>{t.brand}</Link>
         <div><h1>{s.title}</h1><p className="mute">{s.lead}</p></div>
         {err && <p className="alert bad" role="alert">{err}</p>}
         <div className="row2">

@@ -69,18 +69,18 @@ export default async function Customers({ searchParams }: PageProps<"/dashboard/
         </div>
       ) : (
         <div className="panel scroll" style={{ padding: 8 }}>
-          <table className="tbl" data-flip>
+          <table className="tbl stack" data-flip>
             <thead><tr><th>{c.colName}</th><th>{c.colPhone}</th><th className="num">{c.colStamps}</th><th className="num">{c.colVisits}</th><th className="num">{c.colRedeemed}</th><th>{c.colLast}</th><th></th></tr></thead>
             <tbody>
               {cards.map((card) => (
                 <tr key={card.id} data-k={card.id}>
-                  <td>{card.customer.name} {card.stamps >= required && <span className="pill ok">{c.ready}</span>}</td>
-                  <td className="num" dir="ltr">{card.customer.phone}</td>
-                  <td className="num">{card.stamps}/{required}</td>
-                  <td className="num">{card.totalVisits}</td>
-                  <td className="num">{card.rewardsRedeemed}</td>
-                  <td className="num">{card.lastStampAt ? fmtDateIn(card.lastStampAt, lang) : c.never}</td>
-                  <td style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                  <td className="lead-cell">{card.customer.name} {card.stamps >= required && <span className="pill ok">{c.ready}</span>}</td>
+                  <td className="num" dir="ltr" data-label={c.colPhone}>{card.customer.phone}</td>
+                  <td className="num" data-label={c.colStamps}>{card.stamps}/{required}</td>
+                  <td className="num" data-label={c.colVisits}>{card.totalVisits}</td>
+                  <td className="num" data-label={c.colRedeemed}>{card.rewardsRedeemed}</td>
+                  <td className="num" data-label={c.colLast}>{card.lastStampAt ? fmtDateIn(card.lastStampAt, lang) : c.never}</td>
+                  <td className="acts" style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
                     <a className="btn wa" href={waFor(card)} target="_blank" rel="noopener noreferrer" title={c.whatsappTitle(card.customer.name)}>{c.whatsapp}</a>
                     <CopyLink url={`${base}/c/${card.token}`} label={t.common.copyCardLink} done={t.common.copied} prompt={t.common.copyPrompt} />
                   </td>

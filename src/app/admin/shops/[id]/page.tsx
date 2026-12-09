@@ -6,6 +6,7 @@ import { requireAdmin } from "@/lib/auth";
 import { recordPayment, setSuspended } from "@/lib/admin-actions";
 import { PLANS, accessOf, omr, priceFor } from "@/lib/billing";
 import { STATE_LABEL, dayAr } from "@/lib/admin";
+import { fmtDateIn, waLink } from "@/lib/i18n";
 
 const OK: Record<string, string> = {
   paid: "انسجّلت الدفعة وانمدّ الاشتراك.",
@@ -16,7 +17,9 @@ const ERR: Record<string, string> = {
   ref: "رقم المرجع هذا مستخدم قبل، فما انسجّلت الدفعة مرتين.",
   amount: "المبلغ مو صحيح. اكتبه بالريال، مثلًا 7 أو 1.5.",
   plan: "اختر الباقة.",
+  dup: "نفس الدفعة انسجّلت قبل أقل من دقيقتين، فما سجّلناها مرة ثانية. إذا هي فعلًا دفعة ثانية، اكتب رقم المرجع.",
 };
+const ACTION: Record<string, string> = { payment: "سجّل دفعة", suspend: "أوقف المحل", resume: "رفع الإيقاف", lead: "طلب تواصل" };
 
 export const generateMetadata = async (): Promise<Metadata> => {
   await requireAdmin();
@@ -37,11 +40,12 @@ export default async function AdminShop({ params, searchParams }: PageProps<"/ad
     },
   });
   if (!m) notFound();
-  const [stamps, stamps30, redeems, lastStamp] = await Promise.all([
+  const [stamps, stamps30, redeems, lastStamp, logs] = await Promise.all([
     db.stamp.count({ where: { merchantId: m.id, kind: "stamp", voided: false } }),
     db.stamp.count({ where: { merchantId: m.id, kind: "stamp", voided: false, createdAt: { gte: since } } }),
     db.stamp.count({ where: { merchantId: m.id, kind: "redeem", voided: false } }),
     db.stamp.findFirst({ where: { merchantId: m.id }, orderBy: { createdAt: "desc" }, select: { createdAt: true } }),
+    db.adminLog.findMany({ where: { merchantId: m.id }, orderBy: { createdAt: "desc" }, take: 30 }),
   ]);
   const access = accessOf(m);
   const st = STATE_LABEL[access.state];
@@ -82,7 +86,13 @@ export default async function AdminShop({ params, searchParams }: PageProps<"/ad
         <table className="tbl"><tbody>
           <tr><th>صاحب المحل</th><td>{m.ownerName}</td></tr>
           <tr><th>الإيميل</th><td dir="ltr" style={{ textAlign: "end" }}>{m.email}</td></tr>
-          <tr><th>الرقم</th><td dir="ltr" style={{ textAlign: "end" }}>{m.phone ?? "—"}</td></tr>
+          <tr><th>الرقم</th><td style={{ textAlign: "end" }}>{m.phone ? (
+            <span style={{ display: "inline-flex", gap: 10, alignItems: "center", flexWrap: "wrap", justifyContent: "flex-end" }}>
+              <span dir="ltr">{m.phone}</span>
+              <a className="btn ghost" style={{ minHeight: 36, padding: "4px 14px" }} href={waLink(`هلا ${m.ownerName}، معك فريق ردّاد بخصوص محل «${m.shopName}».`, m.phone.startsWith("+") ? m.phone : `968${m.phone}`)}
+                target="_blank" rel="noopener noreferrer">واتساب</a>
+            </span>
+          ) : "—"}</td></tr>
           <tr><th>المدينة</th><td>{m.city ?? "—"}</td></tr>
           <tr><th>نوع النشاط</th><td>{m.businessType ?? "—"}</td></tr>
           <tr><th>الرابط</th><td dir="ltr" style={{ textAlign: "end" }}>/j/{m.slug}</td></tr>
@@ -144,6 +154,25 @@ export default async function AdminShop({ params, searchParams }: PageProps<"/ad
                   <td dir="ltr" style={{ textAlign: "end" }}>{p.reference ?? "—"}</td>
                   <td className="num">{dayAr(p.paidUntil)}</td>
                   <td className="small">{p.note ?? ""}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </section>
+
+      <section className="panel scroll" style={{ padding: 8 }}>
+        <h2 style={{ padding: "6px 10px" }}>سجل الإدارة</h2>
+        {logs.length === 0 ? <p className="mute" style={{ padding: "6px 10px 14px" }}>ما في أي إجراء من الإدارة على هذا المحل.</p> : (
+          <table className="tbl">
+            <thead><tr><th>الوقت</th><th>الإجراء</th><th>مين</th><th>التفاصيل</th></tr></thead>
+            <tbody>
+              {logs.map((l) => (
+                <tr key={l.id}>
+                  <td className="num">{fmtDateIn(l.createdAt, "ar")}</td>
+                  <td>{ACTION[l.action] ?? l.action}</td>
+                  <td dir="ltr" className="small" style={{ textAlign: "end" }}>{l.adminEmail}</td>
+                  <td className="small">{l.detail ?? ""}</td>
                 </tr>
               ))}
             </tbody>

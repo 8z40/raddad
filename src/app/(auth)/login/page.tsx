@@ -13,7 +13,7 @@ export default async function Login({ searchParams }: PageProps<"/login">) {
     <main className="auth">
       <LangSwitch className="langswitch corner" />
       <div className="box">
-        <Link className="brand" href="/"><i>{t.brandMark}</i>{t.brand}</Link>
+        <Link className="brand" href="/"><i aria-hidden="true">{t.brandMark}</i>{t.brand}</Link>
         <h1>{l.title}</h1>
         <LoginForm l={l} email={t.common.email} password={t.common.password} showPw={t.common.showPw} hidePw={t.common.hidePw}
           initialError={e === "slow" ? "slow" : e ? "bad" : undefined} />

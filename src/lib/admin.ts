@@ -11,4 +11,4 @@ export const STATE_LABEL: Record<Access["state"], { text: string; ok: boolean }>
 };
 
 export const dayAr = (d: Date) =>
-  new Intl.DateTimeFormat("ar-OM", { dateStyle: "medium", timeZone: "Asia/Muscat" }).format(d);
+  new Intl.DateTimeFormat("ar-OM-u-nu-latn", { dateStyle: "medium", timeZone: "Asia/Muscat" }).format(d);

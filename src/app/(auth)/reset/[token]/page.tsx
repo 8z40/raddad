@@ -28,7 +28,7 @@ export default async function Reset({ params, searchParams }: PageProps<"/reset/
     <main className="auth">
       {valid ? (
         <form className="box form" action={resetPassword}>
-          <Link className="brand" href="/"><i>{t.brandMark}</i>{t.brand}</Link>
+          <Link className="brand" href="/"><i aria-hidden="true">{t.brandMark}</i>{t.brand}</Link>
           <h1>{r.title}</h1>
           {err && <p className="alert bad" role="alert">{err}</p>}
           <input type="hidden" name="token" value={token} />
@@ -39,7 +39,7 @@ export default async function Reset({ params, searchParams }: PageProps<"/reset/
         </form>
       ) : (
         <div className="box">
-          <Link className="brand" href="/"><i>{t.brandMark}</i>{t.brand}</Link>
+          <Link className="brand" href="/"><i aria-hidden="true">{t.brandMark}</i>{t.brand}</Link>
           <h1>{t.common.linkDead}</h1>
           <p className="mute">{r.dead}</p>
           <Link className="btn block" href="/forgot">{r.again2}</Link>

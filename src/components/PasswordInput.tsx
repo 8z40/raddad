@@ -115,7 +115,7 @@ export default function PasswordInput({ show, hide, state = null, pulse, onChang
           <svg viewBox="0 0 24 24"><path d="M6 12.5l4 4 8-9" /></svg>
         </span>
       )}
-      <button type="button" className="pw-eye" aria-label={visible ? hide : show} title={visible ? hide : show}
+      <button type="button" className="pw-eye" aria-label={show} title={visible ? hide : show}
         aria-pressed={visible} onClick={() => setVisible((v) => !v)}>
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" />

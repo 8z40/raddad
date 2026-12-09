@@ -13,7 +13,7 @@ export default async function Forgot({ searchParams }: PageProps<"/forgot">) {
     return (
       <main className="auth">
         <div className="box">
-          <Link className="brand" href="/"><i>{t.brandMark}</i>{t.brand}</Link>
+          <Link className="brand" href="/"><i aria-hidden="true">{t.brandMark}</i>{t.brand}</Link>
           <h1>{f.sentTitle}</h1>
           <p className="mute">{f.sent}</p>
           <p className="small mute">{f.spam}</p>
@@ -26,7 +26,7 @@ export default async function Forgot({ searchParams }: PageProps<"/forgot">) {
     <main className="auth">
       <LangSwitch className="langswitch corner" />
       <form className="box form" action={requestPasswordReset}>
-        <Link className="brand" href="/"><i>{t.brandMark}</i>{t.brand}</Link>
+        <Link className="brand" href="/"><i aria-hidden="true">{t.brandMark}</i>{t.brand}</Link>
         <h1>{f.title}</h1>
         <p className="mute">{f.lead}</p>
         {e && <p className="alert bad" role="alert">{e === "slow" ? f.slow : f.errEmail}</p>}

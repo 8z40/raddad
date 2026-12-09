@@ -156,6 +156,19 @@ model Payment {
   @@index([merchantId, createdAt])
 }
 
+/// What platform admins did (payments recorded, shops suspended, leads handled), for accountability.
+model AdminLog {
+  id         String   @id @default(cuid())
+  adminEmail String
+  action     String   // "payment" | "suspend" | "resume" | "lead"
+  merchantId String?  // no relation on purpose: the log outlives a deleted shop
+  detail     String?
+  createdAt  DateTime @default(now())
+
+  @@index([merchantId, createdAt])
+  @@index([createdAt])
+}
+
 /// A "contact me" request from the marketing site form. The team calls back and marks it handled.
 model Lead {
   id        String    @id @default(cuid())

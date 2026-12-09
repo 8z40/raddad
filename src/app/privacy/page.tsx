@@ -18,7 +18,7 @@ export default async function Privacy({ searchParams }: PageProps<"/privacy">) {
   return (
     <main lang={lang} dir={t.dir} style={{ maxWidth: 760, margin: "0 auto", padding: "32px 16px 64px", display: "grid", gap: 18 }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-        <Link className="brand" href="/"><i>{t.brandMark}</i>{t.brand}</Link>
+        <Link className="brand" href="/"><i aria-hidden="true">{t.brandMark}</i>{t.brand}</Link>
         <Link href={`/privacy?l=${other}`} lang={other} hrefLang={other}>{t.switchTo}</Link>
       </div>
       <h1>{v.h}</h1>

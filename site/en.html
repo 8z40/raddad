@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Raddad loyalty cards</title>
+<meta name="description" content="A digital loyalty card for your shop in Oman: customers add it to their phone wallet with one scan, and you stamp it on every visit. First month for 1 rial.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Raddad loyalty cards">
+<meta property="og:description" content="A digital loyalty card for your shop in Oman: customers add it to their phone wallet with one scan, and you stamp it on every visit. First month for 1 rial.">
+<meta property="og:locale" content="en_US">
 <link rel="icon" href="assets/raddad-mark.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/apple-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -163,6 +168,9 @@ header{position:sticky;top:0;z-index:9;background:var(--pri);color:#fff}
 .plan.soon{position:relative;background:var(--bg);border-style:dashed}
 .plan.soon::before{content:"Coming soon";position:absolute;top:-13px;inset-inline-start:20px;background:var(--mute);color:var(--sf);font-size:13px;font-weight:600;padding:2px 12px;border-radius:999px}
 .plan.soon>*:not(.btn){opacity:.5;filter:grayscale(1)}
+.plan.mini{align-self:start;gap:6px;padding:18px 20px}.plan.mini h3{font-size:18px}
+.tag{font-style:normal;font-size:12px;font-weight:600;background:var(--line);color:var(--mute);padding:1px 8px;border-radius:99px;margin-inline-start:6px;vertical-align:middle;white-space:nowrap}
+.calm{list-style:none;padding:0;margin:22px auto 0;max-width:1040px;display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:center;color:var(--mute);font-size:15px}.calm li::before{content:"✓";color:var(--ok);font-weight:700;margin-inline-end:6px}
 .plan.soon .btn{opacity:.6;cursor:not-allowed;border-style:dashed}
 .fine{margin-top:18px;font-size:14px;color:var(--mute)}
 /* faq */
@@ -273,7 +281,7 @@ section[id]{scroll-margin-top:72px}
 {
  const h=document.querySelector('header'),b=h.querySelector('.menu-btn');
  const set=o=>{h.classList.toggle('open',o);b.setAttribute('aria-expanded',o)};
- b.addEventListener('click',()=>set(!h.classList.contains('open')));
+ b.addEventListener('click',()=>{const o=!h.classList.contains('open');set(o);if(o)h.querySelector('#mnav a')?.focus()});
  h.querySelectorAll('#mnav a').forEach(a=>a.addEventListener('click',()=>set(false)));
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&h.classList.contains('open')){set(false);b.focus()}});
  matchMedia('(min-width:761px)').addEventListener('change',e=>{if(e.matches)set(false)});
@@ -337,9 +345,9 @@ section[id]{scroll-margin-top:72px}
    <p class="lead" style="color:var(--mute)">Start with loyalty, and add tools as your business grows.</p>
    <ul class="list">
     <li><span class="ic"><svg><use href="#i-z"/></svg></span><div><b>Raddad loyalty card</b><span>Stamps and rewards, customer notifications, and a clear view of your regulars.</span></div></li>
-    <li><span class="ic"><svg><use href="#i-menu"/></svg></span><div><b>A digital menu in your brand</b><span>QR menu in Arabic and English with photos, prices and offers. Orders go straight to the till.</span></div></li>
-    <li><span class="ic"><svg><use href="#i-pos"/></svg></span><div><b>Till and point of sale</b><span>Invoices, payment methods, shifts and stock, on a phone or tablet.</span></div></li>
-    <li><span class="ic"><svg><use href="#i-bell"/></svg></span><div><b>Campaigns and messages</b><span>Nudge customers who haven’t been back, and send weekend offers to your regulars.</span></div></li>
+    <li><span class="ic"><svg><use href="#i-menu"/></svg></span><div><b>A digital menu in your brand <em class="tag">Coming soon</em></b><span>QR menu in Arabic and English with photos, prices and offers. Orders go straight to the till.</span></div></li>
+    <li><span class="ic"><svg><use href="#i-pos"/></svg></span><div><b>Till and point of sale <em class="tag">Coming soon</em></b><span>Invoices, payment methods, shifts and stock, on a phone or tablet.</span></div></li>
+    <li><span class="ic"><svg><use href="#i-bell"/></svg></span><div><b>Campaigns and messages <em class="tag">Coming soon</em></b><span>Nudge customers who haven’t been back, and send weekend offers to your regulars.</span></div></li>
     <li><span class="ic"><svg><use href="#i-chart"/></svg></span><div><b>Clear reports</b><span>Sales, best sellers, and how many customers came back.</span></div></li>
    </ul>
   </div>
@@ -363,6 +371,7 @@ section[id]{scroll-margin-top:72px}
  <div class="wrap">
   <div class="sec-h"><h2>Simple plans in Omani rials</h2><p>Monthly, no contracts, and the first month is discounted on every plan.</p></div>
   <div class="plans" id="plans"></div>
+  <ul class="calm"><li>No automatic renewal, and nothing is charged unless you pay yourself</li><li>30 days’ notice before any price change</li><li>If your plan ends, your customers’ stamps are kept</li></ul>
  </div>
 </section>
 
@@ -387,10 +396,10 @@ section[id]{scroll-margin-top:72px}
     <label for="fp">Mobile number<input id="fp" required inputmode="tel" placeholder="9xxxxxxx" autocomplete="tel"></label>
    </div>
    <div class="row2">
-    <label for="fs">Shop name<input id="fs" required></label>
-    <label for="ft">Business type<select id="ft"><option>Café</option><option>Restaurant</option><option>Salon / barber</option><option>Bakery and sweets</option><option>Perfume and bakhoor</option><option>Food truck</option><option>Retail shop</option><option>Other</option></select></label>
+    <label for="fs">Shop name<input id="fs" required autocomplete="organization"></label>
+    <label for="ft">Business type<select id="ft" required><option value="" disabled selected>Choose</option><option>Café</option><option>Restaurant</option><option>Salon / barber</option><option>Bakery and sweets</option><option>Perfume and bakhoor</option><option>Food truck</option><option>Retail shop</option><option>Other</option></select></label>
    </div>
-   <label for="fc">City<select id="fc"><option>Muscat</option><option>Salalah</option><option>Sohar</option><option>Nizwa</option><option>Sur</option><option>Al Buraimi</option><option>Ibri</option><option>Another wilayat</option></select></label>
+   <label for="fc">City<select id="fc" required><option value="" disabled selected>Choose</option><option>Muscat</option><option>Salalah</option><option>Sohar</option><option>Nizwa</option><option>Sur</option><option>Al Buraimi</option><option>Ibri</option><option>Another wilayat</option></select></label>
    <div aria-hidden="true" style="position:absolute;inset-inline-start:0;top:0;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap"><label>Website<input id="fw" name="website" tabindex="-1" autocomplete="off"></label></div>
    <button class="btn b-rose" type="submit">Send request</button>
    <p style="font-size:13px;opacity:.75;margin:0">We only use your details to get back to you. See the <a href="privacy.html">privacy policy</a> (Arabic).</p>
@@ -460,7 +469,7 @@ const plans=[
  {n:'Raddad Menu',first:'4',p:'9',d:'Digital menu and orders',f:['Arabic and English QR menu','Unlimited items','Offers and discounts','Orders go to the till'],soon:1},
  {n:'Menu + Loyalty',first:'7',p:'14',d:'Best for cafés and restaurants',f:['Everything in Loyalty','Everything in Menu','Customer reports','Priority WhatsApp support'],soon:1}
 ];
-$('plans').innerHTML=plans.map(x=>`<div class="plan${x.hot?' hot':''}${x.soon?' soon':''}"><h3>${x.n}</h3><span class="first">First month</span><div class="price">${x.first} <small>OMR</small><s>${x.p}</s></div><p class="then">then ${x.p} OMR / month</p><p class="desc">${x.d}</p><ul>${x.f.map(i=>`<li>${i}</li>`).join('')}</ul>${x.soon?'<span class="btn b-ghost" aria-disabled="true">Coming soon</span>':'<a class="btn b-ghost" data-app="/signup" href="#contact">Choose plan</a>'}</div>`).join('');
+$('plans').innerHTML=plans.map(x=>x.soon?`<div class="plan soon mini"><h3>${x.n}</h3><p class="desc">${x.d}</p><p class="then">First month ${x.first} OMR, then ${x.p} OMR / month</p></div>`:`<div class="plan${x.hot?' hot':''}${x.soon?' soon':''}"><h3>${x.n}</h3><span class="first">First month</span><div class="price"><s>${x.p}</s> ${x.first} <small>OMR</small></div><p class="then">then ${x.p} OMR / month</p><p class="desc">${x.d}</p><ul>${x.f.map(i=>`<li>${i}</li>`).join('')}</ul>${x.soon?'<span class="btn b-ghost" aria-disabled="true">Coming soon</span>':'<a class="btn b-ghost" data-app="/signup" href="#contact">Choose plan</a>'}</div>`).join('');
 // faq
 const faqs=[
  ['Does the customer need to download an app?','No. One scan with their camera adds the card to Apple Wallet or Google Wallet.'],
@@ -468,7 +477,7 @@ const faqs=[
  ['How do I stamp a customer’s card?','From the Raddad dashboard on your phone or tablet: open the camera, scan the card, and the stamp lands in seconds.'],
  ['Does the card show my shop’s name and logo?','Yes. The card and menu use your name, logo and colours, and customers only see your brand.'],
  ['How do you handle my customers’ data?','The data is yours. We don’t share it with anyone, and we follow Oman’s Personal Data Protection Law.'],
- ['How do I pay for my plan?','By bank card or a local payment gateway, monthly or yearly at a discount.']
+ ['How do I pay for my plan?','For now by bank transfer: message us on WhatsApp and we activate your plan right away. Online card payment is coming soon.']
 ];
 $('faqs').innerHTML=faqs.map((x,i)=>`<details${i===0?' open':''}><summary>${x[0]}</summary><p>${x[1]}</p></details>`).join('');
 // form

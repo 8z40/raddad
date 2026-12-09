@@ -7,10 +7,12 @@ import { revalidatePath } from "next/cache";
 import { Prisma } from "@prisma/client";
 import { db } from "./db";
 import { requireAdmin } from "./auth";
-import { PLANS, isPlan, nextPaidUntil, priceFor } from "./billing";
+import { PLANS, isPlan, nextPaidUntil, omr, priceFor } from "./billing";
 
 const str = (f: FormData, k: string, max = 120) => String(f.get(k) ?? "").trim().slice(0, max);
 const shopUrl = (id: string, q: string) => `/admin/shops/${encodeURIComponent(id)}?${q}`;
+const log = (adminEmail: string, action: string, merchantId: string | null, detail?: string | null) =>
+  db.adminLog.create({ data: { adminEmail, action, merchantId, detail: detail || null } });
 
 /** Record a bank transfer (or any payment taken outside the app) and extend the subscription. */
 export async function recordPayment(f: FormData) {
@@ -34,6 +36,16 @@ export async function recordPayment(f: FormData) {
     amountBaisa = Math.round(n * 1000);
   }
 
+  // A double click (or a resubmitted form) without a reference would record the same transfer twice:
+  // refuse an identical payment for this shop made in the last 2 minutes.
+  if (!reference) {
+    const dup = await db.payment.findFirst({
+      where: { merchantId: m.id, plan, amountBaisa, method: "manual", createdAt: { gte: new Date(Date.now() - 120_000) } },
+      select: { id: true },
+    });
+    if (dup) redirect(shopUrl(id, "e=dup"));
+  }
+
   const paidUntil = nextPaidUntil(m, PLANS[plan].months);
   try {
     await db.$transaction([
@@ -44,6 +56,7 @@ export async function recordPayment(f: FormData) {
         },
       }),
       db.merchant.update({ where: { id: m.id }, data: { plan, paidUntil } }),
+      log(admin.email, "payment", m.id, `${plan === "yearly" ? "سنوي" : "شهري"} · ${omr(amountBaisa)} ر.ع${reference ? ` · ${reference}` : ""}`),
     ]);
   } catch (e) {
     // The reference is unique, so the same transfer can't be applied twice.
@@ -56,7 +69,7 @@ export async function recordPayment(f: FormData) {
 
 /** Suspend a shop (stamping and new sign-ups stop) or lift the suspension. Cards are untouched. */
 export async function setSuspended(f: FormData) {
-  await requireAdmin();
+  const admin = await requireAdmin();
   const id = str(f, "id", 40);
   const on = f.get("on") === "1";
   const note = str(f, "note", 200) || null;
@@ -66,16 +79,18 @@ export async function setSuspended(f: FormData) {
     where: { id },
     data: on ? { suspendedAt: new Date(), suspendNote: note } : { suspendedAt: null, suspendNote: null },
   });
+  await log(admin.email, on ? "suspend" : "resume", id, note);
   revalidatePath("/admin");
   redirect(shopUrl(id, on ? "ok=suspended" : "ok=resumed"));
 }
 
 /** Mark a contact request from the site as handled (someone called them back), or reopen it. */
 export async function setLeadHandled(f: FormData) {
-  await requireAdmin();
+  const admin = await requireAdmin();
   const id = str(f, "id", 40);
   const on = f.get("on") === "1";
-  await db.lead.updateMany({ where: { id }, data: { handledAt: on ? new Date() : null } });
+  const r = await db.lead.updateMany({ where: { id }, data: { handledAt: on ? new Date() : null } });
+  if (r.count) await log(admin.email, "lead", null, `${on ? "تم التواصل" : "رجع مفتوح"} · ${id}`);
   revalidatePath("/admin/leads");
   const s = str(f, "s", 10);
   redirect(s === "all" || s === "done" ? `/admin/leads?s=${s}` : "/admin/leads");

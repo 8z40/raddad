@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ردّاد Raddad</title>
+<meta name="description" content="بطاقة ولاء رقمية لمحلك في عُمان: الزبون يضيفها لمحفظة جواله بمسحة وحدة، وأنت تختم له مع كل زيارة. الشهر الأول بريال.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="ردّاد Raddad">
+<meta property="og:description" content="بطاقة ولاء رقمية لمحلك في عُمان: الزبون يضيفها لمحفظة جواله بمسحة وحدة، وأنت تختم له مع كل زيارة. الشهر الأول بريال.">
+<meta property="og:locale" content="ar_OM">
 <link rel="icon" href="assets/raddad-mark.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/apple-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -163,6 +168,9 @@ header{position:sticky;top:0;z-index:9;background:var(--pri);color:#fff}
 .plan.soon{position:relative;background:var(--bg);border-style:dashed}
 .plan.soon::before{content:"قريبًا";position:absolute;top:-13px;inset-inline-start:20px;background:var(--mute);color:var(--sf);font-size:13px;font-weight:600;padding:2px 12px;border-radius:999px}
 .plan.soon>*:not(.btn){opacity:.5;filter:grayscale(1)}
+.plan.mini{align-self:start;gap:6px;padding:18px 20px}.plan.mini h3{font-size:18px}
+.tag{font-style:normal;font-size:12px;font-weight:600;background:var(--line);color:var(--mute);padding:1px 8px;border-radius:99px;margin-inline-start:6px;vertical-align:middle;white-space:nowrap}
+.calm{list-style:none;padding:0;margin:22px auto 0;max-width:1040px;display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:center;color:var(--mute);font-size:15px}.calm li::before{content:"✓";color:var(--ok);font-weight:700;margin-inline-end:6px}
 .plan.soon .btn{opacity:.6;cursor:not-allowed;border-style:dashed}
 .fine{margin-top:18px;font-size:14px;color:var(--mute)}
 /* faq */
@@ -273,7 +281,7 @@ section[id]{scroll-margin-top:72px}
 {
  const h=document.querySelector('header'),b=h.querySelector('.menu-btn');
  const set=o=>{h.classList.toggle('open',o);b.setAttribute('aria-expanded',o)};
- b.addEventListener('click',()=>set(!h.classList.contains('open')));
+ b.addEventListener('click',()=>{const o=!h.classList.contains('open');set(o);if(o)h.querySelector('#mnav a')?.focus()});
  h.querySelectorAll('#mnav a').forEach(a=>a.addEventListener('click',()=>set(false)));
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&h.classList.contains('open')){set(false);b.focus()}});
  matchMedia('(min-width:761px)').addEventListener('change',e=>{if(e.matches)set(false)});
@@ -337,9 +345,9 @@ section[id]{scroll-margin-top:72px}
    <p class="lead" style="color:var(--mute)">ابدأ بالولاء بس، وزيد الأدوات لين يكبر شغلك.</p>
    <ul class="list">
     <li><span class="ic"><svg><use href="#i-z"/></svg></span><div><b>بطاقة ولاء ردّاد</b><span>أختام ومكافآت، إشعارات للزبون، وتعرف مين زبونك الدايم.</span></div></li>
-    <li><span class="ic"><svg><use href="#i-menu"/></svg></span><div><b>منيو رقمي بهويتك</b><span>منيو بالـ QR بالعربي والإنجليزي، صور وأسعار وعروض، والطلب يوصل للكاشير.</span></div></li>
-    <li><span class="ic"><svg><use href="#i-pos"/></svg></span><div><b>كاشير ونقطة بيع</b><span>فواتير، طرق دفع، ورديات، ومخزون، وتشتغل على جوال أو تابلت.</span></div></li>
-    <li><span class="ic"><svg><use href="#i-bell"/></svg></span><div><b>حملات ورسائل</b><span>ذكّر الزبون اللي غاب، وارسل عرض الويكند لزباينك الدايمين.</span></div></li>
+    <li><span class="ic"><svg><use href="#i-menu"/></svg></span><div><b>منيو رقمي بهويتك <em class="tag">قريبًا</em></b><span>منيو بالـ QR بالعربي والإنجليزي، صور وأسعار وعروض، والطلب يوصل للكاشير.</span></div></li>
+    <li><span class="ic"><svg><use href="#i-pos"/></svg></span><div><b>كاشير ونقطة بيع <em class="tag">قريبًا</em></b><span>فواتير، طرق دفع، ورديات، ومخزون، وتشتغل على جوال أو تابلت.</span></div></li>
+    <li><span class="ic"><svg><use href="#i-bell"/></svg></span><div><b>حملات ورسائل <em class="tag">قريبًا</em></b><span>ذكّر الزبون اللي غاب، وارسل عرض الويكند لزباينك الدايمين.</span></div></li>
     <li><span class="ic"><svg><use href="#i-chart"/></svg></span><div><b>تقارير واضحة</b><span>المبيعات، أكثر الأصناف طلبًا، ونسبة الزباين اللي رجعوا.</span></div></li>
    </ul>
   </div>
@@ -363,6 +371,7 @@ section[id]{scroll-margin-top:72px}
  <div class="wrap">
   <div class="sec-h"><h2>باقات بسيطة بالريال العُماني</h2><p>اشتراك شهري بدون عقود، والشهر الأول عليه خصم في كل باقة.</p></div>
   <div class="plans" id="plans"></div>
+  <ul class="calm"><li>ما فيه تجديد تلقائي، ولا نخصم شي بدون ما تدفع بنفسك</li><li>نبلغك قبل أي تغيير في السعر بـ 30 يوم</li><li>إذا انتهى اشتراكك، الأختام تبقى محفوظة</li></ul>
  </div>
 </section>
 
@@ -387,10 +396,10 @@ section[id]{scroll-margin-top:72px}
     <label for="fp">رقم الجوال<input id="fp" required inputmode="tel" placeholder="9xxxxxxx" autocomplete="tel"></label>
    </div>
    <div class="row2">
-    <label for="fs">اسم المحل<input id="fs" required></label>
-    <label for="ft">نوع النشاط<select id="ft"><option>مقهى</option><option>مطعم</option><option>صالون / حلاق</option><option>مخبز وحلويات</option><option>عطور وبخور</option><option>فود ترك</option><option>محل تجزئة</option><option>أخرى</option></select></label>
+    <label for="fs">اسم المحل<input id="fs" required autocomplete="organization"></label>
+    <label for="ft">نوع النشاط<select id="ft" required><option value="" disabled selected>اختر</option><option>مقهى</option><option>مطعم</option><option>صالون / حلاق</option><option>مخبز وحلويات</option><option>عطور وبخور</option><option>فود ترك</option><option>محل تجزئة</option><option>أخرى</option></select></label>
    </div>
-   <label for="fc">الولاية<select id="fc"><option>مسقط</option><option>صلالة</option><option>صحار</option><option>نزوى</option><option>صور</option><option>البريمي</option><option>عبري</option><option>ولاية ثانية</option></select></label>
+   <label for="fc">الولاية<select id="fc" required><option value="" disabled selected>اختر</option><option>مسقط</option><option>صلالة</option><option>صحار</option><option>نزوى</option><option>صور</option><option>البريمي</option><option>عبري</option><option>ولاية ثانية</option></select></label>
    <div aria-hidden="true" style="position:absolute;inset-inline-start:0;top:0;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap"><label>Website<input id="fw" name="website" tabindex="-1" autocomplete="off"></label></div>
    <button class="btn b-rose" type="submit">أرسل الطلب</button>
    <p style="font-size:13px;opacity:.75;margin:0">نستخدم بياناتك عشان نتواصل معك بس. التفاصيل في <a href="privacy.html">سياسة الخصوصية</a>.</p>
@@ -460,7 +469,7 @@ const plans=[
  {n:'ردّاد منيو',first:'4',p:'9',d:'منيو رقمي وطلبات',f:['منيو QR عربي وإنجليزي','أصناف بلا حد','العروض والخصومات','الطلب يوصل للكاشير'],soon:1},
  {n:'منيو + ولاء',first:'7',p:'14',d:'الأنسب للمقاهي والمطاعم',f:['كل مزايا الولاء','كل مزايا المنيو','تقارير الزباين','دعم واتساب أولوية'],soon:1}
 ];
-$('plans').innerHTML=plans.map(x=>`<div class="plan${x.hot?' hot':''}${x.soon?' soon':''}"><h3>${x.n}</h3><span class="first">الشهر الأول</span><div class="price">${x.first} <small>ر.ع</small><s>${x.p}</s></div><p class="then">بعدها ${x.p} ر.ع / شهر</p><p class="desc">${x.d}</p><ul>${x.f.map(i=>`<li>${i}</li>`).join('')}</ul>${x.soon?'<span class="btn b-ghost" aria-disabled="true">قريبًا</span>':'<a class="btn b-ghost" data-app="/signup" href="#contact">اختر الباقة</a>'}</div>`).join('');
+$('plans').innerHTML=plans.map(x=>x.soon?`<div class="plan soon mini"><h3>${x.n}</h3><p class="desc">${x.d}</p><p class="then">الشهر الأول ${x.first} ر.ع، بعدها ${x.p} ر.ع / شهر</p></div>`:`<div class="plan${x.hot?' hot':''}${x.soon?' soon':''}"><h3>${x.n}</h3><span class="first">الشهر الأول</span><div class="price"><s>${x.p}</s> ${x.first} <small>ر.ع</small></div><p class="then">بعدها ${x.p} ر.ع / شهر</p><p class="desc">${x.d}</p><ul>${x.f.map(i=>`<li>${i}</li>`).join('')}</ul>${x.soon?'<span class="btn b-ghost" aria-disabled="true">قريبًا</span>':'<a class="btn b-ghost" data-app="/signup" href="#contact">اختر الباقة</a>'}</div>`).join('');
 // faq
 const faqs=[
  ['هل الزبون يحتاج يحمّل تطبيق؟','لا. بمسحة وحدة بكاميرا جواله تنضاف البطاقة في Apple Wallet أو Google Wallet.'],
@@ -468,7 +477,7 @@ const faqs=[
  ['كيف أسجل الختم للزبون؟','من لوحة ردّاد على جوالك أو التابلت: تفتح الكاميرا، تقرا بطاقة الزبون، وينزل الختم في ثواني.'],
  ['هل البطاقة تحمل اسم وشعار محلي؟','نعم، البطاقة والمنيو يطلعون باسمك وشعارك وألوانك، ولا يظهر للزبون إلا هويتك.'],
  ['كيف تتعاملون مع بيانات زباييني؟','البيانات ملكك، ما نشاركها مع أي طرف، ونلتزم بقانون حماية البيانات الشخصية في سلطنة عُمان.'],
- ['كيف أدفع الاشتراك؟','بالبطاقة البنكية أو عن طريق بوابات الدفع المحلية، شهري أو سنوي بخصم.']
+ ['كيف أدفع الاشتراك؟','حاليًا بالتحويل البنكي: تراسلنا واتساب ونفعّل لك الاشتراك على طول. الدفع الإلكتروني بالبطاقة جاي قريب.']
 ];
 $('faqs').innerHTML=faqs.map((x,i)=>`<details${i===0?' open':''}><summary>${x[0]}</summary><p>${x[1]}</p></details>`).join('');
 // form

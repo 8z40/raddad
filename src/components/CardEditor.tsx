@@ -100,9 +100,10 @@ export default function CardEditor({ init, lang, logoUrl = null }: { init: Init;
           <legend className="seg-label">{t.colors}</legend>
           <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
             {PRESETS.map(([c, a], i) => (
-              <button key={c} type="button" className="btn ghost" style={{ minHeight: 44, padding: "0 14px", fontSize: 16 }}
+              <button key={c} type="button" className="btn ghost" aria-pressed={v.color.toLowerCase() === c.toLowerCase() && v.accent.toLowerCase() === a.toLowerCase()}
+                style={{ minHeight: 44, padding: "0 14px", fontSize: 16 }}
                 onClick={() => setV((s) => ({ ...s, color: c, accent: a }))}>
-                <span style={{ width: 16, height: 16, borderRadius: 4, background: c, outline: `3px solid ${a}` }} />{t.presets[i]}
+                <span aria-hidden="true" style={{ width: 16, height: 16, borderRadius: 4, background: c, outline: `3px solid ${a}` }} />{t.presets[i]}
               </button>
             ))}
           </div>

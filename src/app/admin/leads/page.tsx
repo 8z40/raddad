@@ -9,7 +9,7 @@ type Filter = (typeof FILTERS)[number];
 const FILTER_LABEL: Record<Filter, string> = { new: "جديدة", done: "تم التواصل", all: "الكل" };
 
 const when = (d: Date) =>
-  new Intl.DateTimeFormat("ar-OM", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Muscat" }).format(d);
+  new Intl.DateTimeFormat("ar-OM-u-nu-latn", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Muscat" }).format(d);
 
 /** Omani numbers are 8 digits; add the country code so WhatsApp opens the right chat. */
 const waNumber = (phone: string) => {

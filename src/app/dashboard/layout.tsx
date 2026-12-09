@@ -24,7 +24,7 @@ export default async function DashboardLayout({ children }: LayoutProps<"/dashbo
   return (
     <div className="shell">
       <aside className="side">
-        <Link className="brand" href={staff ? "/dashboard/scan" : "/dashboard"}><i>{t.brandMark}</i>{t.brand}</Link>
+        <Link className="brand" href={staff ? "/dashboard/scan" : "/dashboard"}><i aria-hidden="true">{t.brandMark}</i>{t.brand}</Link>
         <NavLinks role={staff ? "staff" : "owner"} lang={lang} />
         <div className="who">
           <span>{m.shopName}{staff && ` · ${staff.name}`}</span>

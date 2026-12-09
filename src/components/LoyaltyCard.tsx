@@ -66,7 +66,7 @@ export default function LoyaltyCard({ lang, shopName, logoUrl, subtitle, color, 
       </div>
       <div className="foot">
         <div className="rw"><span className="rw-l"><GiftIcon size={15} />{t.reward}</span><b>{reward}</b></div>
-        {qrSvg && <div className="qr" dangerouslySetInnerHTML={{ __html: qrSvg }} />}
+        {qrSvg && <div className="qr" role="img" aria-label={lang === "en" ? "Card barcode for the cashier to scan" : "باركود البطاقة، يمسحه الكاشير"} dangerouslySetInnerHTML={{ __html: qrSvg }} />}
       </div>
     </div>
   );

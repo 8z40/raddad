@@ -15,7 +15,7 @@ export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
   return (
     <div className="shell" dir="rtl" lang="ar">
       <aside className="side">
-        <Link className="brand" href="/admin"><i>ر</i>ردّاد · المنصة</Link>
+        <Link className="brand" href="/admin"><i aria-hidden="true">ر</i>ردّاد · المنصة</Link>
         <nav>
           <Link href="/admin">المحلات</Link>
           <Link href="/admin/leads">طلبات التواصل{openLeads > 0 && <span className="pill" style={{ marginInlineStart: 8 }}>{openLeads}</span>}</Link>

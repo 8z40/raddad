@@ -26,7 +26,7 @@ export default async function StaffInvite({ params, searchParams }: PageProps<"/
     <main className="auth">
       <LangSwitch className="langswitch corner" />
       <div className="box" style={{ textAlign: "center", justifyItems: "center" }}>
-        <span className="brand"><i>{t.brandMark}</i>{t.brand}</span>
+        <span className="brand"><i aria-hidden="true">{t.brandMark}</i>{t.brand}</span>
         {valid && !e ? (
           <form action={acceptStaffInvite} className="form" style={{ width: "100%" }}>
             <input type="hidden" name="token" value={token} />

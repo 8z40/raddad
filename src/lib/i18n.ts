@@ -20,7 +20,7 @@ const ar = {
     forgot: "نسيت كلمة المرور", reset: "كلمة مرور جديدة", staffInvite: "دخول الموظف", billing: "الاشتراك", settings: "الإعدادات",
   },
 
-  nav: { label: "لوحة التحكم", home: "الرئيسية", customers: "الزبائن", card: "إعداد البطاقة", poster: "ملصق الاشتراك", staff: "الموظفين", billing: "الاشتراك", settings: "الإعدادات", scan: "امسح بطاقة زبون", logout: "خروج" },
+  nav: { label: "لوحة التحكم", home: "الرئيسية", customers: "الزبائن", card: "إعداد البطاقة", poster: "ملصق الاشتراك", staff: "الموظفين", billing: "الاشتراك", settings: "الإعدادات", scan: "امسح بطاقة زبون", logout: "خروج", tabScan: "امسح", tabCard: "البطاقة", more: "المزيد" },
 
   common: {
     scanCta: "امسح بطاقة زبون",
@@ -452,7 +452,7 @@ const en: Dict = {
     forgot: "Forgot password", reset: "New password", staffInvite: "Staff sign-in", billing: "Subscription", settings: "Settings",
   },
 
-  nav: { label: "Dashboard", home: "Home", customers: "Customers", card: "Card setup", poster: "Sign-up poster", staff: "Staff", billing: "Subscription", settings: "Settings", scan: "Scan a customer card", logout: "Sign out" },
+  nav: { label: "Dashboard", home: "Home", customers: "Customers", card: "Card setup", poster: "Sign-up poster", staff: "Staff", billing: "Subscription", settings: "Settings", scan: "Scan a customer card", logout: "Sign out", tabScan: "Scan", tabCard: "Card", more: "More" },
 
   common: {
     scanCta: "Scan a customer card",

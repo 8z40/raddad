@@ -3,6 +3,7 @@ import { isAdmin, requireStamper } from "@/lib/auth";
 import { logout } from "@/lib/actions";
 import { getT } from "@/lib/lang";
 import NavLinks from "@/components/NavLinks";
+import BottomNav from "@/components/BottomNav";
 import LangSwitch from "@/components/LangSwitch";
 import { WARN_DAYS, accessOf } from "@/lib/billing";
 
@@ -23,7 +24,7 @@ export default async function DashboardLayout({ children }: LayoutProps<"/dashbo
     : null;
   return (
     <div className="shell">
-      <aside className="side">
+      <aside className={`side${staff ? "" : " has-tabs"}`}>
         <Link className="brand" href={staff ? "/dashboard/scan" : "/dashboard"}><i aria-hidden="true">{t.brandMark}</i>{t.brand}</Link>
         <NavLinks role={staff ? "staff" : "owner"} lang={lang} />
         <div className="who">
@@ -41,6 +42,7 @@ export default async function DashboardLayout({ children }: LayoutProps<"/dashbo
         )}
         {children}
       </main>
+      {!staff && <BottomNav lang={lang} />}
     </div>
   );
 }

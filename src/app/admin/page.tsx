@@ -81,7 +81,7 @@ export default async function AdminHome({ searchParams }: PageProps<"/admin">) {
           <span className="seg-label">الحالة</span>
           <nav className="seg" aria-label="الحالة">
             {FILTERS.map((f) => (
-              <Link key={f} href={{ query: { ...(q ? { q } : {}), ...(f === "all" ? {} : { s: f }) } }} aria-current={f === filter ? "true" : undefined} scroll={false}>{FILTER_LABEL[f]}</Link>
+              <Link key={f} href={{ pathname: "/admin", query: { ...(q ? { q } : {}), ...(f === "all" ? {} : { s: f }) } }} aria-current={f === filter ? "true" : undefined} scroll={false}>{FILTER_LABEL[f]}</Link>
             ))}
           </nav>
         </div>

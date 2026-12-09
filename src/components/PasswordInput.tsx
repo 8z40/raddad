@@ -44,10 +44,12 @@ export default function PasswordInput({ show, hide, state = null, pulse, onChang
     // letter-spacing (set in CSS while masked) is part of each bullet's step
     const w = g.measureText("•").width + (parseFloat(cs.letterSpacing) || 0);
     if (w > 0) setCell(w);
-    // the middle of the typing area, measured from where the text starts (the ok state gathers the dots there)
+    // the middle of the whole field, measured from where the text starts: the ok state gathers the dots there,
+    // on the same spot as the check mark
     const pad = parseFloat(cs.paddingLeft) || 0, padR = parseFloat(cs.paddingRight) || 0;
-    setBox({ l: pad + (parseFloat(cs.borderLeftWidth) || 0), r: padR + (parseFloat(cs.borderRightWidth) || 0) });
-    const ro = new ResizeObserver(() => setMid((el.clientWidth - pad - padR) / 2));
+    const l = pad + (parseFloat(cs.borderLeftWidth) || 0);
+    setBox({ l, r: padR + (parseFloat(cs.borderRightWidth) || 0) });
+    const ro = new ResizeObserver(() => setMid(el.offsetWidth / 2 - l));
     ro.observe(el);
     // a value filled before React saw it (back button, password manager) still gets its dots
     if (el.value) setLen(el.value.length);
@@ -100,7 +102,7 @@ export default function PasswordInput({ show, hide, state = null, pulse, onChang
           <span className="pw-row" style={{ transform: `translateX(${-scroll}px)` }}>
           {Array.from({ length: len }, (_, i) => {
             // In the ok state each dot travels to the middle of the field (--dx), then the check takes over.
-            const dx = `calc(var(--mid) - ${(i + 0.5) * cell}px)`;
+            const dx = `calc(var(--mid) - ${(i + 0.5) * cell - scroll}px)`;
             return peek?.i === i
               ? <span key={i} className="pw-ch">{peek.ch}</span>
               : <span key={i} className="pw-dot" style={{ ["--dx" as string]: dx, transitionDelay: ok ? `${i * 18}ms` : undefined }} />;

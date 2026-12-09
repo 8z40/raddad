@@ -4,6 +4,7 @@ import { pick, DICT } from "@/lib/i18n";
 import { getT, titleOf } from "@/lib/lang";
 import LangSwitch from "@/components/LangSwitch";
 import PasswordInput from "@/components/PasswordInput";
+import { sitePage } from "@/lib/url";
 
 export const generateMetadata = () => titleOf("signup");
 
@@ -36,7 +37,11 @@ export default async function Signup({ searchParams }: PageProps<"/signup">) {
         <label>{t.common.email}<input name="email" type="email" required autoComplete="email" dir="ltr" /></label>
         <label>{t.common.password}<PasswordInput name="password" required minLength={8} maxLength={200} autoComplete="new-password" state={e === "password" ? "wrong" : null} show={t.common.showPw} hide={t.common.hidePw} /></label>
         <button className="btn block" type="submit">{s.submit}</button>
-        <p className="small mute">{s.agreeA}<a href="/privacy">{s.privacy}</a>.</p>
+        <p className="small mute">{s.agreeA}{(() => {
+          // The merchant terms live on the marketing site; without SITE_ORIGINS (local) they show as plain text.
+          const terms = sitePage("terms.html");
+          return terms ? <a href={terms} target="_blank" rel="noopener">{s.terms}</a> : s.terms;
+        })()}{s.agreeB}<a href="/privacy">{s.privacy}</a>.</p>
         <p className="small">{s.have} <Link href="/login">{s.login}</Link></p>
       </form>
     </main>

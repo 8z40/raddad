@@ -16,3 +16,9 @@ export async function baseUrl() {
 /** QR code as an inline SVG string (generated from our own URLs only). */
 export const qrSvg = (text: string, dark = "#1d2414") =>
   QRCode.toString(text, { type: "svg", margin: 1, errorCorrectionLevel: "M", color: { dark, light: "#ffffff" } });
+
+/** A page of the marketing site (terms, privacy...), from the first SITE_ORIGINS entry; null when unset. */
+export const sitePage = (path: string) => {
+  const origin = (process.env.SITE_ORIGINS ?? "").split(",")[0]?.trim().replace(/\/$/, "");
+  return origin ? `${origin}/${path.replace(/^\//, "")}` : null;
+};

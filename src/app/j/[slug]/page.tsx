@@ -10,16 +10,19 @@ import { lookOf } from "@/lib/card-look";
 import CustLangSwitch from "@/components/CustLangSwitch";
 import { accessOf, isOpen } from "@/lib/billing";
 
+// Next hands dynamic segments over still percent-encoded, so a shop named in Arabic (slug "فالكون-ed59d7")
+// arrives as "%D9%81...". Decode once; a malformed escape stays as it is and simply finds no shop.
+const decodeSlug = (raw: string) => { try { return decodeURIComponent(raw); } catch { return raw; } };
 const loadShop = cache((slug: string) => db.merchant.findUnique({ where: { slug }, include: { program: true } }));
 
 export async function generateMetadata({ params, searchParams }: PageProps<"/j/[slug]">): Promise<Metadata> {
-  const shop = await loadShop((await params).slug);
+  const shop = await loadShop(decodeSlug((await params).slug));
   const t = DICT[custLang(shop?.program?.cardLang ?? "ar", (await searchParams).l)];
   return { title: { absolute: `${t.cust.joinTitle} · ${t.brand}` } };
 }
 
 export default async function Join({ params, searchParams }: PageProps<"/j/[slug]">) {
-  const { slug } = await params;
+  const slug = decodeSlug((await params).slug);
   const { e, l } = await searchParams;
   const shop = await loadShop(slug);
   if (!shop || !shop.program) notFound();

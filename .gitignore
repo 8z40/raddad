@@ -46,3 +46,9 @@ prisma/dev.db*
 
 # Claude Code local settings
 /.claude/
+
+# Wallet keys and certificates (never commit)
+/secrets/
+*service-account*.json
+*.p12
+*.pem

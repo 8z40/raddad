@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 import { cookies } from "next/headers";
 import { db } from "./db";
 import { createSession, destroySession, hashPassword, hashToken, requireMerchant, requireStamper, verifyPassword } from "./auth";
@@ -13,6 +14,7 @@ import { baseUrl } from "./url";
 import { LANG_COOKIE, custLang, isCardLang, isLang } from "./i18n";
 import { getT } from "./lang";
 import { accessOf, isOpen, isPlan } from "./billing";
+import { retireGoogleCard, syncGoogleCard, syncGoogleShop } from "./google-wallet";
 
 const str = (f: FormData, k: string, max = 120) => String(f.get(k) ?? "").trim().slice(0, max);
 /** Passwords: 8 to 200 characters (a cap stops megabyte-long inputs from tying up scrypt). */
@@ -139,6 +141,10 @@ export async function saveShopInfo(f: FormData) {
     where: { id: m.id },
     data: { ownerName, shopName, phone, city: str(f, "city", 40) || null, businessType: str(f, "businessType", 40) || null },
   });
+  if (shopName !== m.shopName) {
+    const base = await baseUrl();
+    after(() => syncGoogleShop(m.id, base));
+  }
   revalidatePath("/dashboard", "layout");
   redirect(`${SETTINGS}?s=shop&ok=shop#shop`);
 }
@@ -216,6 +222,8 @@ export async function saveProgram(f: FormData) {
     db.program.upsert({ where: { merchantId: m.id }, update: data, create: { ...data, merchantId: m.id } }),
     ...(shopName ? [db.merchant.update({ where: { id: m.id }, data: { shopName } })] : []),
   ]);
+  const base = await baseUrl();
+  after(() => syncGoogleShop(m.id, base)); // saved Google Wallet cards pick up the new name and colour
   revalidatePath("/dashboard", "layout");
   redirect("/dashboard/card?saved=1");
 }
@@ -284,6 +292,7 @@ export async function deleteMyCard(f: FormData) {
   const { card, token, cardLang, lang } = await cardForSelfService(f);
   if (f.get("confirm") !== "on") redirect(`/c/${token}?e=confirm${langQuery(cardLang, lang, "&")}`);
   await db.customer.delete({ where: { id: card.customerId } }); // cascades to card and stamps
+  after(() => retireGoogleCard(card.id));
   redirect(`/deleted?l=${lang}`);
 }
 
@@ -367,6 +376,7 @@ export async function addStamp(raw: string): Promise<ScanResult> {
     return ev.id;
   });
   if (!evId) return { ok: false, error: RACE };
+  await pushWallet(card.id);
   revalidatePath("/dashboard", "layout");
   return { ok: true, action: "stamped", lastEventId: evId, ...summarize({ ...card, stamps: card.stamps + 1, lastStampAt: now }, p) };
 }
@@ -387,22 +397,29 @@ export async function redeemReward(raw: string): Promise<ScanResult> {
     return (await tx.stamp.create({ data: { cardId: card.id, merchantId: m.id, staffId: staff?.id ?? null, kind: "redeem" } })).id;
   });
   if (!evId) return { ok: false, error: RACE };
+  await pushWallet(card.id);
   revalidatePath("/dashboard", "layout");
   return { ok: true, action: "redeemed", lastEventId: evId, ...summarize({ ...card, stamps: 0 }, p) };
+}
+
+/** After the response is sent, update the customer's saved wallet card with the new stamp count. */
+async function pushWallet(cardId: string) {
+  const base = await baseUrl();
+  after(() => syncGoogleCard(cardId, base));
 }
 
 /** Undo the latest stamp of a card (owner fixes a mistake). Safe against double submits. */
 export async function voidStamp(f: FormData) {
   const m = await requireMerchant();
   const id = str(f, "id", 40);
-  await db.$transaction(async (tx) => {
+  const cardId = await db.$transaction(async (tx) => {
     const ev = await tx.stamp.findFirst({ where: { id, merchantId: m.id, kind: "stamp", voided: false } });
-    if (!ev) return;
+    if (!ev) return null;
     // Only the card's most recent event can be undone, so a stamp from before a redemption stays put.
     const latest = await tx.stamp.findFirst({ where: { cardId: ev.cardId, voided: false }, orderBy: { createdAt: "desc" } });
-    if (latest?.id !== ev.id) return;
+    if (latest?.id !== ev.id) return null;
     const marked = await tx.stamp.updateMany({ where: { id: ev.id, voided: false }, data: { voided: true } });
-    if (marked.count !== 1) return;
+    if (marked.count !== 1) return null;
     const prev = await tx.stamp.findFirst({
       where: { cardId: ev.cardId, kind: "stamp", voided: false },
       orderBy: { createdAt: "desc" },
@@ -411,7 +428,9 @@ export async function voidStamp(f: FormData) {
       where: { id: ev.cardId, stamps: { gt: 0 } },
       data: { stamps: { decrement: 1 }, totalVisits: { decrement: 1 }, lastStampAt: prev?.createdAt ?? null },
     });
+    return ev.cardId;
   });
+  if (cardId) await pushWallet(cardId);
   revalidatePath("/dashboard", "layout");
 }
 

@@ -27,7 +27,7 @@ RDS PostgreSQL 17  (شبكة خاصة، بدون وصول من الإنترنت)
 
 ## ١. اللي تحتاجه من حسابك
 - حساب AWS، وتختار المنطقة **me-central-1** فوق يمين الكونسول.
-- دومين، مثلاً `raddad.om`. التطبيق يكون على `app.raddad.om`، والموقع التسويقي على الدومين الرئيسي.
+- دومين (ما انحسم، والأمثلة تحت تكتبه `<دومينك>`). التطبيق يكون على `app.<دومينك>`، والموقع التسويقي على الدومين الرئيسي.
 - AWS CLI و Docker على جهازك.
 
 ## ٢. قاعدة البيانات (RDS)
@@ -73,8 +73,8 @@ docker push <ACCOUNT_ID>.dkr.ecr.me-central-1.amazonaws.com/raddad:v1
 
 | المتغير | القيمة |
 |---|---|
-| `APP_URL` | `https://app.raddad.om`، **إلزامي**: الباركود في الملصقات المطبوعة يعتمد عليه، فلا تغيّره بعد ما تطبع |
-| `MAIL_FROM` | `ردّاد <no-reply@raddad.om>` |
+| `APP_URL` | `https://app.<دومينك>`، **إلزامي**: الباركود في الملصقات المطبوعة يعتمد عليه، فلا تغيّره بعد ما تطبع |
+| `MAIL_FROM` | `ردّاد <no-reply@<دومينك>>` |
 | `TRUSTED_PROXIES` | `1` لو ALB بس، و `2` لو حطيت CloudFront قدّامه |
 
 ## ٥. التشغيل (ECS Fargate)
@@ -86,14 +86,14 @@ docker push <ACCOUNT_ID>.dkr.ecr.me-central-1.amazonaws.com/raddad:v1
    - المتغيرات والأسرار من الخطوة ٤، والأسرار تنضاف بـ `valueFrom` من Secrets Manager.
    - السجلات تروح CloudWatch Logs.
 3. **Service:** خلّ Desired tasks = 1 في البداية، وحطه خلف Application Load Balancer:
-   - Listener على 443 بشهادة **ACM**، مجانية، لـ `app.raddad.om`.
+   - Listener على 443 بشهادة **ACM**، مجانية، لـ `app.<دومينك>`.
    - Listener على 80 يحوّل لـ 443.
    - Health check path: **`/api/health`**. يرجّع 200 لما التطبيق واصل لقاعدة البيانات.
 4. **Security groups:**
    - الـ ALB يستقبل 80 و 443 من الإنترنت.
    - الحاوية تستقبل 3000 من الـ ALB بس.
    - RDS يستقبل 5432 من الحاوية بس.
-5. **DNS:** وجّه `app.raddad.om` للـ ALB، بسجل CNAME أو Alias في Route 53.
+5. **DNS:** وجّه `app.<دومينك>` للـ ALB، بسجل CNAME أو Alias في Route 53.
 
 **كل ما تشتغل الحاوية تطبّق تعديلات قاعدة البيانات الجديدة بنفسها** (`prisma migrate deploy`)، وبعدها تشغّل الموقع.
 
@@ -105,7 +105,7 @@ docker push <ACCOUNT_ID>.dkr.ecr.me-central-1.amazonaws.com/raddad:v1
 3. سوّ SMTP credentials وحطها في `SMTP_URL`.
 
 ## ٧. بعد النشر: تأكد
-- `https://app.raddad.om/api/health` يرجّع `{"ok":true}`.
+- `https://app.<دومينك>/api/health` يرجّع `{"ok":true}`.
 - سجّل محل تجريبي، اطبع الملصق، امسحه بجوال، اختم، وجرّب «نسيت كلمة المرور».
 - **تفعيل اشتراك يدوي** بالتحويل البنكي، لين تجهز بوابة الدفع. شغّله من الكونسول عن طريق ECS Exec داخل الحاوية:
   ```

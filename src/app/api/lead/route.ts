@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 
 const DEV_SITES = ["http://localhost:8766", "http://127.0.0.1:8766"];
 
-/** Site origins allowed to post here. SITE_ORIGINS = comma-separated, e.g. https://raddad.om,https://www.raddad.om */
+/** Site origins allowed to post here. SITE_ORIGINS = comma-separated, e.g. https://example.com,https://www.example.com */
 function allowedOrigin(origin: string | null) {
   if (!origin) return null;
   const list = (process.env.SITE_ORIGINS ?? "").split(",").map((s) => s.trim().replace(/\/$/, "")).filter(Boolean);

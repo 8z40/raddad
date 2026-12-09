@@ -5,7 +5,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.8 "IBM Plex Sans
 header{background:var(--pri);color:#fff}
 .top{max-width:1240px;margin:0 auto;padding:12px max(5vw,16px);display:flex;align-items:center;gap:16px;flex-wrap:wrap}
 .logo{color:#fff;text-decoration:none;font-weight:700;font-size:22px;display:flex;align-items:center;gap:10px}
-.logo i{width:34px;height:34px;border-radius:9px;background:var(--gold);color:#1d2414;display:grid;place-items:center;font-style:normal;font-size:20px}
+.logo img{display:block;flex:none}.logo small{font-size:13px;color:#F2CF8A;font-weight:500}
 .top a.back{margin-inline-start:auto;color:#fff;text-decoration:none;border:1.5px solid rgba(255,255,255,.35);border-radius:999px;padding:6px 14px;min-height:40px;display:inline-flex;align-items:center}
 .hero{background:var(--pri);color:#fff;padding:28px max(5vw,16px) 40px}
 .hero div{max-width:1240px;margin:0 auto}

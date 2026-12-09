@@ -133,9 +133,8 @@ export default function LogoUpload({ lang, url, shopName, cardColor }: { lang: L
   };
 
   const bgBtn = (b: Bg, label: string, swatch: string) => (
-    <button type="button" className="btn ghost" aria-pressed={e.bg === b} onClick={() => set({ bg: b })}
-      style={{ minHeight: 40, padding: "0 12px", gap: 8, borderColor: e.bg === b ? "var(--olive)" : undefined, borderWidth: e.bg === b ? 2 : undefined }}>
-      <span aria-hidden="true" style={{ width: 18, height: 18, borderRadius: 6, background: swatch, border: "1px solid var(--line)" }} />{label}
+    <button type="button" className="btn ghost ed-btn ed-swatch" aria-pressed={e.bg === b} onClick={() => set({ bg: b })}>
+      <span aria-hidden="true" className="sw" style={{ background: swatch }} />{label}
     </button>
   );
 
@@ -145,8 +144,8 @@ export default function LogoUpload({ lang, url, shopName, cardColor }: { lang: L
         {url ? <img src={url} alt="" width={72} height={72} /> : shopName.trim().charAt(0) || "ر"}
       </div>
       <div style={{ flex: "1 1 220px" }}>
-        <h2 style={{ fontSize: 18, margin: 0 }}>{t.logoTitle}</h2>
-        <p className="small mute" style={{ margin: "4px 0 0" }}>{t.logoHint}</p>
+        <h2 style={{ fontSize: 21, margin: 0 }}>{t.logoTitle}</h2>
+        <p className="mute" style={{ margin: "6px 0 0", fontSize: 16, lineHeight: 1.7 }}>{t.logoHint}</p>
         {bad && <p className="alert bad small" role="alert" style={{ marginTop: 8 }}>{t.errLogo}</p>}
       </div>
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
@@ -163,53 +162,59 @@ export default function LogoUpload({ lang, url, shopName, cardColor }: { lang: L
         )}
       </div>
 
-      <dialog ref={dialog} onClose={() => setImg(null)} aria-labelledby="logo-ed-title"
-        className="logo-ed" style={{ border: 0, borderRadius: 20, padding: 0, background: "var(--sf, #fff)", color: "var(--ink)", maxWidth: "min(560px, calc(100vw - 24px))", width: "100%", boxShadow: "0 30px 80px -20px rgba(0,0,0,.45)" }}>
-        <div style={{ padding: 20, display: "grid", gap: 16 }}>
-          <h2 id="logo-ed-title" style={{ fontSize: 20, margin: 0 }}>{t.logoEdit}</h2>
+      <dialog ref={dialog} onClose={() => setImg(null)} aria-labelledby="logo-ed-title" className="logo-ed">
+        <div className="ed-body">
+          <header>
+            <h2 id="logo-ed-title">{t.logoEdit}</h2>
+            <p className="ed-lead">{t.logoEditLead}</p>
+          </header>
 
-          <div style={{ display: "flex", gap: 18, flexWrap: "wrap", justifyContent: "center", alignItems: "flex-end" }}>
-            <figure style={{ margin: 0, display: "grid", gap: 6, justifyItems: "center" }}>
+          <div className="ed-previews">
+            <figure>
               <canvas ref={big} tabIndex={0} aria-label={t.logoDragHint}
                 onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} onWheel={onWheel} onKeyDown={onKey}
-                style={{ width: VIEW, height: VIEW, borderRadius: 22, border: "1px solid var(--line)", touchAction: "none", cursor: "grab", background: "#fff" }} />
-              <figcaption className="small mute">{t.logoOnCard}</figcaption>
+                style={{ width: VIEW, height: VIEW }} className="ed-big" />
+              <figcaption>{t.logoOnCard}</figcaption>
             </figure>
-            <figure style={{ margin: 0, display: "grid", gap: 6, justifyItems: "center" }}>
-              <canvas ref={mini} aria-hidden="true" style={{ width: MINI, height: MINI, borderRadius: "50%", border: "1px solid var(--line)" }} />
-              <figcaption className="small mute">{t.logoInWallet}</figcaption>
+            <figure>
+              <canvas ref={mini} aria-hidden="true" style={{ width: MINI, height: MINI }} className="ed-mini" />
+              <figcaption>{t.logoInWallet}</figcaption>
             </figure>
           </div>
-          <p className="small mute" style={{ margin: 0, textAlign: "center" }}>{t.logoDragHint}</p>
+          <p className="ed-hint">{t.logoDragHint}</p>
 
-          <label style={{ display: "grid", gap: 6 }}>
-            <span style={{ fontWeight: 600 }}>{t.logoZoom}</span>
-            <input type="range" min={ZOOM_MIN} max={ZOOM_MAX} step={0.01} value={e.zoom}
-              onChange={(ev) => set({ zoom: Number(ev.target.value) })} />
-          </label>
+          <div>
+            <label className="ed-title" htmlFor="logo-zoom">{t.logoZoom}</label>
+            <div className="ed-zoom">
+              <span aria-hidden="true">{t.logoSmaller}</span>
+              <input id="logo-zoom" type="range" min={ZOOM_MIN} max={ZOOM_MAX} step={0.01} value={e.zoom}
+                onChange={(ev) => set({ zoom: Number(ev.target.value) })} />
+              <span aria-hidden="true">{t.logoBigger}</span>
+            </div>
+          </div>
 
-          <div style={{ display: "grid", gap: 8 }}>
-            <span style={{ fontWeight: 600 }}>{t.logoBg}</span>
-            <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
+          <div>
+            <span className="ed-title" id="logo-bg">{t.logoBg}</span>
+            <div className="ed-row" role="group" aria-labelledby="logo-bg">
               {bgBtn("white", t.logoBgWhite, "#fff")}
               {bgBtn("card", t.logoBgCard, cardColor)}
               {bgBtn("custom", t.logoBgCustom, e.custom)}
               {e.bg === "custom" && (
-                <input type="color" aria-label={t.logoBgCustom} value={e.custom} onChange={(ev) => set({ custom: ev.target.value })}
-                  style={{ width: 48, height: 40, padding: 2 }} />
+                <input type="color" aria-label={t.logoBgCustom} value={e.custom} onChange={(ev) => set({ custom: ev.target.value })} className="ed-color" />
               )}
             </div>
           </div>
 
-          <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-            <button type="button" className="btn ghost" onClick={() => set({ rot: (e.rot + 90) % 360 })}>↻ {t.logoRotate}</button>
-            <button type="button" className="btn ghost" onClick={() => setE((v) => ({ ...START, bg: v.bg, custom: v.custom }))}>{t.logoReset}</button>
+          <div className="ed-row">
+            <button type="button" className="btn ghost ed-btn" onClick={() => set({ rot: (e.rot + 90) % 360 })}>
+              <span aria-hidden="true" style={{ fontSize: 20 }}>↻</span>{t.logoRotate}</button>
+            <button type="button" className="btn ghost ed-btn" onClick={() => setE((v) => ({ ...START, bg: v.bg, custom: v.custom }))}>{t.logoReset}</button>
           </div>
 
-          <div style={{ display: "flex", gap: 8, justifyContent: "flex-end", flexWrap: "wrap", borderTop: "1px solid var(--line)", paddingTop: 14 }}>
+          <footer className="ed-actions">
             <button type="button" className="btn ghost" onClick={close}>{t.logoCancel}</button>
             <button type="button" className="btn dark" onClick={save} disabled={!img || busy}>{t.logoSave}</button>
-          </div>
+          </footer>
         </div>
       </dialog>
     </section>

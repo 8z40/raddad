@@ -1,7 +1,7 @@
 import { requireMerchant } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { startCheckout } from "@/lib/actions";
-import { PLANS, WARN_DAYS, accessOf, omr, priceFor, type PlanKey } from "@/lib/billing";
+import { PLANS, WARN_DAYS, accessOf, omr, priceFor, subscribedBefore, type PlanKey } from "@/lib/billing";
 import { fmtDateIn, waLink } from "@/lib/i18n";
 import { SUPPORT_WHATSAPP } from "@/lib/support";
 import { getT, titleOf } from "@/lib/lang";
@@ -18,7 +18,7 @@ export default async function Billing({ searchParams }: PageProps<"/dashboard/bi
   const sp = await searchParams;
   const access = accessOf(m);
   const payments = await db.payment.findMany({ where: { merchantId: m.id }, orderBy: { createdAt: "desc" }, take: 24 });
-  const hasPaid = payments.length > 0;
+  const hasPaid = subscribedBefore(m, payments.length);
 
   const status =
     access.state === "trial" ? <p className="alert ok">{b.trial(access.daysLeft)}</p>

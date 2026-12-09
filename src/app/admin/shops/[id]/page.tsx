@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 import { db } from "@/lib/db";
 import { requireAdmin } from "@/lib/auth";
 import { recordPayment, setSuspended } from "@/lib/admin-actions";
-import { PLANS, accessOf, omr, priceFor } from "@/lib/billing";
+import { PLANS, accessOf, omr, priceFor, subscribedBefore } from "@/lib/billing";
 import { STATE_LABEL, dayAr } from "@/lib/admin";
 import { fmtDateIn, waLink } from "@/lib/i18n";
 
@@ -49,7 +49,7 @@ export default async function AdminShop({ params, searchParams }: PageProps<"/ad
   ]);
   const access = accessOf(m);
   const st = STATE_LABEL[access.state];
-  const hasPaid = m.payments.length > 0;
+  const hasPaid = subscribedBefore(m, m.payments.length);
   const ok = typeof sp.ok === "string" ? OK[sp.ok] : undefined;
   const err = typeof sp.e === "string" ? ERR[sp.e] : undefined;
 

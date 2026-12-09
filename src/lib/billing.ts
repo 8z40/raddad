@@ -23,7 +23,12 @@ export const PLANS = {
 export type PlanKey = keyof typeof PLANS;
 export const isPlan = (v: unknown): v is PlanKey => v === "monthly" || v === "yearly";
 
-/** What the shop pays for this plan now: the first-month price until it has paid once. */
+/** The 1-rial first month is only for shops that were never subscribed. A shop that has paid, or that
+ *  the team activated by hand (paidUntil set without a payment row), pays the regular price, also
+ *  when it comes back after its subscription ended. */
+export const subscribedBefore = (m: { paidUntil: Date | null }, paymentCount: number) => paymentCount > 0 || m.paidUntil !== null;
+
+/** What the shop pays for this plan now: pass subscribedBefore() as hasPaid. */
 export const priceFor = (plan: PlanKey, hasPaid: boolean) => (hasPaid ? PLANS[plan].amountBaisa : PLANS[plan].firstBaisa);
 
 export const omr = (baisa: number) => (baisa / 1000).toFixed(baisa % 1000 ? 3 : 0);

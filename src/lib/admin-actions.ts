@@ -7,7 +7,7 @@ import { revalidatePath } from "next/cache";
 import { Prisma } from "@prisma/client";
 import { db } from "./db";
 import { requireAdmin } from "./auth";
-import { PLANS, isPlan, nextPaidUntil, omr, priceFor } from "./billing";
+import { PLANS, isPlan, nextPaidUntil, omr, priceFor, subscribedBefore } from "./billing";
 
 const str = (f: FormData, k: string, max = 120) => String(f.get(k) ?? "").trim().slice(0, max);
 const shopUrl = (id: string, q: string) => `/admin/shops/${encodeURIComponent(id)}?${q}`;
@@ -29,7 +29,7 @@ export async function recordPayment(f: FormData) {
 
   // Default: what the shop owes now (first-month price until it has paid once). An admin may type
   // another amount, e.g. a partial transfer, in OMR with up to 3 decimals.
-  let amountBaisa: number = priceFor(plan, (await db.payment.count({ where: { merchantId: m.id } })) > 0);
+  let amountBaisa: number = priceFor(plan, subscribedBefore(m, await db.payment.count({ where: { merchantId: m.id } })));
   if (amountIn) {
     const n = Number(amountIn);
     if (!Number.isFinite(n) || n < 0 || n > 1000) redirect(shopUrl(id, "e=amount"));

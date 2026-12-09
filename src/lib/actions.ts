@@ -158,7 +158,8 @@ export async function saveShopInfo(f: FormData) {
     where: { id: m.id },
     data: { ownerName, shopName, phone, city: str(f, "city", 40) || null, businessType: str(f, "businessType", 40) || null },
   });
-  if (shopName !== m.shopName) {
+  // Saved Google Wallet cards show the shop name, phone (call / WhatsApp links) and city.
+  if (shopName !== m.shopName || phone !== m.phone || (str(f, "city", 40) || null) !== m.city) {
     const base = await baseUrl();
     after(() => syncGoogleShop(m.id, base));
   }
@@ -440,7 +441,7 @@ export async function addStamp(raw: string): Promise<ScanResult> {
     return ev.id;
   });
   if (!evId) return { ok: false, error: RACE };
-  await pushWallet(card.id);
+  await pushWallet(card.id, true);
   revalidatePath("/dashboard", "layout");
   return { ok: true, action: "stamped", lastEventId: evId, ...summarize({ ...card, stamps: card.stamps + 1, lastStampAt: now }, p) };
 }
@@ -466,10 +467,11 @@ export async function redeemReward(raw: string): Promise<ScanResult> {
   return { ok: true, action: "redeemed", lastEventId: evId, ...summarize({ ...card, stamps: 0 }, p) };
 }
 
-/** After the response is sent, update the customer's saved wallet card with the new stamp count. */
-async function pushWallet(cardId: string) {
+/** After the response is sent, update the customer's saved wallet card with the new stamp count.
+ *  notify: a new stamp may reach "one left" or "reward ready", which also sends a phone notification. */
+async function pushWallet(cardId: string, notify = false) {
   const base = await baseUrl();
-  after(() => syncGoogleCard(cardId, base));
+  after(() => syncGoogleCard(cardId, base, { notify }));
 }
 
 /** Undo the latest stamp of a card (owner fixes a mistake). Safe against double submits. */

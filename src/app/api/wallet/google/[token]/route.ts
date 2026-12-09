@@ -10,10 +10,14 @@ export async function GET(_req: Request, { params }: RouteContext<"/api/wallet/g
   if (!googleWalletReady() || !/^[\w-]{8,64}$/.test(token)) return new Response("Not found", { status: 404 });
   const card = await db.card.findUnique({
     where: { token },
-    select: { id: true, token: true, stamps: true, customer: { select: { name: true } }, merchant: { select: { id: true, shopName: true, logoAt: true, program: true } } },
+    select: {
+      id: true, token: true, stamps: true, rewardsRedeemed: true, customer: { select: { name: true } },
+      merchant: { select: { id: true, shopName: true, logoAt: true, phone: true, city: true, program: true } },
+    },
   });
   if (!card?.merchant.program) return new Response("Not found", { status: 404 });
-  const url = googleSaveUrl(card, { id: card.merchant.id, shopName: card.merchant.shopName, logoAt: card.merchant.logoAt, program: card.merchant.program }, await baseUrl());
+  const program = card.merchant.program;
+  const url = googleSaveUrl(card, { ...card.merchant, program }, await baseUrl());
   if (!url) return new Response("Not found", { status: 404 });
   return Response.redirect(url, 302);
 }

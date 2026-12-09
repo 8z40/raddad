@@ -65,26 +65,61 @@ function signJwt(claims: object, sa: ServiceAccount) {
 
 /* ---------- what the card shows ---------- */
 
-type ShopInfo = { id: string; shopName: string; logoAt?: Date | null; program: { color: string; visitsRequired: number; reward: string; cardLang: string } };
-type CardInfo = { id: string; token: string; stamps: number; customer: { name: string } };
+type ShopInfo = {
+  id: string; shopName: string; logoAt?: Date | null; phone?: string | null; city?: string | null;
+  program: { color: string; visitsRequired: number; reward: string; cardLang: string; terms?: string | null };
+};
+type CardInfo = { id: string; token: string; stamps: number; rewardsRedeemed?: number; customer: { name: string } };
 
 const LABELS = {
   // "3 / 8" gets flipped to "8 / 3" in a right-to-left card, so Arabic says it in words.
-  ar: { count: (n: number, of: number) => `${n} من ${of}`, stamps: "الأختام", reward: "المكافأة", ready: "مكافأتك جاهزة! ورّ البطاقة للكاشير", open: "افتح بطاقتي" },
-  en: { count: (n: number, of: number) => `${n} / ${of}`, stamps: "Stamps", reward: "Reward", ready: "Your reward is ready! Show this card at the counter", open: "Open my card" },
+  ar: {
+    count: (n: number, of: number) => `${n} من ${of}`,
+    headline: (reward: string, n: number) => `${reward} بعد ${n} أختام`,
+    left: (n: number, reward: string) => (n === 1 ? `باقي لك ختم واحد على ${reward}` : `باقي لك ${n} أختام على ${reward}`),
+    how: (n: number, reward: string) => `تاخذ ختم مع كل زيارة. بعد ${n} أختام تاخذ ${reward}، وتبدأ بطاقة جديدة.`,
+    stamps: "الأختام", rewards: "مكافآت أخذتها", status: "وين وصلت", howH: "كيف تشتغل", terms: "الشروط", place: "المكان",
+    ready: "مكافأتك جاهزة! ورّ البطاقة للكاشير", open: "افتح بطاقتي", call: "اتصل بالمحل", wa: "راسل المحل واتساب",
+    oneLeftH: "باقي ختم واحد", oneLeft: (reward: string) => `زيارة وحدة وتاخذ ${reward}`, readyH: "مكافأتك جاهزة 🎉",
+  },
+  en: {
+    count: (n: number, of: number) => `${n} / ${of}`,
+    headline: (reward: string, n: number) => `${reward} after ${n} stamps`,
+    left: (n: number, reward: string) => `${n} more stamp${n === 1 ? "" : "s"} to ${reward}`,
+    how: (n: number, reward: string) => `Get a stamp on every visit. After ${n} stamps you get ${reward}, then a new card starts.`,
+    stamps: "Stamps", rewards: "Rewards earned", status: "Your progress", howH: "How it works", terms: "Terms", place: "Location",
+    ready: "Your reward is ready! Show this card at the counter", open: "Open my card", call: "Call the shop", wa: "WhatsApp the shop",
+    oneLeftH: "One stamp to go", oneLeft: (reward: string) => `One more visit and you get ${reward}`, readyH: "Your reward is ready 🎉",
+  },
 };
 const labelsFor = (cardLang: string) => LABELS[cardLang === "en" ? "en" : "ar"];
 
 function loyaltyClass(shop: ShopInfo, base: string) {
   const p = shop.program;
+  const l = labelsFor(p.cardLang);
+  const phone = shop.phone?.replace(/[^\d+]/g, "");
+  const text = [
+    { id: "how", header: l.howH, body: l.how(p.visitsRequired, p.reward) },
+    ...(p.terms?.trim() ? [{ id: "terms", header: l.terms, body: p.terms.trim() }] : []),
+    ...(shop.city?.trim() ? [{ id: "place", header: l.place, body: shop.city.trim() }] : []),
+  ];
+  const links = phone
+    ? [
+        { id: "call", uri: `tel:${phone}`, description: l.call },
+        { id: "wa", uri: `https://wa.me/${phone.replace(/\D/g, "")}`, description: l.wa },
+      ]
+    : [];
   return {
     id: classId(shop.id),
     issuerName: shop.shopName,
-    programName: shop.shopName,
+    // The big title: what the customer is collecting for (the shop name is already shown above it).
+    programName: l.headline(p.reward, p.visitsRequired),
     // The shop's own logo when it uploaded one (the ?v= makes Google fetch the new one), else the Raddad mark.
     programLogo: { sourceUri: { uri: logoUri(shop, base) }, contentDescription: { defaultValue: { language: "ar", value: shop.shopName } } },
     hexBackgroundColor: p.color,
     countryCode: "OM",
+    textModulesData: text,
+    linksModuleData: { uris: links },
     reviewStatus: "UNDER_REVIEW",
     multipleDevicesAndHoldersAllowedStatus: "ONE_USER_ALL_DEVICES",
   };
@@ -95,13 +130,23 @@ function cardFields(card: CardInfo, shop: ShopInfo, base: string) {
   const p = shop.program;
   const l = labelsFor(p.cardLang);
   const done = Math.min(card.stamps, p.visitsRequired);
+  const left = p.visitsRequired - done;
   return {
     loyaltyPoints: { label: l.stamps, balance: { string: l.count(done, p.visitsRequired) } },
-    textModulesData: [
-      { id: "reward", header: l.reward, body: done >= p.visitsRequired ? `${p.reward} · ${l.ready}` : p.reward },
-    ],
+    secondaryLoyaltyPoints: { label: l.rewards, balance: { int: card.rewardsRedeemed ?? 0 } },
+    textModulesData: [{ id: "reward", header: l.status, body: left <= 0 ? l.ready : l.left(left, p.reward) }],
     linksModuleData: { uris: [{ id: "card", uri: `${base}/c/${card.token}`, description: l.open }] },
   };
+}
+
+/** A message under the card that also pops up as a phone notification: one stamp left, or the reward is ready. */
+function milestone(card: CardInfo, shop: ShopInfo) {
+  const p = shop.program;
+  const l = labelsFor(p.cardLang);
+  const left = p.visitsRequired - Math.min(card.stamps, p.visitsRequired);
+  if (left === 1) return { header: l.oneLeftH, body: l.oneLeft(p.reward) };
+  if (left === 0) return { header: l.readyH, body: l.ready };
+  return null;
 }
 
 function loyaltyObject(card: CardInfo, shop: ShopInfo, base: string) {
@@ -171,19 +216,35 @@ async function patch(path: string, body: object) {
   });
   // 404 = the customer never saved the card to Google Wallet: nothing to update.
   if (!res.ok && res.status !== 404) throw new Error(`google-wallet PATCH ${path.split("/")[0]} ${res.status}`);
+  return res.ok;
+}
+
+async function addMessage(objectPath: string, msg: { header: string; body: string }) {
+  const t = await accessToken();
+  if (!t) return;
+  const res = await fetch(`${API}/${objectPath}/addMessage`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${t}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ message: { id: `m${Date.now()}`, header: msg.header, body: msg.body, messageType: "TEXT_AND_NOTIFY" } }),
+  });
+  if (!res.ok && res.status !== 404) throw new Error(`google-wallet addMessage ${res.status}`);
 }
 
 /** Push a card's current stamps to Google Wallet (call after a stamp, a redemption or an undo). Never throws. */
-export async function syncGoogleCard(cardId: string, base: string) {
+export async function syncGoogleCard(cardId: string, base: string, opts: { notify?: boolean } = {}) {
   if (!googleWalletReady()) return;
   try {
     const card = await db.card.findUnique({
       where: { id: cardId },
-      select: { id: true, token: true, stamps: true, customer: { select: { name: true } }, merchant: { select: { id: true, shopName: true, logoAt: true, program: true } } },
+      select: { id: true, token: true, stamps: true, rewardsRedeemed: true, customer: { select: { name: true } }, merchant: { select: { id: true, shopName: true, logoAt: true, program: true } } },
     });
     if (!card?.merchant.program) return;
     const shop = { id: card.merchant.id, shopName: card.merchant.shopName, program: card.merchant.program };
-    await patch(`loyaltyObject/${encodeURIComponent(objectId(card.id))}`, cardFields(card, shop, base));
+    const path = `loyaltyObject/${encodeURIComponent(objectId(card.id))}`;
+    const saved = await patch(path, cardFields(card, shop, base));
+    // Only when the count moved up into a milestone: an undo back to "one left" stays quiet.
+    const msg = saved && opts.notify ? milestone(card, shop) : null;
+    if (msg) await addMessage(path, msg);
   } catch (e) {
     console.error(e instanceof Error ? e.message : e);
   }
@@ -193,9 +254,9 @@ export async function syncGoogleCard(cardId: string, base: string) {
 export async function syncGoogleShop(merchantId: string, base: string) {
   if (!googleWalletReady()) return;
   try {
-    const m = await db.merchant.findUnique({ where: { id: merchantId }, select: { id: true, shopName: true, logoAt: true, program: true } });
+    const m = await db.merchant.findUnique({ where: { id: merchantId }, select: { id: true, shopName: true, logoAt: true, phone: true, city: true, program: true } });
     if (!m?.program) return;
-    const { id: _id, ...fields } = loyaltyClass({ id: m.id, shopName: m.shopName, logoAt: m.logoAt, program: m.program }, base);
+    const { id: _id, ...fields } = loyaltyClass({ ...m, program: m.program }, base);
     // reviewStatus must be resent on every class update.
     await patch(`loyaltyClass/${encodeURIComponent(classId(m.id))}`, fields);
   } catch (e) {

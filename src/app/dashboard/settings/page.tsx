@@ -13,6 +13,9 @@ export default async function Settings({ searchParams }: PageProps<"/dashboard/s
   const st = t.settings;
   const sp = await searchParams;
   // Each form shows its own result: ?s=<section>&ok=… or &e=…
+  // password fields: shake on a wrong password, check mark once saved
+  const pwState = (section: string, wrongOn: string[]) =>
+    sp.s !== section ? null : sp.ok === section ? ("ok" as const) : typeof sp.e === "string" && wrongOn.includes(sp.e) ? ("wrong" as const) : null;
   const msg = (section: string) => {
     if (sp.s !== section) return null;
     const ok = pick(st.ok, sp.ok);
@@ -59,7 +62,7 @@ export default async function Settings({ searchParams }: PageProps<"/dashboard/s
         {msg("email")}
         <div className="row2">
           <label>{st.newEmail}<input name="email" type="email" required dir="ltr" defaultValue={m.email} autoComplete="email" /></label>
-          <label>{st.currentPw}<PasswordInput name="password" required autoComplete="current-password" show={t.common.showPw} hide={t.common.hidePw} /></label>
+          <label>{st.currentPw}<PasswordInput name="password" required autoComplete="current-password" state={pwState("email", ["wrongpw"])} show={t.common.showPw} hide={t.common.hidePw} /></label>
         </div>
         <div><button className="btn dark" type="submit">{st.saveEmail}</button></div>
       </form>
@@ -67,10 +70,10 @@ export default async function Settings({ searchParams }: PageProps<"/dashboard/s
       <form id="password" action={changePassword} className="panel form" style={{ scrollMarginTop: 80 }}>
         <h2>{st.pwH}</h2>
         {msg("password")}
-        <label>{st.currentPw}<PasswordInput name="current" required autoComplete="current-password" show={t.common.showPw} hide={t.common.hidePw} /></label>
+        <label>{st.currentPw}<PasswordInput name="current" required autoComplete="current-password" state={pwState("password", ["wrongpw"])} show={t.common.showPw} hide={t.common.hidePw} /></label>
         <div className="row2">
-          <label>{st.newPw}<PasswordInput name="newPassword" required minLength={8} maxLength={200} autoComplete="new-password" show={t.common.showPw} hide={t.common.hidePw} /></label>
-          <label>{st.confirmPw}<PasswordInput name="confirm" required minLength={8} maxLength={200} autoComplete="new-password" show={t.common.showPw} hide={t.common.hidePw} /></label>
+          <label>{st.newPw}<PasswordInput name="newPassword" required minLength={8} maxLength={200} autoComplete="new-password" state={pwState("password", ["password", "match"])} show={t.common.showPw} hide={t.common.hidePw} /></label>
+          <label>{st.confirmPw}<PasswordInput name="confirm" required minLength={8} maxLength={200} autoComplete="new-password" state={pwState("password", ["match"])} show={t.common.showPw} hide={t.common.hidePw} /></label>
         </div>
         <p className="small mute">{st.pwNote}</p>
         <div><button className="btn dark" type="submit">{st.savePw}</button></div>

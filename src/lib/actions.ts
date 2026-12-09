@@ -55,19 +55,35 @@ export async function signup(f: FormData) {
   redirect("/dashboard/card?welcome=1");
 }
 
-export async function login(f: FormData) {
+/** Checks the email and password; on success the session cookie is set. */
+async function tryLogin(f: FormData): Promise<"ok" | "bad" | "slow"> {
   const email = str(f, "email").toLowerCase();
-  if (!(await allow("login", 8, 15 * 60_000)) || !(await allow("login-email", 8, 15 * 60_000, email))) redirect("/login?e=slow");
+  if (!(await allow("login", 8, 15 * 60_000)) || !(await allow("login-email", 8, 15 * 60_000, email))) return "slow";
   const m = await db.merchant.findUnique({ where: { email } });
   const password = pwIn(f, "password");
   if (!m) {
     await verifyPassword(password, await (dummyHash ??= hashPassword("not-a-real-password")));
-    redirect("/login?e=1");
+    return "bad";
   }
-  if (!(await verifyPassword(password, m.passwordHash))) redirect("/login?e=1");
+  if (!(await verifyPassword(password, m.passwordHash))) return "bad";
   if (m.resetTokenHash) await db.merchant.update({ where: { id: m.id }, data: { resetTokenHash: null, resetExpiresAt: null } });
   await createSession(m.id);
+  return "ok";
+}
+
+/** Plain form post (no JavaScript): redirects. */
+export async function login(f: FormData) {
+  const r = await tryLogin(f);
+  if (r === "slow") redirect("/login?e=slow");
+  if (r === "bad") redirect("/login?e=1");
   redirect("/dashboard");
+}
+
+/** The login page's form: answers instead of redirecting, so the page can shake on a wrong password
+ *  or show the check mark before it moves on to the dashboard. */
+export async function loginStep(_prev: { r: "ok" | "bad" | "slow"; n: number; email: string } | null, f: FormData) {
+  // the email goes back so the form, which React clears after each send, can keep it
+  return { r: await tryLogin(f), n: Date.now(), email: str(f, "email") };
 }
 
 /* ---------- forgotten password ---------- */

@@ -32,8 +32,8 @@ export default async function Reset({ params, searchParams }: PageProps<"/reset/
           <h1>{r.title}</h1>
           {err && <p className="alert bad" role="alert">{err}</p>}
           <input type="hidden" name="token" value={token} />
-          <label>{r.newPw}<PasswordInput name="password" required minLength={8} maxLength={200} autoComplete="new-password" show={t.common.showPw} hide={t.common.hidePw} /></label>
-          <label>{r.again}<PasswordInput name="confirm" required minLength={8} maxLength={200} autoComplete="new-password" show={t.common.showPw} hide={t.common.hidePw} /></label>
+          <label>{r.newPw}<PasswordInput name="password" required minLength={8} maxLength={200} autoComplete="new-password" state={e === "password" || e === "match" ? "wrong" : null} show={t.common.showPw} hide={t.common.hidePw} /></label>
+          <label>{r.again}<PasswordInput name="confirm" required minLength={8} maxLength={200} autoComplete="new-password" state={e === "match" ? "wrong" : null} show={t.common.showPw} hide={t.common.hidePw} /></label>
           <button className="btn block" type="submit">{r.save}</button>
           <p className="small mute">{r.note}</p>
         </form>

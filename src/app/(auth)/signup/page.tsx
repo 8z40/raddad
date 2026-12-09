@@ -34,7 +34,7 @@ export default async function Signup({ searchParams }: PageProps<"/signup">) {
         </div>
         <label>{s.phone}<input name="phone" required inputMode="tel" placeholder="9xxxxxxx" autoComplete="tel" dir="ltr" /></label>
         <label>{t.common.email}<input name="email" type="email" required autoComplete="email" dir="ltr" /></label>
-        <label>{t.common.password}<PasswordInput name="password" required minLength={8} maxLength={200} autoComplete="new-password" show={t.common.showPw} hide={t.common.hidePw} /></label>
+        <label>{t.common.password}<PasswordInput name="password" required minLength={8} maxLength={200} autoComplete="new-password" state={e === "password" ? "wrong" : null} show={t.common.showPw} hide={t.common.hidePw} /></label>
         <button className="btn block" type="submit">{s.submit}</button>
         <p className="small mute">{s.agreeA}<a href="/privacy">{s.privacy}</a>.</p>
         <p className="small">{s.have} <Link href="/login">{s.login}</Link></p>

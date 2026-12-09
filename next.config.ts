@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { networkInterfaces } from "node:os";
 
 const prod = process.env.NODE_ENV === "production";
 
@@ -34,8 +35,14 @@ const securityHeaders = [
 
 // Nearly every page here is per-user and dynamic (dashboard, cards), so we use the
 // classic rendering model rather than Cache Components.
+// Dev only: let a phone on the same Wi-Fi open the dev server by this computer's network address.
+const lanHosts = prod
+  ? []
+  : Object.values(networkInterfaces()).flat().flatMap((a) => (a && a.family === "IPv4" && !a.internal ? [a.address] : []));
+
 const nextConfig: NextConfig = {
   serverExternalPackages: ["@prisma/client"],
+  allowedDevOrigins: lanHosts,
   poweredByHeader: false,
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];

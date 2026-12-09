@@ -11,7 +11,11 @@ const DEV_SITES = ["http://localhost:8766", "http://127.0.0.1:8766"];
 function allowedOrigin(origin: string | null) {
   if (!origin) return null;
   const list = (process.env.SITE_ORIGINS ?? "").split(",").map((s) => s.trim().replace(/\/$/, "")).filter(Boolean);
-  if (process.env.NODE_ENV !== "production") list.push(...DEV_SITES);
+  if (process.env.NODE_ENV !== "production") {
+    list.push(...DEV_SITES);
+    // A phone on the same Wi-Fi opens the site by this computer's private network address.
+    if (/^http:\/\/(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)[\d.]+:8766$/.test(origin)) return origin;
+  }
   return list.includes(origin) ? origin : null;
 }
 

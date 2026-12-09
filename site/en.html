@@ -506,7 +506,8 @@ $('f').addEventListener('submit',e=>{
 <script src="assets/config.js?v=1"></script>
 <script>
 {const h=location.hostname,local=h==='localhost'||h==='127.0.0.1'||location.protocol==='file:';
-const APP=(local?'http://localhost:3000':(window.RADDAD_APP||'https://app.'+h.replace(/^www\./,''))).replace(/\/$/,'');
+const lan=/^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(h);
+const APP=(local?'http://localhost:3000':lan?'http://'+h+':3000':(window.RADDAD_APP||'https://app.'+h.replace(/^www\./,''))).replace(/\/$/,'');
 document.querySelectorAll('[data-app]').forEach(a=>a.href=APP+a.dataset.app);}
 </script>
 <script src="assets/motion.js?v=3"></script>

@@ -9,7 +9,9 @@ export async function baseUrl() {
   if (process.env.NODE_ENV === "production") throw new Error("APP_URL must be set in production");
   const h = await headers();
   const host = h.get("x-forwarded-host") ?? h.get("host") ?? "localhost:3000";
-  const proto = h.get("x-forwarded-proto") ?? (host.startsWith("localhost") ? "http" : "https");
+  // Dev on this computer or from a phone on the same Wi-Fi (a private network address) is plain http.
+  const local = host.startsWith("localhost") || host.startsWith("127.") || /^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(host);
+  const proto = h.get("x-forwarded-proto") ?? (local ? "http" : "https");
   return `${proto}://${host}`;
 }
 

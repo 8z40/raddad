@@ -286,15 +286,15 @@ section[id]{scroll-margin-top:72px}
   <div>
    <p class="omani"><span class="om" role="img" aria-label="Flag of Oman"></span>100% Omani-run</p>
    <h1>Bring your customers back with a stamp from your phone</h1>
-   <p class="lead">A digital loyalty card with your shop’s name that your customer opens on their phone from a link. Every visit earns a stamp, and after the number of visits you choose, they get their reward. No paper, and no app to download.</p>
+   <p class="lead">A digital loyalty card with your shop’s name that goes into your customer’s phone wallet with one scan. Every visit earns a stamp, and after the number of visits you choose, they get their reward. No paper, and no app to download.</p>
    <div class="ctas"><a class="btn b-rose" data-app="/signup" href="#contact">First month for 1 OMR</a><a class="btn b-ghost" href="#pricing">See pricing</a></div>
-   <ul class="ticks"><li>Discounted first month</li><li>Apple Wallet and Google Wallet soon</li><li>Arabic and English</li><li>Priced in Omani rials</li></ul>
+   <ul class="ticks"><li>Discounted first month</li><li>Apple Wallet and Google Wallet</li><li>Arabic and English</li><li>Priced in Omani rials</li></ul>
   </div>
   <div class="demo">
    <div class="phone" aria-label="Raddad card demo">
     <div class="screen">
      <div class="bar"><span>9:41</span><span>●●● 5G</span></div>
-     <div class="wtitle">My card</div>
+     <div class="wtitle">Wallet</div>
      <div class="card">
       <div class="ctop">
        <div class="cmark"><svg width="22" height="22"><use id="mk" href="#i-sc"/></svg></div>
@@ -324,7 +324,7 @@ section[id]{scroll-margin-top:72px}
   <div class="sec-h"><h2>Up and running in three steps</h2><p>Set up your card in minutes. Customers add it with a single scan.</p></div>
   <div class="steps">
    <div class="step"><div class="ill"><svg viewBox="0 0 120 84"><rect x="30" y="6" width="44" height="74" rx="8" fill="none" stroke="currentColor" stroke-width="3"/><rect x="38" y="18" width="28" height="18" rx="4" fill="currentColor" opacity=".25"/><path d="M38 44h28M38 52h20M38 60h24" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><circle cx="90" cy="30" r="12" fill="#D9A441"/><path d="M85 30l4 4 7-8" stroke="#1d2414" stroke-width="3" fill="none" stroke-linecap="round"/></svg></div><span class="n">Step one</span><h3>Design your card</h3><p>Choose the number of visits, the reward and the stamp: scissors, a cup, bread or a perfume bottle. The card carries your logo and colours.</p></div>
-   <div class="step"><div class="ill"><svg viewBox="0 0 120 84"><rect x="14" y="14" width="40" height="40" rx="4" fill="none" stroke="currentColor" stroke-width="3"/><path d="M22 22h8v8h-8zM38 22h8v8h-8zM22 38h8v8h-8zM38 38h4M42 42v4" stroke="currentColor" stroke-width="3" fill="none"/><rect x="70" y="16" width="34" height="58" rx="7" fill="none" stroke="currentColor" stroke-width="3"/><path d="M60 34h6M60 34l-3-3M60 34l-3 3" stroke="#D9A441" stroke-width="3" stroke-linecap="round"/><rect x="76" y="30" width="22" height="14" rx="3" fill="#D9A441"/></svg></div><span class="n">Step two</span><h3>The customer scans the QR code</h3><p>They enter their name and number, and the card opens on their phone from a link they can come back to anytime. No app to install.</p></div>
+   <div class="step"><div class="ill"><svg viewBox="0 0 120 84"><rect x="14" y="14" width="40" height="40" rx="4" fill="none" stroke="currentColor" stroke-width="3"/><path d="M22 22h8v8h-8zM38 22h8v8h-8zM22 38h8v8h-8zM38 38h4M42 42v4" stroke="currentColor" stroke-width="3" fill="none"/><rect x="70" y="16" width="34" height="58" rx="7" fill="none" stroke="currentColor" stroke-width="3"/><path d="M60 34h6M60 34l-3-3M60 34l-3 3" stroke="#D9A441" stroke-width="3" stroke-linecap="round"/><rect x="76" y="30" width="22" height="14" rx="3" fill="#D9A441"/></svg></div><span class="n">Step two</span><h3>The customer scans the QR code</h3><p>They enter their name and number, and one scan adds the card to their phone wallet. No app to install.</p></div>
    <div class="step"><div class="ill"><svg viewBox="0 0 120 84"><rect x="20" y="12" width="36" height="62" rx="7" fill="none" stroke="currentColor" stroke-width="3"/><path d="M64 22v-6h6M98 22v-6h-6M64 62v6h6M98 62v6h-6" stroke="currentColor" stroke-width="3" fill="none"/><circle cx="81" cy="42" r="12" fill="#D9A441"/><path d="M76 42l4 4 7-8" stroke="#1d2414" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="38" cy="30" r="5" fill="currentColor"/><circle cx="38" cy="46" r="5" fill="none" stroke="currentColor" stroke-width="2"/></svg></div><span class="n">Step three</span><h3>Stamp in seconds</h3><p>On each visit, scan the card with your phone or the till. The stamp lands instantly and the customer gets a notification.</p></div>
   </div>
  </div>
@@ -463,7 +463,7 @@ const plans=[
 $('plans').innerHTML=plans.map(x=>`<div class="plan${x.hot?' hot':''}${x.soon?' soon':''}"><h3>${x.n}</h3><span class="first">First month</span><div class="price">${x.first} <small>OMR</small><s>${x.p}</s></div><p class="then">then ${x.p} OMR / month</p><p class="desc">${x.d}</p><ul>${x.f.map(i=>`<li>${i}</li>`).join('')}</ul>${x.soon?'<span class="btn b-ghost" aria-disabled="true">Coming soon</span>':'<a class="btn b-ghost" data-app="/signup" href="#contact">Choose plan</a>'}</div>`).join('');
 // faq
 const faqs=[
- ['Does the customer need to download an app?','No. They scan the QR code with their camera and the card opens right away in their browser. Adding it to Apple Wallet and Google Wallet is coming soon.'],
+ ['Does the customer need to download an app?','No. One scan with their camera adds the card to Apple Wallet or Google Wallet.'],
  ['Is there a free trial?','Instead of a trial, your first month is discounted: Raddad Loyalty for 1 OMR, and the menu plans coming soon will have a first-month discount too. After that you pay the regular price monthly, and you can stop any time.'],
  ['How do I stamp a customer’s card?','From the Raddad dashboard on your phone or tablet: open the camera, scan the card, and the stamp lands in seconds.'],
  ['Does the card show my shop’s name and logo?','Yes. The card and menu use your name, logo and colours, and customers only see your brand.'],

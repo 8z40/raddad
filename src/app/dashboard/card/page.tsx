@@ -26,7 +26,7 @@ export default async function CardPage({ searchParams }: PageProps<"/dashboard/c
       {err && <p className="alert bad" role="alert">{err}</p>}
       {logo === "saved" && <p className="alert ok">{c.logoSaved}</p>}
       {logo === "removed" && <p className="alert ok">{c.logoRemoved}</p>}
-      <LogoUpload lang={lang} url={logoUrl} shopName={m.shopName} />
+      <LogoUpload lang={lang} url={logoUrl} shopName={m.shopName} cardColor={p?.color ?? "#2F3B22"} />
       <CardEditor lang={lang} logoUrl={logoUrl} init={{
         shopName: m.shopName,
         color: p?.color ?? "#2F3B22",

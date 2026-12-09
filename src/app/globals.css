@@ -360,3 +360,9 @@ textarea { line-height: 1.7; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
 @media print { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+/* Logo editor dialog */
+#logo { scroll-margin-top: 140px; }
+.logo-ed::backdrop { background: rgba(29, 36, 20, .55); backdrop-filter: blur(2px); }
+.logo-ed canvas:focus-visible { outline: 3px solid #F2CF8A; outline-offset: 3px; }
+.logo-ed input[type="range"] { accent-color: var(--olive); width: 100%; }

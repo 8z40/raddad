@@ -69,8 +69,9 @@ type ShopInfo = { id: string; shopName: string; logoAt?: Date | null; program: {
 type CardInfo = { id: string; token: string; stamps: number; customer: { name: string } };
 
 const LABELS = {
-  ar: { stamps: "الأختام", reward: "المكافأة", ready: "مكافأتك جاهزة! ورّ البطاقة للكاشير", open: "افتح بطاقتي" },
-  en: { stamps: "Stamps", reward: "Reward", ready: "Your reward is ready! Show this card at the counter", open: "Open my card" },
+  // "3 / 8" gets flipped to "8 / 3" in a right-to-left card, so Arabic says it in words.
+  ar: { count: (n: number, of: number) => `${n} من ${of}`, stamps: "الأختام", reward: "المكافأة", ready: "مكافأتك جاهزة! ورّ البطاقة للكاشير", open: "افتح بطاقتي" },
+  en: { count: (n: number, of: number) => `${n} / ${of}`, stamps: "Stamps", reward: "Reward", ready: "Your reward is ready! Show this card at the counter", open: "Open my card" },
 };
 const labelsFor = (cardLang: string) => LABELS[cardLang === "en" ? "en" : "ar"];
 
@@ -95,7 +96,7 @@ function cardFields(card: CardInfo, shop: ShopInfo, base: string) {
   const l = labelsFor(p.cardLang);
   const done = Math.min(card.stamps, p.visitsRequired);
   return {
-    loyaltyPoints: { label: l.stamps, balance: { string: `${done} / ${p.visitsRequired}` } },
+    loyaltyPoints: { label: l.stamps, balance: { string: l.count(done, p.visitsRequired) } },
     textModulesData: [
       { id: "reward", header: l.reward, body: done >= p.visitsRequired ? `${p.reward} · ${l.ready}` : p.reward },
     ],

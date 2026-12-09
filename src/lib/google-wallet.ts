@@ -11,6 +11,8 @@ import { logoPath } from "./logo";
  * Settings:
  *  GOOGLE_WALLET_ISSUER_ID        the issuer id from the Google Pay & Wallet Console
  *  GOOGLE_WALLET_SERVICE_ACCOUNT  the service account key: the JSON itself, or a path to the .json file
+ *                                 (GOOGLE_WALLET_KEY_FILE and GOOGLE_WALLET_SA_JSON are read too)
+ *  GOOGLE_WALLET_DEFAULT_LOGO     optional https logo used while the app runs on localhost
  *
  * One LoyaltyClass per shop (name, logo, colour) and one LoyaltyObject per customer card.
  */
@@ -20,14 +22,14 @@ type ServiceAccount = { client_email: string; private_key: string };
 let saCache: ServiceAccount | null | undefined;
 function serviceAccount(): ServiceAccount | null {
   if (saCache !== undefined) return saCache;
-  const raw = process.env.GOOGLE_WALLET_SERVICE_ACCOUNT?.trim();
+  const raw = (process.env.GOOGLE_WALLET_SERVICE_ACCOUNT || process.env.GOOGLE_WALLET_SA_JSON || process.env.GOOGLE_WALLET_KEY_FILE)?.trim();
   saCache = null;
   if (raw) {
     try {
       const j = JSON.parse(raw.startsWith("{") ? raw : readFileSync(raw, "utf8"));
       if (j.client_email && j.private_key) saCache = { client_email: j.client_email, private_key: j.private_key };
     } catch {
-      console.error("google-wallet: GOOGLE_WALLET_SERVICE_ACCOUNT is not a readable service account key");
+      console.error("google-wallet: the service account key setting is not a readable key (JSON or path to the .json file)");
     }
   }
   return saCache;
@@ -41,6 +43,15 @@ export const googleWalletReady = () => Boolean(issuerId() && serviceAccount());
 // Ids may only hold letters, digits, ".", "_" and "-" (cuid ids already do).
 const classId = (merchantId: string) => `${issuerId()}.raddad_shop_${merchantId}`;
 const objectId = (cardId: string) => `${issuerId()}.raddad_card_${cardId}`;
+
+// Google fetches the logo itself, so it must be a public https address. On localhost (before the site is online)
+// we fall back to the Raddad icon in the public GitHub repo, or GOOGLE_WALLET_DEFAULT_LOGO.
+const isPublic = (base: string) => /^https:\/\//.test(base) && !/^https:\/\/(localhost|127\.|\[::1\])/.test(base);
+const FALLBACK_LOGO = "https://raw.githubusercontent.com/8z40/raddad/main/src/app/apple-icon.png";
+const logoUri = (shop: { id: string; logoAt?: Date | null }, base: string) =>
+  isPublic(base)
+    ? `${base}${logoPath({ id: shop.id, logoAt: shop.logoAt ?? null }) ?? "/apple-icon.png"}`
+    : process.env.GOOGLE_WALLET_DEFAULT_LOGO?.trim() || FALLBACK_LOGO;
 
 const b64url = (s: string | Buffer) => Buffer.from(s).toString("base64url");
 
@@ -69,7 +80,7 @@ function loyaltyClass(shop: ShopInfo, base: string) {
     issuerName: shop.shopName,
     programName: shop.shopName,
     // The shop's own logo when it uploaded one (the ?v= makes Google fetch the new one), else the Raddad mark.
-    programLogo: { sourceUri: { uri: `${base}${logoPath({ id: shop.id, logoAt: shop.logoAt ?? null }) ?? "/apple-icon.png"}` }, contentDescription: { defaultValue: { language: "ar", value: shop.shopName } } },
+    programLogo: { sourceUri: { uri: logoUri(shop, base) }, contentDescription: { defaultValue: { language: "ar", value: shop.shopName } } },
     hexBackgroundColor: p.color,
     countryCode: "OM",
     reviewStatus: "UNDER_REVIEW",
@@ -113,7 +124,7 @@ export function googleSaveUrl(card: CardInfo, shop: ShopInfo, base: string) {
     aud: "google",
     typ: "savetowallet",
     iat: Math.floor(Date.now() / 1000),
-    origins: [base],
+    origins: isPublic(base) ? [base] : [],
     payload: { loyaltyClasses: [loyaltyClass(shop, base)], loyaltyObjects: [loyaltyObject(card, shop, base)] },
   }, sa);
   return `https://pay.google.com/gp/v/save/${jwt}`;

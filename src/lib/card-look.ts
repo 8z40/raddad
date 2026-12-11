@@ -2,7 +2,14 @@
 export const CARD_STYLES = ["classic", "luxe", "minimal", "bold"] as const;
 export const CARD_PATTERNS = ["none", "dots", "lines", "omani", "waves"] as const;
 export const STAMP_SHAPES = ["circle", "square"] as const;
-export const CARD_FONTS = ["modern", "naskh", "kufi"] as const;
+// "naskh" was removed (2026-12-12): a shop that still has it stored falls back to "modern".
+export const CARD_FONTS = ["modern", "kufi"] as const;
+
+/** The CSS font stack of each card font, also used to show each choice in its own face. */
+export const FONT_FAMILY: Record<(typeof CARD_FONTS)[number], string> = {
+  modern: "var(--font-ar), sans-serif",
+  kufi: "var(--font-kufi), var(--font-ar), sans-serif",
+};
 
 export type CardLook = {
   style: (typeof CARD_STYLES)[number];

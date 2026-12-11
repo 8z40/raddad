@@ -82,7 +82,7 @@ model Program {
   reward          String   @default("هدية مجانية")
   stampIcon       String   @default("star")
   // Card look (components/LoyaltyCard.tsx): style "classic" | "luxe" | "minimal" | "bold",
-  // pattern "none" | "dots" | "lines" | "omani" | "waves", stampShape "circle" | "square", cardFont "modern" | "naskh" | "kufi"
+  // pattern "none" | "dots" | "lines" | "omani" | "waves", stampShape "circle" | "square", cardFont "modern" | "kufi"
   cardStyle       String   @default("classic")
   pattern         String   @default("dots")
   stampShape      String   @default("circle")

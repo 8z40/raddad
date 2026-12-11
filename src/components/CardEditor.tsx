@@ -4,7 +4,7 @@ import LoyaltyCard from "./LoyaltyCard";
 import { STAMP_ICONS, Icon } from "@/lib/icons";
 import { saveProgram } from "@/lib/actions";
 import { CARD_LANGS, DICT, custLang, type Lang } from "@/lib/i18n";
-import { CARD_FONTS, CARD_PATTERNS, CARD_STYLES, STAMP_SHAPES, lookOf } from "@/lib/card-look";
+import { CARD_FONTS, CARD_PATTERNS, CARD_STYLES, FONT_FAMILY, STAMP_SHAPES, lookOf } from "@/lib/card-look";
 
 type Init = {
   shopName: string; color: string; accent: string; visitsRequired: number;
@@ -27,15 +27,16 @@ const PRESETS: [string, string][] = [
 ];
 
 /** A row of pill choices posted as one radio group. */
-function Pills({ name, label, options, labels, value, onPick }: {
+function Pills({ name, label, options, labels, value, onPick, faces }: {
   name: string; label: string; options: readonly string[]; labels: Record<string, string>; value: string; onPick: (v: string) => void;
+  faces?: Record<string, string>; // show each choice in its own font
 }) {
   return (
     <fieldset style={{ border: 0, padding: 0, margin: 0 }}>
       <legend className="seg-label">{label}</legend>
       <div className="seg">
         {options.map((o) => (
-          <label key={o}><input type="radio" name={name} value={o} checked={value === o} onChange={() => onPick(o)} />{labels[o] ?? o}</label>
+          <label key={o} style={faces?.[o] ? { fontFamily: faces[o], fontSize: 18, padding: "0 8px" } : undefined}><input type="radio" name={name} value={o} checked={value === o} onChange={() => onPick(o)} />{labels[o] ?? o}</label>
         ))}
       </div>
     </fieldset>
@@ -53,10 +54,23 @@ export default function CardEditor({ init, lang, logoUrl = null }: { init: Init;
         <label>{t.shopName}<input name="shopName" dir="auto" value={v.shopName} maxLength={60} onChange={(e) => set("shopName", e.target.value)} required /></label>
 
         <div className="row2">
-          <label>{t.visits}
-            <input name="visitsRequired" type="number" min={3} max={20} value={v.visitsRequired}
-              onChange={(e) => set("visitsRequired", Math.max(3, Math.min(20, Number(e.target.value) || 3)))} />
-          </label>
+          <div className="stepper-field">
+            <span id="visits-l" className="stepper-label">{t.visits}</span>
+            <div className="stepper" role="group" aria-labelledby="visits-l">
+              <button type="button" className="step-btn" aria-label={t.visitsMore} disabled={v.visitsRequired >= 20}
+                onClick={() => set("visitsRequired", Math.min(20, v.visitsRequired + 1))}>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v12M6 12h12" /></svg>
+              </button>
+              <output className="step-val" aria-live="polite">
+                <b key={v.visitsRequired}>{v.visitsRequired}</b><small>{t.visitsUnit(v.visitsRequired)}</small>
+              </output>
+              <button type="button" className="step-btn" aria-label={t.visitsLess} disabled={v.visitsRequired <= 3}
+                onClick={() => set("visitsRequired", Math.max(3, v.visitsRequired - 1))}>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12" /></svg>
+              </button>
+              <input type="hidden" name="visitsRequired" value={v.visitsRequired} />
+            </div>
+          </div>
           <label>{t.cooldown}
             <select name="cooldownMinutes" value={v.cooldownMinutes} onChange={(e) => set("cooldownMinutes", Number(e.target.value))}>
               {COOLDOWNS.map((m) => <option key={m} value={m}>{t.cooldowns[m]}</option>)}
@@ -80,7 +94,7 @@ export default function CardEditor({ init, lang, logoUrl = null }: { init: Init;
           <Pills name="pattern" label={t.pattern} options={CARD_PATTERNS} labels={t.patterns} value={v.pattern} onPick={(x) => set("pattern", x)} />
           <div className="row2">
             <Pills name="stampShape" label={t.shape} options={STAMP_SHAPES} labels={t.shapes} value={v.stampShape} onPick={(x) => set("stampShape", x)} />
-            <Pills name="cardFont" label={t.font} options={CARD_FONTS} labels={t.fonts} value={v.cardFont} onPick={(x) => set("cardFont", x)} />
+            <Pills name="cardFont" label={t.font} options={CARD_FONTS} labels={t.fonts} value={v.cardFont} onPick={(x) => set("cardFont", x)} faces={FONT_FAMILY} />
           </div>
         </fieldset>
 

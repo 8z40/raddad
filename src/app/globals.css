@@ -313,9 +313,8 @@ select:hover, input:hover, textarea:hover { border-color: #cfc8af; }
 
 .lcard.sh-square .st, .lcard.sh-square .st.on::before { border-radius: 28%; }
 
-.lcard.f-naskh { font-family: var(--font-naskh), var(--font-ar), serif; }
 .lcard.f-kufi { font-family: var(--font-kufi), var(--font-ar), sans-serif; }
-.lcard.f-naskh .name, .lcard.f-kufi .name { font-weight: 700; letter-spacing: 0; }
+.lcard.f-kufi .name { font-weight: 700; letter-spacing: 0; }
 
 /* A light card colour (e.g. sand) gets dark text instead of white, so the name and count stay readable */
 .lcard.on-light:not(.s-minimal) { color: #1d2414; --pat: rgba(0, 0, 0, .12); }
@@ -647,3 +646,22 @@ summary { transition: color .2s; }
 .join-btn { background: var(--brand); border-color: var(--brand); color: #fff; box-shadow: 0 14px 28px -14px var(--brand); }
 .join-foot { margin: -4px 0 0; text-align: center; font-size: 14px; color: var(--mute); }
 @media (prefers-reduced-motion: reduce) { .join .check input[type=checkbox], .join .check input[type=checkbox]::after { transition: none; } }
+
+/* Plus/minus stepper (card editor: visits for a reward), 2026-12-12 */
+.stepper-field { display: grid; gap: 8px; align-content: start; }
+.stepper-label { font-weight: 600; }
+.stepper { display: grid; grid-template-columns: 32px 1fr 32px; align-items: center; gap: 4px; min-height: 48px; padding: 0 8px;
+  background: #fff; border: 1.5px solid var(--line); border-radius: 12px; transition: border-color .15s; }
+.stepper:hover { border-color: #cfc8af; }
+.step-btn { width: 32px; height: 32px; min-height: 0; padding: 0; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 50%;
+  cursor: pointer; background: #fff; color: var(--olive); transition: background-color .15s, border-color .15s, transform .12s; }
+.step-btn svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+@media (hover: hover) { .step-btn:hover:not(:disabled) { background: #efece1; border-color: #cfc8af; } } /* no sticky hover after a tap */
+.step-btn:active:not(:disabled) { transform: scale(.9); }
+.step-btn:disabled { opacity: .3; cursor: not-allowed; }
+.step-btn:focus-visible { outline: 3px solid #F2CF8A; outline-offset: 2px; }
+.step-val { display: flex; align-items: baseline; justify-content: center; gap: 5px; white-space: nowrap; min-width: 0; font-variant-numeric: tabular-nums; }
+.step-val b { font-size: 19px; line-height: 1; color: var(--ink); animation: stepPop .25s var(--ease-out, ease-out); }
+.step-val small { font-size: 13px; color: var(--mute); }
+@keyframes stepPop { from { transform: translateY(4px); opacity: .3; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .step-val b { animation: none; } .step-btn { transition: none; } }

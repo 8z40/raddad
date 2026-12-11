@@ -17,7 +17,8 @@ export default async function Billing({ searchParams }: PageProps<"/dashboard/bi
   const b = t.billing;
   const sp = await searchParams;
   const access = accessOf(m);
-  const payments = await db.payment.findMany({ where: { merchantId: m.id }, orderBy: { createdAt: "desc" }, take: 24 });
+  // Payments cancelled by the platform (recorded by mistake) are not shown to the shop and count nowhere.
+  const payments = await db.payment.findMany({ where: { merchantId: m.id, voidedAt: null }, orderBy: { createdAt: "desc" }, take: 24 });
   const yearlyDeal = !dealUsed("yearly", m, payments);
   // A shop on the monthly plan that hasn't had its first yearly discount: tell it, or it won't know.
   const nudge = yearlyDeal && m.plan === "monthly" && (access.state === "active" || access.state === "expired")

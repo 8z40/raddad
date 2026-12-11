@@ -33,10 +33,10 @@ export default async function AdminHome({ searchParams }: PageProps<"/admin">) {
     }),
     db.customer.count(),
     db.stamp.count({ where: { kind: "stamp", voided: false, createdAt: { gte: since } } }),
-    db.payment.aggregate({ _sum: { amountBaisa: true } }),
-    db.payment.aggregate({ _sum: { amountBaisa: true }, where: { createdAt: { gte: since } } }),
+    db.payment.aggregate({ _sum: { amountBaisa: true }, where: { voidedAt: null } }),
+    db.payment.aggregate({ _sum: { amountBaisa: true }, where: { voidedAt: null, createdAt: { gte: since } } }),
     db.stamp.groupBy({ by: ["merchantId"], _max: { createdAt: true } }),
-    db.payment.groupBy({ by: ["merchantId"] }),
+    db.payment.groupBy({ by: ["merchantId"], where: { voidedAt: null } }),
   ]);
 
   const last = new Map(lastStamps.map((s) => [s.merchantId, s._max.createdAt]));
@@ -72,6 +72,7 @@ export default async function AdminHome({ searchParams }: PageProps<"/admin">) {
 
   return (
     <>
+      {sp.ok === "deleted" && <p className="alert ok" role="status">انحذف المحل وكل بياناته. انكتب سطر عنه في سجل الإدارة.</p>}
       <div className="head">
         <div><h1>لوحة المنصة</h1><p className="mute">كل المحلات المسجّلة في ردّاد · آخر 30 يوم للأرقام المؤقتة</p></div>
       </div>

@@ -152,6 +152,8 @@ model Payment {
   note        String?
   paidUntil   DateTime // the subscription end date after this payment
   createdAt   DateTime @default(now())
+  voidedAt    DateTime? // cancelled from the admin panel (recorded by mistake): kept for the record, counts nowhere
+  voidNote    String?
 
   @@index([merchantId, createdAt])
 }

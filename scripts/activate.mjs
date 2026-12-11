@@ -30,7 +30,7 @@ try {
   const done = await db.$transaction(async (tx) => {
     await tx.$queryRaw`SELECT id FROM "Merchant" WHERE id = ${found.id} FOR UPDATE`;
     const m = await tx.merchant.findUniqueOrThrow({ where: { id: found.id } });
-    const payments = await tx.payment.findMany({ where: { merchantId: m.id }, select: { plan: true } });
+    const payments = await tx.payment.findMany({ where: { merchantId: m.id, voidedAt: null }, select: { plan: true } });
     const amountBaisa = dealUsed(planKey, m, payments) ? plan.amountBaisa : plan.firstBaisa;
     const now = new Date();
     const base = [now, m.trialEndsAt, m.paidUntil ?? now].reduce((a, b) => (b > a ? b : a));

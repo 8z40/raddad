@@ -43,7 +43,7 @@ export async function recordPayment(f: FormData) {
 
       // Default: what the shop owes now (first-time prices from billing.ts). An admin may type another
       // amount, e.g. a partial transfer, in OMR with up to 3 decimals.
-      const payments = await tx.payment.findMany({ where: { merchantId: m.id }, select: { plan: true } });
+      const payments = await tx.payment.findMany({ where: { merchantId: m.id, voidedAt: null }, select: { plan: true } });
       const amountBaisa = amountTyped ?? priceFor(plan, dealUsed(plan, m, payments));
 
       // Without a reference, any manual payment for this shop in the last 2 minutes means a resubmit
@@ -52,7 +52,7 @@ export async function recordPayment(f: FormData) {
       // A genuine second payment that soon needs its transfer reference.
       if (!reference) {
         const dup = await tx.payment.findFirst({
-          where: { merchantId: m.id, method: "manual", createdAt: { gte: new Date(Date.now() - 120_000) } },
+          where: { merchantId: m.id, method: "manual", voidedAt: null, createdAt: { gte: new Date(Date.now() - 120_000) } },
           select: { id: true },
         });
         if (dup) return "dup" as const;
@@ -100,6 +100,86 @@ export async function setSuspended(f: FormData) {
   ]);
   revalidatePath("/admin");
   redirect(shopUrl(id, on ? "ok=suspended" : "ok=resumed"));
+}
+
+/** End the subscription now (paid time and any trial left): stamping and new sign-ups stop until the
+ *  shop pays again. Unlike suspending, nothing is kept in reserve. Cards and customers stay. */
+export async function endSubscription(f: FormData) {
+  const admin = await requireAdmin();
+  const id = str(f, "id", 40);
+  const note = str(f, "note", 200) || null;
+  if (f.get("sure") !== "1") redirect(shopUrl(id, "e=sure"));
+  const done = await db.$transaction(async (tx) => {
+    const locked = await tx.$queryRaw<{ id: string }[]>`SELECT id FROM "Merchant" WHERE id = ${id} FOR UPDATE`;
+    if (!locked.length) return false;
+    const m = await tx.merchant.findUniqueOrThrow({ where: { id } });
+    const now = new Date();
+    await tx.merchant.update({ where: { id }, data: {
+      ...(m.paidUntil && m.paidUntil > now ? { paidUntil: now } : {}),
+      ...(m.trialEndsAt > now ? { trialEndsAt: now } : {}),
+    } });
+    await tx.adminLog.create({ data: { adminEmail: admin.email, action: "end", merchantId: id,
+      detail: [m.paidUntil && m.paidUntil > now ? `كان مدفوع لين ${m.paidUntil.toISOString().slice(0, 10)}` : null, note].filter(Boolean).join(" · ") || null } });
+    return true;
+  });
+  if (!done) redirect("/admin");
+  revalidatePath("/admin");
+  redirect(shopUrl(id, "ok=ended"));
+}
+
+/** Cancel a payment recorded by mistake: its months come off the subscription. The row stays, marked,
+ *  and counts nowhere (revenue, first-time deals). Its transfer reference is freed for a correct entry. */
+export async function voidPayment(f: FormData) {
+  const admin = await requireAdmin();
+  const id = str(f, "id", 40);
+  const paymentId = str(f, "payment", 40);
+  const note = str(f, "note", 200) || null;
+  if (f.get("sure") !== "1") redirect(shopUrl(id, "e=sure"));
+  const outcome = await db.$transaction(async (tx) => {
+    const locked = await tx.$queryRaw<{ id: string }[]>`SELECT id FROM "Merchant" WHERE id = ${id} FOR UPDATE`;
+    if (!locked.length) return "missing" as const;
+    const p = await tx.payment.findFirst({ where: { id: paymentId, merchantId: id, voidedAt: null } });
+    if (!p) return "gone" as const;
+    const m = await tx.merchant.findUniqueOrThrow({ where: { id } });
+    await tx.payment.update({ where: { id: p.id }, data: {
+      voidedAt: new Date(), reference: null,
+      voidNote: [note, p.reference ? `المرجع كان ${p.reference}` : null, `ألغاها ${admin.email}`].filter(Boolean).join(" · "),
+    } });
+    const last = await tx.payment.findFirst({ where: { merchantId: id, voidedAt: null }, orderBy: { createdAt: "desc" }, select: { plan: true } });
+    let paidUntil: Date | null = null;
+    if (last && m.paidUntil) {
+      paidUntil = new Date(m.paidUntil);
+      paidUntil.setMonth(paidUntil.getMonth() - p.months);
+    }
+    // The plan follows the last valid payment (so a cancelled yearly payment doesn't use up the
+    // first-year price). No valid payment left: back to "never subscribed".
+    await tx.merchant.update({ where: { id }, data: last ? { paidUntil, plan: last.plan } : { paidUntil: null, plan: null } });
+    await tx.adminLog.create({ data: { adminEmail: admin.email, action: "void", merchantId: id,
+      detail: [`${p.plan === "yearly" ? "سنوي" : "شهري"} · ${omr(p.amountBaisa)} ر.ع`, p.reference, note].filter(Boolean).join(" · ") } });
+    return "ok" as const;
+  });
+  if (outcome === "missing") redirect("/admin");
+  if (outcome === "gone") redirect(shopUrl(id, "e=gone"));
+  revalidatePath("/admin");
+  redirect(shopUrl(id, "ok=voided"));
+}
+
+/** Delete a shop for good: its customers, cards, stamps, staff, payments and logo go with it (cascade).
+ *  The admin must type the shop's email. The admin log keeps a line about it. */
+export async function deleteShop(f: FormData) {
+  const admin = await requireAdmin();
+  const id = str(f, "id", 40);
+  const typed = str(f, "confirm", 200).toLowerCase();
+  const m = await db.merchant.findUnique({ where: { id }, select: { id: true, email: true, shopName: true, _count: { select: { customers: true } } } });
+  if (!m) redirect("/admin");
+  if (m.email.toLowerCase() === admin.email.toLowerCase()) redirect(shopUrl(id, "e=self"));
+  if (typed !== m.email.toLowerCase()) redirect(shopUrl(id, "e=confirm"));
+  await db.$transaction([
+    db.merchant.delete({ where: { id } }),
+    log(admin.email, "delete", id, `${m.shopName} · ${m.email} · ${m._count.customers} زبون`),
+  ]);
+  revalidatePath("/admin");
+  redirect("/admin?ok=deleted");
 }
 
 /** Mark a contact request from the site as handled (someone called them back), or reopen it. */

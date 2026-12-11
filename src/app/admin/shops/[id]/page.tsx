@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { db } from "@/lib/db";
 import { requireAdmin } from "@/lib/auth";
-import { recordPayment, setSuspended } from "@/lib/admin-actions";
+import { deleteShop, endSubscription, recordPayment, setSuspended, voidPayment } from "@/lib/admin-actions";
 import { accessOf, dealUsed, omr, priceFor } from "@/lib/billing";
 import { ADMIN_ACTION, STATE_LABEL, dayAr } from "@/lib/admin";
 import { fmtDateIn, waLink } from "@/lib/i18n";
@@ -13,9 +13,14 @@ const OK: Record<string, string> = {
   paid: "انسجّلت الدفعة وانمدّ الاشتراك.",
   suspended: "انوقف المحل. الختم واشتراك الزبائن الجدد متوقفين.",
   resumed: "انرفع الإيقاف. المحل يرجع حسب اشتراكه.",
+  ended: "انتهى اشتراك المحل الحين. يرجع لو دفع من جديد.",
+  voided: "انلغت الدفعة وانقصت أيامها من الاشتراك.",
 };
 const ERR: Record<string, string> = {
-  sure: "ما انوقف المحل: علّم على «متأكد» أول.",
+  sure: "ما صار شي: علّم على «متأكد» أول.",
+  gone: "الدفعة هذي ملغاة من قبل أو مو موجودة.",
+  confirm: "ما انحذف المحل: الإيميل اللي كتبته ما يطابق إيميل المحل.",
+  self: "ما تقدر تحذف محلك أنت (الحساب اللي داخل فيه).",
   ref: "رقم المرجع هذا مستخدم قبل، فما انسجّلت الدفعة مرتين.",
   amount: "المبلغ مو صحيح. اكتبه بالريال، مثلًا 7 أو 1.5.",
   plan: "اختر الباقة.",
@@ -50,7 +55,8 @@ export default async function AdminShop({ params, searchParams }: PageProps<"/ad
   ]);
   const access = accessOf(m);
   const st = STATE_LABEL[access.state];
-  const monthlyUsed = dealUsed("monthly", m, m.payments), yearlyUsed = dealUsed("yearly", m, m.payments);
+  const valid = m.payments.filter((p) => !p.voidedAt);
+  const monthlyUsed = dealUsed("monthly", m, valid), yearlyUsed = dealUsed("yearly", m, valid);
   const ok = typeof sp.ok === "string" ? OK[sp.ok] : undefined;
   const err = typeof sp.e === "string" ? ERR[sp.e] : undefined;
 
@@ -142,22 +148,52 @@ export default async function AdminShop({ params, searchParams }: PageProps<"/ad
             {m.suspendedAt ? "رفع الإيقاف" : "أوقف المحل"}
           </PendingButton>
         </form>
+
+        {(access.state === "active" || access.state === "trial") && (
+          <form action={endSubscription} className="panel" style={{ display: "grid", gap: 12, alignContent: "start" }}>
+            <h2>إنهاء الاشتراك</h2>
+            <input type="hidden" name="id" value={m.id} />
+            <p className="small mute">ينهي {access.state === "trial" ? "الفترة التجريبية" : "الأيام المدفوعة"} الحين، فيوقف الختم واشتراك الزبائن الجدد لين يدفع من جديد. يختلف عن الإيقاف: الإيقاف مؤقت ويخلي أيامه محفوظة، وهذا ما يخلي شي. بطاقات الزبائن ما تنحذف.</p>
+            <label>السبب (يظهر لك بس)<input name="note" maxLength={200} /></label>
+            <label style={{ display: "flex", gap: 10, alignItems: "center", fontWeight: 600 }}>
+                <input type="checkbox" name="sure" value="1" required style={{ width: 22, height: 22 }} />متأكد، أنهِ اشتراك هذا المحل
+              </label>
+            <PendingButton className="btn ghost" pendingText="لحظة…" style={{ color: "var(--bad)", borderColor: "var(--bad)" }}>أنهِ الاشتراك الحين</PendingButton>
+          </form>
+        )}
       </section>
 
       <section className="panel scroll" style={{ padding: 8 }}>
         <h2 style={{ padding: "6px 10px" }}>المدفوعات</h2>
         {m.payments.length === 0 ? <p className="mute" style={{ padding: "6px 10px 14px" }}>ما في دفعات.</p> : (
           <table role="table" className="tbl stack">
-            <thead role="rowgroup"><tr role="row"><th role="columnheader">التاريخ</th><th role="columnheader">الباقة</th><th role="columnheader" className="num">المبلغ</th><th role="columnheader">المرجع</th><th role="columnheader">لين</th><th role="columnheader">ملاحظة</th></tr></thead>
+            <thead role="rowgroup"><tr role="row"><th role="columnheader">التاريخ</th><th role="columnheader">الباقة</th><th role="columnheader" className="num">المبلغ</th><th role="columnheader">المرجع</th><th role="columnheader">لين</th><th role="columnheader">ملاحظة</th><th role="columnheader"></th></tr></thead>
             <tbody role="rowgroup">
               {m.payments.map((p) => (
-                <tr role="row" key={p.id}>
-                  <td role="cell" className="lead-cell num">{dayAr(p.createdAt)}</td>
+                <tr role="row" key={p.id} className={p.voidedAt ? "voided" : undefined}>
+                  <td role="cell" className="lead-cell num">{dayAr(p.createdAt)}{p.voidedAt && <span className="pill" style={{ marginInlineStart: 8 }}>ملغاة</span>}</td>
                   <td role="cell" data-label="الباقة">{p.plan === "yearly" ? "سنوي" : "شهري"}</td>
                   <td role="cell" className="num" data-label="المبلغ">{omr(p.amountBaisa)} ر.ع</td>
                   <td role="cell" data-label="المرجع"><span dir="ltr">{p.reference ?? "—"}</span></td>
                   <td role="cell" className="num" data-label="لين">{dayAr(p.paidUntil)}</td>
-                  <td role="cell" className="small" data-label="ملاحظة">{p.note ?? ""}</td>
+                  <td role="cell" className="small" data-label="ملاحظة">{[p.note, p.voidNote].filter(Boolean).join(" · ")}</td>
+                  <td role="cell" className="acts">
+                    {!p.voidedAt && (
+                      <details>
+                        <summary className="btn ghost" style={{ minHeight: 40, padding: "0 14px", fontSize: 15.5 }}>ألغِ الدفعة</summary>
+                        <form action={voidPayment} style={{ display: "grid", gap: 10, marginTop: 10, minWidth: 240 }}>
+                          <input type="hidden" name="id" value={m.id} />
+                          <input type="hidden" name="payment" value={p.id} />
+                          <p className="small mute" style={{ margin: 0 }}>للدفعة اللي انسجلت بالغلط: تنقص {p.months === 12 ? "سنة" : "شهر"} من اشتراك المحل، وتظل في السجل مكتوب عليها «ملغاة».</p>
+                          <label>السبب<input name="note" maxLength={200} /></label>
+                          <label style={{ display: "flex", gap: 10, alignItems: "center", fontWeight: 600 }}>
+                <input type="checkbox" name="sure" value="1" required style={{ width: 22, height: 22 }} />متأكد، ألغِ هذي الدفعة
+              </label>
+                          <PendingButton className="btn dark" pendingText="لحظة…">ألغِ الدفعة</PendingButton>
+                        </form>
+                      </details>
+                    )}
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -183,6 +219,18 @@ export default async function AdminShop({ params, searchParams }: PageProps<"/ad
           </table>
         )}
       </section>
+
+      <details className="panel" style={{ borderColor: "var(--bad)" }}>
+        <summary style={{ cursor: "pointer", fontWeight: 700, color: "var(--bad)" }}>حذف المحل نهائيًا</summary>
+        <form action={deleteShop} style={{ display: "grid", gap: 12, marginTop: 12, maxWidth: 520 }}>
+          <input type="hidden" name="id" value={m.id} />
+          <p className="small" style={{ margin: 0 }}>يمسح المحل وكل زبائنه (بطاقاتهم وأختامهم) وموظفيه ودفعاته من قاعدة البيانات. <b>ما يرجع أبدًا.</b> لو تبغى توقفه بس، استخدم «إيقاف المحل» أو «إنهاء الاشتراك».</p>
+          <label>اكتب إيميل المحل للتأكيد: <b dir="ltr">{m.email}</b>
+            <input name="confirm" dir="ltr" autoComplete="off" required placeholder={m.email} />
+          </label>
+          <PendingButton className="btn dark" pendingText="جاري الحذف…" style={{ background: "var(--bad)", borderColor: "var(--bad)" }}>احذف المحل نهائيًا</PendingButton>
+        </form>
+      </details>
     </>
   );
 }

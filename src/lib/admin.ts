@@ -17,4 +17,5 @@ export const dayAr = (d: Date) =>
 export const ADMIN_ACTION: Record<string, string> = {
   payment: "سجّل دفعة", suspend: "أوقف المحل", resume: "رفع الإيقاف", lead: "طلب تواصل",
   "admin-on": "أعطى صلاحية المنصة", "admin-off": "شال صلاحية المنصة",
+  end: "أنهى الاشتراك", void: "ألغى دفعة", delete: "حذف المحل",
 };
